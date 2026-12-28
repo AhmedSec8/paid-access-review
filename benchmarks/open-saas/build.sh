@@ -4,10 +4,12 @@
 #
 #   benchmarks/open-saas/build.sh <commit> [work-dir]
 #
-# Changes made to the app (both documented in docs/decisions.md):
+# Changes made to the app (documented in docs/decisions.md):
 #   * emailSender provider Dummy -> SMTP, because `wasp build` refuses Dummy.
 #     The harness runs a local SMTP sink, so emails still "send".
-#   * nothing in src/payment is touched.
+#   * compat.py, for commits older than the published Wasp 0.27.0 binary:
+#     build-tool versions and the HttpError import path. It refuses to touch
+#     src/payment/stripe. What it changed is written to compat.log.
 set -euo pipefail
 
 COMMIT="${1:?usage: build.sh <commit> [work-dir]}"
@@ -73,17 +75,43 @@ EMAIL="$OUT/src/server/emailSender.wasp.ts"
 sed -i 's/provider: "Dummy"/provider: "SMTP"/; s/provider: Dummy/provider: SMTP/' "$EMAIL"
 grep -q 'SMTP' "$EMAIL" || { echo "build.sh: could not switch email provider" >&2; exit 3; }
 
+if [ "$WASP_VERSION" = "0.27.0" ]; then
+  python3 "$HERE/compat.py" "$OUT" > "$OUT/compat.log"
+else
+  echo "no changes" > "$OUT/compat.log"
+fi
+export WASP_TELEMETRY_DISABLE=1
 ( cd "$OUT" && wasp install >/dev/null && wasp build >/dev/null )
 cd "$OUT/.wasp/out"
-npm ci --no-audit --no-fund >/dev/null 2>&1
-( cd server \
-  && npx prisma generate --schema=../db/schema.prisma >/dev/null \
-  && npm run bundle >/dev/null \
-  && node prepareProduction.ts >/dev/null )
-( cd server && npx prisma migrate diff --from-empty \
-    --to-schema-datamodel ../db/schema.prisma --script ) > "$OUT/schema.sql"
 
-cp "$HERE/Dockerfile.runtime" server/Dockerfile.par
-docker build -q -f server/Dockerfile.par -t "par-opensaas:$COMMIT" server >/dev/null
+if [ "$WASP_VERSION" = "0.27.0" ]; then
+  # Same steps as the server-builder stage of Wasp 0.27's Dockerfile.
+  npm ci --no-audit --no-fund >/dev/null 2>&1
+  ( cd server \
+    && npx prisma generate --schema=../db/schema.prisma >/dev/null \
+    && npm run bundle >/dev/null \
+    && node prepareProduction.ts >/dev/null )
+  ( cd server && npx prisma migrate diff --from-empty \
+      --to-schema-datamodel ../db/schema.prisma --script ) > "$OUT/schema.sql"
+  cp "$HERE/Dockerfile.runtime" server/Dockerfile.par
+  docker build -q -f server/Dockerfile.par -t "par-opensaas:$COMMIT" server >/dev/null
+else
+  # Wasp 0.26's Dockerfile copies files into /app in a different layout and
+  # runs `npm install` there; we rebuild that layout on the host.
+  STAGE="$OUT/stage"
+  rm -rf "$STAGE" && mkdir -p "$STAGE/app/.wasp/out/db"
+  cp -r src package.json package-lock.json tsconfig*.json "$STAGE/app/"
+  cp -r server sdk types libs "$STAGE/app/.wasp/out/"
+  rm -rf "$STAGE/app/.wasp/out/server/node_modules" "$STAGE/app/.wasp/out/server/bundle"
+  cp db/schema.prisma "$STAGE/app/.wasp/out/db/"
+  ( cd "$STAGE/app" && npm install --no-audit --no-fund >/dev/null 2>&1 \
+    && cd .wasp/out/server && npm install --no-audit --no-fund >/dev/null 2>&1 \
+    && npx prisma generate --schema=../db/schema.prisma >/dev/null \
+    && npm run bundle >/dev/null )
+  ( cd "$STAGE/app/.wasp/out/server" && npx prisma migrate diff --from-empty \
+      --to-schema-datamodel ../db/schema.prisma --script ) > "$OUT/schema.sql"
+  cp "$HERE/Dockerfile.runtime-wasp026" "$STAGE/Dockerfile"
+  docker build -q -t "par-opensaas:$COMMIT" "$STAGE" >/dev/null
+fi
 echo "$FULL" > "$OUT/commit.txt"
 echo "built par-opensaas:$COMMIT ($FULL), schema: $OUT/schema.sql"

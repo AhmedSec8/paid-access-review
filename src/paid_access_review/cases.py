@@ -316,3 +316,325 @@ async def c2(s: Session, r: CaseResult):
         if not proof and chk.judgement.verdict == Verdict.OK:
             r.notes.append(f"{evts[i]['type']}: {note}")
         r.checks.append(chk)
+
+
+# ------------------------------------------------------------------ group D
+@case("D1", "Bank debit pending", "خصم بنكي قيد الانتظار")
+async def d1(s: Session, r: CaseResult):
+    c = s.new_customer("d1")
+    price, amount = s.credits_price()
+    p = s.world.start_purchase(c.stripe_id, price, amount)
+    evts = s.world.pay_sepa_start(p)
+    await s.deliver(evts)
+    r.evidence.append(f"SEPA debit submitted, money not yet arrived: {ev_summary(evts)}")
+    r.checks.append(s.check(c, "while the debit is pending"))
+
+
+@case("D2", "Bank debit succeeds days later", "الخصم ينجح بعد أيام")
+async def d2(s: Session, r: CaseResult):
+    c = s.new_customer("d2")
+    price, amount = s.credits_price()
+    p = s.world.start_purchase(c.stripe_id, price, amount)
+    await s.deliver(s.world.pay_sepa_start(p))
+    r.checks.append(s.check(c, "while pending"))
+    evts = s.world.pay_sepa_succeed(p, days=4)
+    await s.deliver(evts)
+    r.evidence.append(f"four days later: {ev_summary(evts)}")
+    r.checks.append(s.check(c, "after the debit succeeded"))
+
+
+@case("D3", "Bank debit fails days later", "الخصم يفشل بعد أيام")
+async def d3(s: Session, r: CaseResult):
+    c = s.new_customer("d3")
+    price, amount = s.credits_price()
+    p = s.world.start_purchase(c.stripe_id, price, amount)
+    await s.deliver(s.world.pay_sepa_start(p))
+    r.checks.append(s.check(c, "while pending"))
+    evts = s.world.pay_sepa_fail(p, days=4)
+    await s.deliver(evts)
+    r.evidence.append(f"four days later: {ev_summary(evts)}")
+    r.checks.append(s.check(c, "after the debit failed"))
+
+
+# ------------------------------------------------------------------ group E
+@case("E1", "Full refund", "استرجاع كامل")
+async def e1(s: Session, r: CaseResult):
+    c = s.new_customer("e1")
+    price, amount = s.credits_price()
+    p = s.world.start_purchase(c.stripe_id, price, amount)
+    await s.deliver(s.world.pay_card(p))
+    evts = s.world.refund(p)
+    await s.deliver(evts)
+    r.evidence.append(f"paid, then refunded in full: {ev_summary(evts)}")
+    r.checks.append(s.check(c, "after the full refund"))
+
+
+@case("E2", "Partial refund", "استرجاع جزئي")
+async def e2(s: Session, r: CaseResult):
+    c = s.new_customer("e2")
+    price, amount = s.credits_price()
+    p = s.world.start_purchase(c.stripe_id, price, amount)
+    await s.deliver(s.world.pay_card(p))
+    evts = s.world.refund(p, amount // 2)
+    await s.deliver(evts)
+    r.evidence.append(f"paid, then refunded half: {ev_summary(evts)}")
+    r.checks.append(s.check(c, "after the partial refund"))
+
+
+@case("E3", "Bank dispute (chargeback)", "اعتراض البنك")
+async def e3(s: Session, r: CaseResult):
+    c = s.new_customer("e3")
+    price, amount = s.credits_price()
+    p = s.world.start_purchase(c.stripe_id, price, amount)
+    await s.deliver(s.world.pay_card(p))
+    opened = s.world.dispute_open(p)
+    await s.deliver(opened)
+    r.checks.append(s.check(c, "dispute opened, money withdrawn"))
+    closed = s.world.dispute_close(p, won=False)
+    await s.deliver(closed)
+    r.evidence.append(f"{ev_summary(opened)}, then {ev_summary(closed)} (lost)")
+    r.checks.append(s.check(c, "dispute lost"))
+
+
+# ------------------------------------------------------------------ group F
+def _need_sub(s: Session, r: CaseResult) -> bool:
+    if not s.has_subscription:
+        r.checks.append(s.not_tested(None, r.id, "access.subscription is not set"))
+        return False
+    return True
+
+
+@case("F1", "Cancel at the end of the period", "إلغاء بنهاية المدة")
+async def f1(s: Session, r: CaseResult):
+    if not _need_sub(s, r):
+        return
+    c = s.new_customer("f1")
+    price, amount = s.subscription_price()
+    sub, start = s.world.subscribe(c.stripe_id, price, amount)
+    await s.deliver(start)
+    e1 = s.world.cancel_at_period_end(sub)
+    await s.deliver(e1)
+    r.checks.append(s.check(c, "canceled, period still running"))
+    e2 = s.world.period_ends(sub)
+    await s.deliver(e2)
+    r.evidence.append(f"{ev_summary(e1)}; after the period: {ev_summary(e2)}")
+    r.checks.append(s.check(c, "period ended"))
+
+
+@case("F2", "Immediate cancellation", "إلغاء فوري")
+async def f2(s: Session, r: CaseResult):
+    if not _need_sub(s, r):
+        return
+    c = s.new_customer("f2")
+    price, amount = s.subscription_price()
+    sub, start = s.world.subscribe(c.stripe_id, price, amount)
+    await s.deliver(start)
+    evts = s.world.cancel_now(sub)
+    await s.deliver(evts)
+    r.evidence.append(ev_summary(evts))
+    r.checks.append(s.check(c, "after immediate cancellation"))
+
+
+@case("F3", "Renewal fails", "فشل التجديد")
+async def f3(s: Session, r: CaseResult):
+    if not _need_sub(s, r):
+        return
+    c = s.new_customer("f3")
+    price, amount = s.subscription_price()
+    sub, start = s.world.subscribe(c.stripe_id, price, amount)
+    await s.deliver(start)
+    e1 = s.world.renewal(sub, succeeds=False)
+    await s.deliver(e1)
+    r.checks.append(s.check(c, "renewal failed, Stripe still retrying (past_due)"))
+    e2 = s.world.retry_failed_invoice(sub, succeeds=False)
+    await s.deliver(e2)
+    r.evidence.append(f"{ev_summary(e1)}; retries exhausted: {ev_summary(e2)}")
+    r.checks.append(s.check(c, "retries exhausted, subscription ended"))
+
+
+@case("F4", "Payment succeeds after failing, access returns", "نجاح الدفع بعد فشله ورجوع الوصول")
+async def f4(s: Session, r: CaseResult):
+    if not _need_sub(s, r):
+        return
+    c = s.new_customer("f4")
+    price, amount = s.subscription_price()
+    sub, start = s.world.subscribe(c.stripe_id, price, amount)
+    await s.deliver(start)
+    await s.deliver(s.world.renewal(sub, succeeds=False))
+    evts = s.world.retry_failed_invoice(sub, succeeds=True)
+    await s.deliver(evts)
+    r.evidence.append(f"renewal failed, retry paid: {ev_summary(evts)}")
+    r.checks.append(s.check(c, "after the retry paid"))
+
+
+@case("F5", "Plan change", "تغيير الخطة")
+async def f5(s: Session, r: CaseResult):
+    if not _need_sub(s, r):
+        return
+    try:
+        new_price, new_amount = s.subscription_price(1)
+    except NotConfigured as e:
+        r.checks.append(s.not_tested(None, "plan change", str(e)))
+        return
+    c = s.new_customer("f5")
+    price, amount = s.subscription_price()
+    sub, start = s.world.subscribe(c.stripe_id, price, amount)
+    await s.deliver(start)
+    evts = s.world.change_plan(sub, new_price, new_amount)
+    await s.deliver(evts)
+    r.evidence.append(f"{price} -> {new_price}: {ev_summary(evts)}")
+    r.checks.append(s.check(c, "after the plan change"))
+
+
+# ------------------------------------------------------------------ group G
+PAYMENT_TYPES = {"checkout.session.completed", "checkout.session.async_payment_succeeded",
+                 "charge.succeeded", "payment_intent.succeeded", "invoice.paid",
+                 "invoice.payment_succeeded"}
+
+
+async def replay(s: Session, events: list[dict]) -> list[str]:
+    """Redeliver events like `stripe events resend`, without stopping at a failure."""
+    notes = []
+    for e in events:
+        got = await s.sender.deliver(e, max_attempts=3)
+        if not Sender.ok(got):
+            notes.append(f"{e['type']} {e['id']} never got a 2xx: {[a.status or a.error for a in got]}")
+    return notes
+
+
+async def backup_case(s: Session, r: CaseResult, customers: list, before, after):
+    """before(): history before the backup. after(): what happens after it.
+    Then: restore, check; replay all lost events in order, check (this decides
+    the verdict); restore again, replay only payments, check."""
+    await before()
+    dump = s.env.dir / f"backup-{r.id}.dump"
+    await s.env.dump_db(dump)
+    mark = len(s.world.events)
+    r.evidence.append(f"pg_dump taken ({dump.stat().st_size} bytes)")
+    await after()
+    lost = s.world.events[mark:]
+    r.evidence.append(f"after the backup: {ev_summary(lost) or 'no Stripe events'}")
+
+    async def restore():
+        await s.env.stop_app()
+        await s.env.restore_db(dump)
+        await s.restart_app()
+
+    await restore()
+    for c in customers:
+        r.checks.append(_info(s.check(c, "after restore, before any repair")))
+    failed = await replay(s, lost)
+    r.evidence.append("repair 1, every lost event resent in order" +
+                      (f"; failures: {failed}" if failed else ": all accepted"))
+    for c in customers:
+        r.checks.append(s.check(c, "repair 1: all lost events, in order"))
+    await restore()
+    payments = [e for e in lost if e["type"] in PAYMENT_TYPES]
+    failed = await replay(s, payments)
+    r.evidence.append(f"repair 2, only payment events resent ({len(payments)} of {len(lost)})" +
+                      (f"; failures: {failed}" if failed else ": all accepted"))
+    for c in customers:
+        r.checks.append(_info(s.check(c, "repair 2: payments only")))
+
+
+def _info(check):
+    check.info = True
+    return check
+
+
+@case("G1", "Backup restored after a new payment", "نسخة احتياطية رجعت بعد دفعة جديدة")
+async def g1(s: Session, r: CaseResult):
+    c = s.new_customer("g1")
+    price, amount = s.credits_price()
+    p1, p2 = s.world.start_purchase(c.stripe_id, price, amount), None
+
+    async def before():
+        await s.deliver(s.world.pay_card(p1))
+
+    async def after():
+        nonlocal p2
+        p2 = s.world.start_purchase(c.stripe_id, price, amount)
+        await s.deliver(s.world.pay_card(p2))
+    await backup_case(s, r, [c], before, after)
+
+
+@case("G2", "Backup restored after refunding an older payment", "نسخة احتياطية رجعت بعد استرجاع دفعة قديمة")
+async def g2(s: Session, r: CaseResult):
+    c = s.new_customer("g2")
+    price, amount = s.credits_price()
+    p1 = s.world.start_purchase(c.stripe_id, price, amount)
+
+    async def before():
+        await s.deliver(s.world.pay_card(p1))
+
+    async def after():
+        await s.deliver(s.world.refund(p1))
+    await backup_case(s, r, [c], before, after)
+
+
+@case("G3", "Backup restored after credits were used", "نسخة احتياطية رجعت بعد استعمال جزء من الرصيد")
+async def g3(s: Session, r: CaseResult):
+    c = s.new_customer("g3")
+    price, amount = s.credits_price()
+    p1 = s.world.start_purchase(c.stripe_id, price, amount)
+    used = max(1, int(s.cfg.products[price]["credits"]) // 2)
+
+    async def before():
+        await s.deliver(s.world.pay_card(p1))
+
+    async def after():
+        s.use_credits(c, p1, used)
+    r.notes.append(f"{used} credits used after the backup, recorded with customers.use_credits. "
+                   "Stripe does not know about usage, so no resend can repair it.")
+    await backup_case(s, r, [c], before, after)
+
+
+@case("G4", "Backup restored after a new customer signed up and paid", "نسخة احتياطية رجعت بعد تسجيل عميل جديد ودفعه")
+async def g4(s: Session, r: CaseResult):
+    price, amount = s.credits_price()
+    holder: list = []
+
+    async def before():
+        pass
+
+    async def after():
+        c = s.new_customer("g4new")
+        holder.append(c)
+        await s.deliver(s.world.pay_card(s.world.start_purchase(c.stripe_id, price, amount)))
+    # customers are known only after `after()` runs; backup_case reads the list then
+    await backup_case(s, r, holder, before, after)
+
+
+@case("G5", "Same customer: old refund and new payment of the same amount", "العميل نفسه: استرجاع قديم ودفعة جديدة بالقيمة نفسها")
+async def g5(s: Session, r: CaseResult):
+    c = s.new_customer("g5")
+    price, amount = s.credits_price()
+    p1 = s.world.start_purchase(c.stripe_id, price, amount)
+
+    async def before():
+        await s.deliver(s.world.pay_card(p1))
+
+    async def after():
+        await s.deliver(s.world.refund(p1))
+        await s.deliver(s.world.pay_card(s.world.start_purchase(c.stripe_id, price, amount)))
+    r.notes.append("the total after the restore can look right; only the history shows the difference")
+    await backup_case(s, r, [c], before, after)
+
+
+@case("G6", "Repair: resend everything in order vs. resend payments only", "الإصلاح: إعادة كل الأحداث بالترتيب مقابل المدفوعات وحدها")
+async def g6(s: Session, r: CaseResult):
+    price, amount = s.credits_price()
+    a, b, u = s.new_customer("g6pay"), s.new_customer("g6refund"), s.new_customer("g6used")
+    pa, pb, pu = (s.world.start_purchase(x.stripe_id, price, amount) for x in (a, b, u))
+    used = max(1, int(s.cfg.products[price]["credits"]) // 2)
+
+    async def before():
+        for p in (pa, pb, pu):
+            await s.deliver(s.world.pay_card(p))
+
+    async def after():
+        await s.deliver(s.world.pay_card(s.world.start_purchase(a.stripe_id, price, amount)))
+        await s.deliver(s.world.refund(pb))
+        s.use_credits(u, pu, used)
+    r.notes.append("three customers in one backup: a new payment, a refund, and usage")
+    await backup_case(s, r, [a, b, u], before, after)

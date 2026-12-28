@@ -1,0 +1,103 @@
+{
+  "runs_per_commit": 3,
+  "issues": [
+    {
+      "issue": 735,
+      "url": "https://github.com/wasp-lang/open-saas/issues/735",
+      "title": "duplicate delivery doubles credits",
+      "before": "88b221e",
+      "after": "7a97e01",
+      "after_kind": "merged fix",
+      "cases": [
+        "B1",
+        "B2"
+      ],
+      "before_runs": [
+        null,
+        null,
+        null
+      ],
+      "after_runs": [
+        null,
+        null,
+        null
+      ],
+      "tells_apart": false
+    },
+    {
+      "issue": 748,
+      "url": "https://github.com/wasp-lang/open-saas/issues/748",
+      "title": "reverse order brings back a canceled subscription",
+      "before": "5f5dd77",
+      "after": "1793ce9",
+      "after_kind": "merged fix",
+      "cases": [
+        "B5"
+      ],
+      "before_runs": [
+        null,
+        null,
+        null
+      ],
+      "after_runs": [
+        null,
+        null,
+        null
+      ],
+      "tells_apart": false
+    },
+    {
+      "issue": 796,
+      "url": "https://github.com/wasp-lang/open-saas/issues/796",
+      "title": "a crash loses credits",
+      "before": "147f868",
+      "after": "3ec9874",
+      "after_kind": "proposed fix (PR #802, open)",
+      "cases": [
+        "C1"
+      ],
+      "before_runs": [
+        {
+          "C1": {
+            "verdict": "bug",
+            "points": "2 of 20"
+          }
+        },
+        {
+          "C1": {
+            "verdict": "bug",
+            "points": "2 of 20"
+          }
+        },
+        {
+          "C1": {
+            "verdict": "bug",
+            "points": "2 of 20"
+          }
+        }
+      ],
+      "after_runs": [
+        {
+          "C1": {
+            "verdict": "ok",
+            "points": "0 of 24"
+          }
+        },
+        {
+          "C1": {
+            "verdict": "ok",
+            "points": "0 of 24"
+          }
+        },
+        {
+          "C1": {
+            "verdict": "ok",
+            "points": "0 of 24"
+          }
+        }
+      ],
+      "tells_apart": true
+    }
+  ],
+  "gate_passed": false
+}

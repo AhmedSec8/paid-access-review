@@ -58,8 +58,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "report":
         from .report import write_report
         docs = [json.loads(Path(p).read_text()) for p in args.results]
-        write_report(docs, Path(args.out), anonymize=args.anonymize)
-        print(args.out)
+        for p in write_report(docs, Path(args.out), anonymize=args.anonymize):
+            print(p)
         return 0
     return 2
 

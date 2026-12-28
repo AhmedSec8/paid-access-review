@@ -1,0 +1,307 @@
+"""The report: one HTML file in Arabic and one in English, from results.json.
+
+The verdicts come from the results file only. The report adds words, never
+findings.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import html
+import re
+from pathlib import Path
+from typing import Any
+
+from jinja2 import Environment
+
+T = {
+    "ar": {
+        "dir": "rtl", "title": "مراجعة الوصول المدفوع", "generated": "تاريخ التشغيل",
+        "app": "التطبيق", "tool": "الأداة", "runs": "عدد التشغيلات",
+        "answer_bug": "حالات فيها عميل لم يأخذ ما دفع مقابله، أو أخذ ما لم يدفعه: {n}.",
+        "answer_ok": "لم نجد خللًا في ما فُحص.",
+        "stops": "عميل دفع ولم يأخذ شيئًا عند {bug} من أصل {total} نقطة توقف.",
+        "summary": "الملخص", "findings": "الخلل الذي وجدناه", "backup": "بعد رجوع نسخة احتياطية",
+        "not_tested": "ما لم يُفحص", "questions": "أسئلة تحتاج قرارك", "all": "كل الحالات",
+        "what": "ماذا حدث للعميل", "times": "كم مرة", "repro": "كيف يعيده المطور",
+        "fix": "الإصلاح المقترح", "case": "الحالة", "verdict": "النتيجة", "detail": "التفصيل",
+        "lost": "نقص حقه", "gained": "زاد له ما ليس له", "repair": "الإصلاح الذي نجح في التجربة",
+        "none": "لا شيء", "expected": "المفروض", "found": "الموجود",
+        "verdicts": {"ok": "سليم", "bug": "خلل", "not_tested": "لم يُفحص", "needs_decision": "يحتاج قرارك"},
+        "how_read": "كيف تُقرأ النتائج: كل حالة نتيجتها واحدة من أربع. ما لم يعمل لا يُكتب سليمًا أبدًا. "
+                    "المفروض يُحسب من المال الذي دفعه العميل، ولا يؤخذ من التطبيق.",
+        "control": "قبل كل حالة دفعة عادية ناجحة، للتأكد من أن البيئة نفسها سليمة.",
+        "q": {
+            "refund_full": "إذا استرجع العميل كل المبلغ، هل يُسحب منه ما اشتراه أم يبقى له؟",
+            "refund_partial": "إذا استرجع العميل جزءًا من المبلغ، هل يُسحب منه ما اشتراه أم يبقى له؟",
+            "dispute_open": "إذا فتح البنك اعتراضًا وسحب المال، هل يبقى للعميل ما اشتراه حتى يُحسم الاعتراض؟",
+            "dispute_lost": "إذا خسرت الاعتراض البنكي، هل يُسحب من العميل ما اشتراه؟",
+            "bank_debit_pending": "أثناء انتظار الخصم البنكي (أيام)، هل يأخذ العميل ما اشتراه أم ينتظر وصول المال؟",
+            "subscription_past_due": "إذا فشل تجديد الاشتراك وStripe ما زال يحاول، هل يبقى الوصول للعميل؟",
+        },
+        "q_hint": "اكتب جوابك في ملف الإعداد تحت policy، وستُحكم الحالة عليه في التشغيل القادم.",
+    },
+    "en": {
+        "dir": "ltr", "title": "Paid Access Review", "generated": "Run date",
+        "app": "App", "tool": "Tool", "runs": "Runs",
+        "answer_bug": "Cases where a customer did not get what they paid for, or got what they did not pay for: {n}.",
+        "answer_ok": "We found no fault in what was checked.",
+        "stops": "A customer paid and got nothing at {bug} of {total} stop points.",
+        "summary": "Summary", "findings": "Faults found", "backup": "After a backup is restored",
+        "not_tested": "Not tested", "questions": "Questions for you", "all": "All cases",
+        "what": "What happened to the customer", "times": "How often", "repro": "How a developer reproduces it",
+        "fix": "Suggested fix", "case": "Case", "verdict": "Result", "detail": "Detail",
+        "lost": "Lost what they paid for", "gained": "Got back something that was no longer theirs",
+        "repair": "Repair that worked in the test", "none": "none", "expected": "expected", "found": "found",
+        "verdicts": {"ok": "OK", "bug": "Fault", "not_tested": "Not tested", "needs_decision": "Needs your decision"},
+        "how_read": "How to read this: every case has one of four results. Anything that did not run is never "
+                    "marked OK. What a customer should have is worked out from the money, never from the app.",
+        "control": "Each case starts with a normal successful payment, to show the environment works.",
+        "q": {
+            "refund_full": "When a customer is refunded in full, do they lose what they bought, or keep it?",
+            "refund_partial": "When a customer is refunded in part, do they lose what they bought, or keep it?",
+            "dispute_open": "While a bank dispute is open and the money is withdrawn, does the customer keep what they bought?",
+            "dispute_lost": "When you lose a bank dispute, does the customer lose what they bought?",
+            "bank_debit_pending": "While a bank debit is pending (days), does the customer get what they bought, or wait for the money?",
+            "subscription_past_due": "When a renewal fails and Stripe is still retrying, does the customer keep access?",
+        },
+        "q_hint": "Write your answer under `policy` in the settings file; the next run judges the case against it.",
+    },
+}
+
+# What happened and how to fix it, by case. Written per language, not translated word for word.
+ADVICE = {
+    "B1": {"ar": ("وصل الحدث نفسه مرتين فأخذ العميل الرصيد مرتين.",
+                  "احفظ رقم الحدث (evt_...) قبل منح الرصيد، وتجاهل أي حدث رقمه محفوظ."),
+           "en": ("The same event arrived twice and the customer was credited twice.",
+                  "Record the event id (evt_...) and skip any event whose id is already recorded.")},
+    "B2": {"ar": ("وصلت نسختان من الحدث في اللحظة نفسها فأخذ العميل الرصيد مرتين.",
+                  "اجعل حفظ رقم الحدث قيدًا فريدًا في قاعدة البيانات، حتى تفشل النسخة الثانية ولا تمنح شيئًا."),
+           "en": ("Two copies of the event arrived at once and the customer was credited twice.",
+                  "Make the stored event id a unique key, so the second copy fails instead of granting again.")},
+    "B5": {"ar": ("وصل حدث قديم بعد حدث أحدث منه، فرجع للعميل اشتراك ملغى.",
+                  "لا تبنِ حالة الاشتراك من محتوى الحدث. اقرأ الاشتراك من Stripe عند كل حدث واكتب ما تقرؤه."),
+           "en": ("An older event arrived after a newer one and brought a canceled subscription back.",
+                  "Do not build subscription state from event payloads; fetch the subscription from Stripe on every event.")},
+    "B6": {"ar": ("دفع العميل ولم يصل أي إشعار، فلم يأخذ شيئًا ولا يوجد طريق آخر يعطيه حقه.",
+                  "امنح الوصول أيضًا من صفحة النجاح بعد التحقق من الجلسة في Stripe، أو شغّل مطابقة دورية مع Stripe."),
+           "en": ("The customer paid and no webhook arrived, so they got nothing and nothing else grants it.",
+                  "Also fulfil from the success page after checking the session with Stripe, or reconcile with Stripe on a schedule.")},
+    "C1": {"ar": ("توقف التطبيق بين خطوتين في قاعدة البيانات. سُجل الحدث على أنه عولج، ولم يُضف الرصيد، "
+                  "وكل إعادة إرسال بعد ذلك تُتجاهل.",
+                  "اجمع تسجيل الحدث ومنح الرصيد في معاملة واحدة (transaction)، حتى يحدثا معًا أو لا يحدث أيهما."),
+           "en": ("The app stopped between two database steps. The event was recorded as handled, the credits were "
+                  "never added, and every later redelivery was skipped.",
+                  "Record the event and grant the credits in one database transaction, so both happen or neither does.")},
+    "C2": {"ar": ("انقطعت قاعدة البيانات أثناء معالجة الحدث، ولم يُصلح ذلك إعادة الإرسال.",
+                  "أرجع خطأ 5xx عند فشل قاعدة البيانات حتى يعيد Stripe الإرسال، ولا تسجل الحدث قبل نجاح المنح."),
+           "en": ("The database dropped during processing and redelivery did not repair it.",
+                  "Answer 5xx when the database fails so Stripe retries, and do not record the event before the grant succeeds.")},
+    "G": {"ar": ("بعد رجوع النسخة الاحتياطية بقي العميل على حالة خاطئة حتى بعد إعادة إرسال الأحداث.",
+                 "أعد إرسال كل الأحداث التي وقعت بعد وقت النسخة، بترتيبها، وليس المدفوعات وحدها. "
+                 "وما لا يعرفه Stripe (مثل استعمال الرصيد أو حساب جديد) يحتاج سجلًا خاصًا بك خارج قاعدة البيانات."),
+          "en": ("After the backup was restored the customer stayed wrong even after events were resent.",
+                 "Resend every event since the backup time, in order, not only payments. What Stripe does not know "
+                 "(credit usage, new accounts) needs your own log outside the database.")},
+}
+DEFAULT_ADVICE = {"ar": ("حالة العميل لا تطابق ما دفعه.", "راجع معالج الحدث المذكور في التفصيل."),
+                  "en": ("The customer's access does not match what they paid.", "Review the handler for the event named in the detail.")}
+
+CSS = """
+@page { size: A4; margin: 16mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: "Arimo", "Noto Naskh Arabic", Arial, "Liberation Sans", sans-serif;
+       font-size: 11pt; line-height: 1.55; color: #1d1d1f; max-width: 190mm; margin: 0 auto; padding: 8mm 0; }
+body[dir=rtl] { font-family: "Noto Naskh Arabic", "Arimo", "Traditional Arabic", serif; font-size: 12pt; }
+h1 { font-size: 18pt; margin: 0 0 2mm; }
+h2 { font-size: 13pt; margin: 8mm 0 2mm; padding-bottom: 1mm; border-bottom: 1px solid #c8c8c8; }
+h3 { font-size: 11.5pt; margin: 5mm 0 1mm; }
+.meta { color: #555; font-size: 9.5pt; }
+.answer { font-size: 13pt; font-weight: bold; margin: 5mm 0; padding: 3mm 4mm; border: 1px solid #999; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0; font-size: 9.5pt; page-break-inside: auto; }
+th, td { border: 1px solid #c8c8c8; padding: 1.2mm 2mm; vertical-align: top; text-align: start; }
+th { background: #f0f0f0; }
+tr { page-break-inside: avoid; }
+code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 8.5pt; direction: ltr; unicode-bidi: embed; }
+.v-bug { font-weight: bold; } .v-ok { } .v-not_tested { color: #666; } .v-needs_decision { font-style: italic; }
+.small { font-size: 9pt; color: #444; }
+ul { margin: 1mm 0; padding-inline-start: 6mm; }
+"""
+
+TEMPLATE = """<!DOCTYPE html>
+<html lang="{{ lang }}"><head><meta charset="utf-8"><title>{{ t.title }}</title><style>{{ css }}</style></head>
+<body dir="{{ t.dir }}">
+<h1>{{ t.title }}</h1>
+<div class="meta">{{ t.app }}: {{ app }} · {{ t.generated }}: {{ date }} · {{ t.tool }}: paid-access-review {{ version }}{% if runs > 1 %} · {{ t.runs }}: {{ runs }}{% endif %}</div>
+<div class="answer">{{ answer }}</div>
+<p class="small">{{ t.how_read }} {{ t.control }}</p>
+
+<h2>{{ t.summary }}</h2>
+<table><tr>{% for v in ["bug","needs_decision","not_tested","ok"] %}<th>{{ t.verdicts[v] }}</th>{% endfor %}</tr>
+<tr>{% for v in ["bug","needs_decision","not_tested","ok"] %}<td>{{ counts[v] }}</td>{% endfor %}</tr></table>
+
+{% if findings %}<h2>{{ t.findings }}</h2>
+{% for f in findings %}<h3>{{ f.id }}. {{ f.title }}</h3>
+<table>
+<tr><th>{{ t.what }}</th><td>{{ f.what }}</td></tr>
+<tr><th>{{ t.times }}</th><td>{{ f.times }}</td></tr>
+<tr><th>{{ t.repro }}</th><td><code>par run {{ config_file }} --cases {{ f.id }}</code></td></tr>
+<tr><th>{{ t.fix }}</th><td>{{ f.fix }}</td></tr>
+<tr><th>{{ t.detail }}</th><td><ul>{% for d in f.details %}<li><code>{{ d }}</code></li>{% endfor %}</ul></td></tr>
+</table>{% endfor %}{% endif %}
+
+{% if backup %}<h2>{{ t.backup }}</h2>
+<table><tr><th>{{ t.case }}</th><th>{{ t.lost }}</th><th>{{ t.gained }}</th><th>{{ t.repair }}</th></tr>
+{% for b in backup %}<tr><td>{{ b.id }}. {{ b.title }}</td><td>{{ b.lost or t.none }}</td><td>{{ b.gained or t.none }}</td><td>{{ b.repair }}</td></tr>{% endfor %}
+</table>{% endif %}
+
+{% if not_tested %}<h2>{{ t.not_tested }}</h2><ul>
+{% for n in not_tested %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+
+{% if questions %}<h2>{{ t.questions }}</h2><ul>
+{% for q in questions %}<li>{{ q }}</li>{% endfor %}</ul><p class="small">{{ t.q_hint }}</p>{% endif %}
+
+<h2>{{ t.all }}</h2>
+<table><tr><th>{{ t.case }}</th><th>{{ t.verdict }}</th><th>{{ t.detail }}</th></tr>
+{% for c in cases %}<tr><td>{{ c.id }}. {{ c.title }}</td><td class="v-{{ c.verdict }}">{{ t.verdicts[c.verdict] }}</td><td class="small">{{ c.detail }}</td></tr>{% endfor %}
+</table>
+</body></html>
+"""
+
+
+def _anon(text: str, secrets_: dict[str, str]) -> str:
+    def sub(pattern, prefix):
+        nonlocal text
+        for m in sorted(set(re.findall(pattern, text))):
+            if m not in secrets_:
+                secrets_[m] = f"{prefix}{len(secrets_) + 1}"
+            text = text.replace(m, secrets_[m])
+    sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", "customer-")
+    sub(r"\b(?:cus|evt|in|pi|ch|cs|sub|re|dp|il|li)_par[0-9a-f]{20}\b", "id-")
+    return text
+
+
+def _verdict_counts(cases):
+    out = {"ok": 0, "bug": 0, "not_tested": 0, "needs_decision": 0}
+    for c in cases:
+        out[c["verdict"]] += 1
+    return out
+
+
+def _merge(docs: list[dict]) -> list[dict]:
+    """Several runs of the same cases: keep a case's result only if every run agrees."""
+    by_id: dict[str, list[dict]] = {}
+    for d in docs:
+        for c in d["cases"]:
+            by_id.setdefault(c["id"], []).append(c)
+    merged = []
+    for cid, runs in by_id.items():
+        c = dict(runs[0])
+        verdicts = {r["verdict"] for r in runs}
+        c["runs"] = len(runs)
+        if len(verdicts) > 1:
+            c["verdict"] = "not_tested"
+            c["notes"] = c.get("notes", []) + [f"runs disagreed: {sorted(verdicts)}"]
+        merged.append(c)
+    return merged
+
+
+def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
+    t = T[lang]
+    cases = _merge(docs)
+    counts = _verdict_counts(cases)
+    app = "—" if anonymize else docs[0].get("label") or docs[0]["config"]
+    title = (lambda c: c["title_ar"] if lang == "ar" else c["title_en"])
+
+    findings, backup, not_tested, questions = [], [], [], []
+    stop_bug = stop_total = 0
+    for c in cases:
+        checks = [k for k in c["checks"] if not k.get("info")]
+        if c["points_total"]:
+            stop_bug += c["points_bug"]
+            stop_total += c["points_total"]
+        if c["verdict"] == "bug":
+            key = "G" if c["group"] == "G" else c["id"]
+            what, fix = ADVICE.get(key, DEFAULT_ADVICE)[lang]
+            bad = [k for k in checks if k["verdict"] == "bug"]
+            times = (t["stops"].format(bug=c["points_bug"], total=c["points_total"]) if c["points_total"]
+                     else f"{len(bad)} / {len(checks)}")
+            details = [f"{k['label']}: {t['expected']} {k['expected']['credits']}, {t['found']} "
+                       f"{k['actual'].get('credits')}"
+                       + (f"; {t['expected']} {k['expected']['subscribed']}, {t['found']} {k['actual'].get('subscribed')}"
+                          if k['actual'].get('subscribed') not in k['expected']['subscribed'] else "")
+                       for k in bad][:6]
+            if len(bad) > 6:
+                details.append(f"… +{len(bad) - 6}")
+            findings.append({"id": c["id"], "title": title(c), "what": what, "fix": fix,
+                             "times": times, "details": details})
+        if c["group"] == "G":
+            lost, gained = [], []
+            for k in c["checks"]:
+                if k["label"].startswith("after restore") and k["verdict"] == "bug":
+                    exp, act = max(k["expected"]["credits"] or [0]), k["actual"].get("credits")
+                    who = k["customer"]
+                    if act is None or act < min(k["expected"]["credits"] or [0]):
+                        lost.append(who)
+                    else:
+                        gained.append(who)
+            r1 = [k for k in c["checks"] if k["label"].startswith("repair 1")]
+            r2 = [k for k in c["checks"] if k["label"].startswith("repair 2")]
+            ok = lambda ks: ks and all(k["verdict"] in ("ok", "needs_decision") for k in ks)
+            repair = ({"ar": "إعادة كل الأحداث بالترتيب", "en": "resend every event, in order"}[lang] if ok(r1)
+                      else {"ar": "لم ينجح أي إصلاح بإعادة الإرسال", "en": "no resend repaired it"}[lang])
+            if ok(r1) and ok(r2):
+                repair = {"ar": "إعادة الإرسال بالطريقتين", "en": "both resend methods"}[lang]
+            elif ok(r2) and not ok(r1):
+                repair = {"ar": "المدفوعات وحدها", "en": "payments only"}[lang]
+            backup.append({"id": c["id"], "title": title(c), "lost": ", ".join(lost), "gained": ", ".join(gained),
+                           "repair": repair})
+        if c["verdict"] == "not_tested":
+            why = "; ".join(r for k in checks for r in k.get("reasons", [])) or "; ".join(c.get("notes", []))
+            not_tested.append(f"{c['id']}. {title(c)}: {why}")
+        for k in checks:
+            for q in k.get("questions", []):
+                text = t["q"].get(q, q)
+                if text not in questions:
+                    questions.append(text)
+
+    n_bug = counts["bug"]
+    if n_bug:
+        answer = (t["stops"].format(bug=stop_bug, total=stop_total) + " " if stop_bug else "") + \
+                 t["answer_bug"].format(n=f"{n_bug} / {len(cases)}")
+    else:
+        answer = t["answer_ok"]
+
+    rows = []
+    for c in cases:
+        checks = [k for k in c["checks"] if not k.get("info")]
+        if c["points_total"]:
+            detail = t["stops"].format(bug=c["points_bug"], total=c["points_total"])
+        elif c["verdict"] == "bug":
+            detail = "; ".join(r for k in checks for r in k["reasons"])[:300]
+        elif c["evidence"]:
+            detail = c["evidence"][0][:300]
+        else:
+            detail = ""
+        rows.append({"id": c["id"], "title": title(c), "verdict": c["verdict"], "detail": detail})
+
+    out = Environment(autoescape=True).from_string(TEMPLATE).render(
+        lang=lang, t=t, css=CSS, app=app, date=docs[0]["started"][:10], version=docs[0]["version"],
+        runs=len(docs), answer=answer, counts=counts, findings=findings, backup=backup,
+        not_tested=not_tested, questions=questions, cases=rows,
+        config_file="paid-access-review.yaml")
+    if anonymize:
+        out = _anon(out, {})
+    return out
+
+
+def write_report(docs: list[dict], out: Path, anonymize: bool = False) -> list[Path]:
+    out = Path(out)
+    stem = out.with_suffix("")
+    stem.parent.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for lang in ("ar", "en"):
+        p = stem.parent / f"{stem.name}.{lang}.html"
+        p.write_text(build(docs, lang, anonymize))
+        paths.append(p)
+    return paths

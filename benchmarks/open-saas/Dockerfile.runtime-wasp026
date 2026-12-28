@@ -1,0 +1,15 @@
+# Runtime image for an Open SaaS commit on Wasp 0.26, built on the host by
+# build.sh in the same /app layout as Wasp 0.26's own Dockerfile.
+# Full bookworm, not slim: Prisma needs libssl. See docs/decisions.md (D-004).
+FROM node:26.15.1-bookworm
+ENV NODE_ENV=production
+WORKDIR /app
+COPY app/node_modules ./node_modules
+COPY app/.wasp/out/sdk .wasp/out/sdk
+COPY app/.wasp/out/libs .wasp/out/libs
+COPY app/.wasp/out/server/node_modules .wasp/out/server/node_modules
+COPY app/.wasp/out/server/bundle .wasp/out/server/bundle
+COPY app/.wasp/out/server/package.json .wasp/out/server/
+WORKDIR /app/.wasp/out/server
+EXPOSE 3001
+CMD ["node", "--enable-source-maps", "-r", "dotenv/config", "bundle/server.js"]

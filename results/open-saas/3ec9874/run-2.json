@@ -1,0 +1,627 @@
+{
+  "tool": "paid-access-review",
+  "version": "0.1.0",
+  "config": "open-saas",
+  "label": "open-saas 3ec9874 run 2",
+  "started": "2026-12-28T20:52:40+00:00",
+  "host": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "policy": {},
+  "cases": [
+    {
+      "id": "C1",
+      "group": "C",
+      "title_en": "Stop before and after every database step, then redeliver",
+      "title_ar": "إيقاف قبل كل خطوة وبعدها ثم إعادة الإرسال",
+      "verdict": "ok",
+      "points_total": 24,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-d501a7@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "before step 1 of event 1 (checkout.session.completed): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-93b26e@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 1 of event 1 (checkout.session.completed): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-d21047@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 2 of event 1 (checkout.session.completed): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-67e514@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 2 of event 1 (checkout.session.completed): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-e2bc94@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 1 of event 3 (payment_intent.succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-99c4ee@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 1 of event 3 (payment_intent.succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-35c25f@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 2 of event 3 (payment_intent.succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-1c29f9@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 2 of event 3 (payment_intent.succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-94a5f0@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 1 of event 4 (invoice.paid): BEGIN",
+          "customer": "c1-6751ad@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 1 of event 4 (invoice.paid): BEGIN",
+          "customer": "c1-c94ed9@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 2 of event 4 (invoice.paid): INSERT INTO \"public\".\"ProcessedWebhookEvent\" (\"id\",\"createdAt\",\"paymentProcessorEventId\",\"",
+          "customer": "c1-cb8a48@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 2 of event 4 (invoice.paid): INSERT INTO \"public\".\"ProcessedWebhookEvent\" (\"id\",\"createdAt\",\"paymentProcessorEventId\",\"",
+          "customer": "c1-b72151@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 3 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"credits\" = (\"public\".\"User\".\"credits\" + $1), \"datePaid\" = $2 W",
+          "customer": "c1-9c09fa@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 3 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"credits\" = (\"public\".\"User\".\"credits\" + $1), \"datePaid\" = $2 W",
+          "customer": "c1-cb7d64@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 4 of event 4 (invoice.paid): COMMIT",
+          "customer": "c1-684715@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 4 of event 4 (invoice.paid): COMMIT",
+          "customer": "c1-921af9@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 5 of event 4 (invoice.paid): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-f64a72@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 5 of event 4 (invoice.paid): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-a81acc@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 6 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-a878d3@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 6 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-711adf@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 1 of event 5 (invoice.payment_succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-611067@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 1 of event 5 (invoice.payment_succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-a45e01@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 2 of event 5 (invoice.payment_succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-f6173b@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 2 of event 5 (invoice.payment_succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-b7aac2@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "steps per event: 0:2; 1:0; 2:2; 3:6; 4:2",
+        "app stopped before step #1 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #1 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #2 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #2 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #1 of payment_intent.succeeded (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #1 of payment_intent.succeeded (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #2 of payment_intent.succeeded (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #2 of payment_intent.succeeded (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #1 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #1 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #2 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #2 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #3 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #3 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #4 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #4 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #5 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #5 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #6 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #6 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #1 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #1 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #2 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #2 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError"
+      ],
+      "notes": []
+    }
+  ],
+  "environment": [
+    "20:52:40 network pare2dcd940_net internal=true gateway=10.231.160.1",
+    "20:53:27 app ready at 10.231.160.4:3001, 14 background statements excluded"
+  ],
+  "background_statements": [
+    "BEGIN; SET LOCAL statement_timeout = '30s'; SELECT pg_advisory_xact_lock( ('x' || md5(current_database() || '.pgboss.pgboss'))::bit(64)::bigint ); CREATE SCHEMA IF NOT EXISTS pgboss ; CREATE TABLE pgboss.version ( version int primary key, maintained_on timestamp with time zone, cron_on timestamp with time zone ) ; CREATE TYPE pgboss.job_state AS ENUM ( 'created', 'retry', 'active', 'completed', 'expired', 'cancelled', 'failed' ) ; CREATE TABLE pgboss.job ( id uuid primary key not null default gen_random_uuid(), name text not null, priority integer not null default(0), data jsonb, state pgboss.job_state not null default('created'), retryLimit integer not null default(0), retryCount integer not null default(0), retryDelay integer not null default(0), retryBackoff boolean not null default false, startAfter timestamp with time zone not null default now(), startedOn timestamp with time zone, singletonKey text, singletonOn timestamp without time zone, expireIn interval not null default interval '15 minutes', createdOn timestamp with time zone not null default now(), completedOn timestamp with time zone, keepUntil timestamp with time zone NOT NULL default now() + interval '14 days', on_complete boolean not null default false, output jsonb ) ; CREATE TABLE pgboss.archive (LIKE pgboss.job); CREATE TABLE pgboss.schedule ( name text primary key, cron text not null, timezone text, data jsonb, options jsonb, created_on timestamp with time zone not null default now(), updated_on timestamp with time zone not null default now() ) ; CREATE TABLE pgboss.subscription ( event text not null, name text not null, created_on timestamp with time zone not null default now(), updated_on timestamp with time zone not null default now(), PRIMARY KEY(event, name) ) ; CREATE INDEX archive_id_idx ON pgboss.archive(id); ALTER TABLE pgboss.archive ADD archivedOn timestamptz NOT NULL DEFAULT now(); CREATE INDEX archive_archivedon_idx ON pgboss.archive(archivedon); CREATE INDEX job_name ON pgboss.job (name text_pattern_ops) ; CREATE INDEX job_fetch ON pgboss.job (name text_pattern_ops, startAfter) WHERE state < 'active' ; CREATE UNIQUE INDEX job_singletonOn ON pgboss.job (name, singletonOn) WHERE state < 'expired' AND singletonKey IS NULL ; CREATE UNIQUE INDEX job_singletonKeyOn ON pgboss.job (name, singletonOn, singletonKey) WHERE state < 'expired' ; CREATE UNIQUE INDEX job_singletonKey ON pgboss.job (name, singletonKey) WHERE state < 'completed' AND singletonOn IS NULL AND NOT singletonKey LIKE '\\_\\_pgboss\\_\\_singleton\\_queue%' ; CREATE UNIQUE INDEX job_singleton_queue ON pgboss.job (name, singletonKey) WHERE state < 'active' AND singletonOn IS NULL AND singletonKey LIKE '\\_\\_pgboss\\_\\_singleton\\_queue%' ; INSERT INTO pgboss.version(version) VALUES ('20'); COMMIT;",
+    "BEGIN; SET LOCAL statement_timeout = '30s'; SELECT pg_advisory_xact_lock( ('x' || md5(current_database() || '.pgboss.pgboss'))::bit(64)::bigint ); DELETE FROM pgboss.archive WHERE archivedOn < (now() - interval '7 days') ; COMMIT;",
+    "BEGIN; SET LOCAL statement_timeout = '30s'; SELECT pg_advisory_xact_lock( ('x' || md5(current_database() || '.pgboss.pgboss'))::bit(64)::bigint ); WITH archived_rows AS ( DELETE FROM pgboss.job WHERE ( state <> 'failed' AND completedOn < (now() - interval '43200 seconds') ) OR ( state = 'failed' AND completedOn < (now() - interval '43200 seconds') ) OR ( state < 'active' AND keepUntil < now() ) RETURNING * ) INSERT INTO pgboss.archive ( id, name, priority, data, state, retryLimit, retryCount, retryDelay, retryBackoff, startAfter, startedOn, singletonKey, singletonOn, expireIn, createdOn, completedOn, keepUntil, on_complete, output ) SELECT id, name, priority, data, state, retryLimit, retryCount, retryDelay, retryBackoff, startAfter, startedOn, singletonKey, singletonOn, expireIn, createdOn, completedOn, keepUntil, on_complete, output FROM archived_rows ; COMMIT;",
+    "BEGIN; SET LOCAL statement_timeout = '30s'; SELECT pg_advisory_xact_lock( ('x' || md5(current_database() || '.pgboss.pgboss'))::bit(64)::bigint ); WITH results AS ( UPDATE pgboss.job SET state = CASE WHEN retryCount < retryLimit THEN 'retry'::pgboss.job_state ELSE 'expired'::pgboss.job_state END, completedOn = CASE WHEN retryCount < retryLimit THEN NULL ELSE now() END, startAfter = CASE WHEN retryCount = retryLimit THEN startAfter WHEN NOT retryBackoff THEN now() + retryDelay * interval '1' ELSE now() + ( retryDelay * 2 ^ LEAST(16, retryCount + 1) / 2 + retryDelay * 2 ^ LEAST(16, retryCount + 1) / 2 * random() ) * interval '1' END WHERE state = 'active' AND (startedOn + expireIn) < now() RETURNING * ) INSERT INTO pgboss.job (name, data, keepUntil) SELECT '__state__completed__' || name, jsonb_build_object( 'request', jsonb_build_object('id', id, 'name', name, 'data', data), 'response', null, 'state', state, 'retryCount', retryCount, 'createdOn', createdOn, 'startedOn', startedOn, 'completedOn', completedOn, 'failed', CASE WHEN state = 'completed' THEN false ELSE true END ), keepUntil + (keepUntil - startAfter) FROM results WHERE state = 'expired' AND NOT name LIKE '__state__completed__%' AND on_complete ; COMMIT;",
+    "DELETE FROM pgboss.job WHERE name = $1 and state < 'active'",
+    "INSERT INTO pgboss.job ( id, name, priority, state, retryLimit, startAfter, expireIn, data, singletonKey, singletonOn, retryDelay, retryBackoff, keepUntil, on_complete ) SELECT id, name, priority, state, retryLimit, startAfter, expireIn, data, singletonKey, singletonOn, retryDelay, retryBackoff, keepUntil, on_complete FROM ( SELECT *, CASE WHEN right(keepUntilValue, 1) = 'Z' THEN CAST(keepUntilValue as timestamp with time zone) ELSE startAfter + CAST(COALESCE(keepUntilValue,'0') as interval) END as keepUntil FROM ( SELECT *, CASE WHEN right(startAfterValue, 1) = 'Z' THEN CAST(startAfterValue as timestamp with time zone) ELSE now() + CAST(COALESCE(startAfterValue,'0') as interval) END as startAfter FROM ( SELECT $1::uuid as id, $2::text as name, $3::int as priority, 'created'::pgboss.job_state as state, $4::int as retryLimit, $5::text as startAfterValue, CAST($6 as interval) as expireIn, $7::jsonb as data, $8::text as singletonKey, CASE WHEN $9::integer IS NOT NULL THEN 'epoch'::timestamp + '1 second'::interval * ($9 * floor((date_part('epoch', now()) + $10) / $9)) ELSE NULL END as singletonOn, $11::int as retryDelay, $12::bool as retryBackoff, $13::text as keepUntilValue, $14::boolean as on_complete ) j1 ) j2 ) j3 ON CONFLICT DO NOTHING RETURNING id",
+    "INSERT INTO pgboss.schedule (name, cron, timezone, data, options) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (name) DO UPDATE SET cron = EXCLUDED.cron, timezone = EXCLUDED.timezone, data = EXCLUDED.data, options = EXCLUDED.options, updated_on = now()",
+    "SELECT * FROM pgboss.schedule",
+    "SELECT round(date_part('epoch', now()) * 1000) as time",
+    "SELECT to_regclass('pgboss.version') as name",
+    "UPDATE pgboss.version SET cron_on = now()",
+    "UPDATE pgboss.version SET maintained_on = now()",
+    "WITH nextJob as ( SELECT id FROM pgboss.job WHERE state < 'active' AND name LIKE $1 AND startAfter < now() ORDER BY priority desc, createdOn, id LIMIT $2 FOR UPDATE SKIP LOCKED ) UPDATE pgboss.job j SET state = 'active', startedOn = now(), retryCount = CASE WHEN state = 'retry' THEN retryCount + 1 ELSE retryCount END FROM nextJob WHERE j.id = nextJob.id RETURNING j.id, name, data, EXTRACT(epoch FROM expireIn) as expire_in_seconds",
+    "WITH results AS ( UPDATE pgboss.job SET completedOn = now(), state = 'completed', output = $2::jsonb WHERE id IN (SELECT UNNEST($1::uuid[])) AND state = 'active' RETURNING * ), completion_jobs as ( INSERT INTO pgboss.job (name, data, keepUntil) SELECT '__state__completed__' || name, jsonb_build_object( 'request', jsonb_build_object('id', id, 'name', name, 'data', data), 'response', $2::jsonb, 'state', state, 'retryCount', retryCount, 'createdOn', createdOn, 'startedOn', startedOn, 'completedOn', completedOn, 'failed', CASE WHEN state = 'completed' THEN false ELSE true END ), keepUntil + (keepUntil - startAfter) FROM results WHERE NOT name LIKE '__state__completed__%' AND on_complete ) SELECT COUNT(*) FROM results"
+  ],
+  "stripe_api_requests": 120,
+  "emails_sent": 0,
+  "finished": "2026-12-28T20:54:00+00:00",
+  "commit": "3ec98745d937a5208895df15c64c17563675169f",
+  "build_changes": [
+    "package.json: vite ^8.4.0 -> ^8.4.4"
+  ]
+}

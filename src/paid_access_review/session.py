@@ -26,12 +26,13 @@ class Check:
     label: str
     customer: str
     judgement: Judgement
+    info: bool = False  # shown in the report, not counted in the case verdict
 
     def to_json(self) -> dict[str, Any]:
         j = self.judgement
         return {"label": self.label, "customer": self.customer, "verdict": j.verdict.value,
                 "reasons": j.reasons, "expected": j.expected, "actual": j.actual,
-                "questions": j.questions}
+                "questions": j.questions, "info": self.info}
 
 
 @dataclass
@@ -49,7 +50,7 @@ class CaseResult:
     points_bug: int = 0
 
     def finish(self) -> "CaseResult":
-        vs = [c.judgement.verdict for c in self.checks]
+        vs = [c.judgement.verdict for c in self.checks if not c.info]
         if not vs:
             self.verdict = Verdict.NOT_TESTED
         elif Verdict.BUG in vs:
