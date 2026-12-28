@@ -2,7 +2,12 @@
 # Build one Open SaaS commit into a local Docker image `par-opensaas:<commit>`
 # plus `schema.sql`, the database schema of that commit.
 #
-#   benchmarks/open-saas/build.sh <commit> [work-dir]
+#   benchmarks/open-saas/build.sh <full 40-character commit SHA> [work-dir]
+#
+# The commit must be a full SHA: a short id can be matched by another object
+# (for example a commit pushed to a pull request) or shadowed by a tag. The
+# image and the build directory are named after the first 7 characters.
+# PAR_BUILD_VERIFY_ONLY=1 stops after the source check and prints the SHA.
 #
 # Changes made to the app (documented in docs/decisions.md):
 #   * emailSender provider Dummy -> SMTP, because `wasp build` refuses Dummy.
@@ -12,13 +17,34 @@
 #     src/payment/stripe. What it changed is written to compat.log.
 set -euo pipefail
 
-COMMIT="${1:?usage: build.sh <commit> [work-dir]}"
+FULL="${1:?usage: build.sh <full commit SHA> [work-dir]}"
+if ! [[ "$FULL" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "build.sh: give the full 40-character commit SHA, not '$FULL'" >&2
+  exit 2
+fi
+COMMIT="${FULL:0:7}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="${2:-${PAR_WORK:-$HOME/.cache/paid-access-review}}"
 TOOLS="$WORK/tools"
 UPSTREAM="$WORK/open-saas"
 OUT="$WORK/builds/os-$COMMIT"
 mkdir -p "$TOOLS" "$WORK/builds"
+
+# --- Open SaaS source ---------------------------------------------------
+if [ ! -d "$UPSTREAM/.git" ]; then
+  git clone --quiet https://github.com/wasp-lang/open-saas.git "$UPSTREAM"
+fi
+if ! git -C "$UPSTREAM" cat-file -e "$FULL^{commit}" 2>/dev/null; then
+  # Fetch this one commit by its full SHA (GitHub serves pull-request heads
+  # this way too), never every pull-request head.
+  git -C "$UPSTREAM" fetch --quiet origin "$FULL"
+fi
+GOT=$(git -C "$UPSTREAM" rev-parse --verify --quiet "$FULL^{commit}" || true)
+if [ "$GOT" != "$FULL" ]; then
+  echo "build.sh: commit $FULL not found in $UPSTREAM (got '${GOT}')" >&2
+  exit 2
+fi
+if [ "${PAR_BUILD_VERIFY_ONLY:-}" = 1 ]; then echo "$FULL"; exit 0; fi
 
 NODE_VERSION=26.15.1
 NODE_SHA256=382e7f8a496c242fcfa2063d23d7904cb5b0629a6cb059e26548f047511e41ae
@@ -40,15 +66,6 @@ if [ ! -x "$NODE_DIR/bin/node" ]; then
   tar -xJf "$TOOLS/node-$NODE_VERSION.tar.xz" -C "$TOOLS"
 fi
 export PATH="$NODE_DIR/bin:$PATH"
-
-# --- Open SaaS source ---------------------------------------------------
-if [ ! -d "$UPSTREAM/.git" ]; then
-  git clone --quiet https://github.com/wasp-lang/open-saas.git "$UPSTREAM"
-fi
-if ! git -C "$UPSTREAM" cat-file -e "$COMMIT^{commit}" 2>/dev/null; then
-  git -C "$UPSTREAM" fetch --quiet origin "+refs/pull/*/head:refs/remotes/origin/pr/*"
-fi
-FULL=$(git -C "$UPSTREAM" rev-parse "$COMMIT^{commit}")
 
 # --- Wasp version the commit asks for -------------------------------------
 SPEC=$(git -C "$UPSTREAM" show "$FULL:template/app/main.wasp.ts" 2>/dev/null \

@@ -29,6 +29,18 @@ WORK = Path(os.environ.get("PAR_WORK", Path.home() / ".cache/paid-access-review"
 RESULTS = ROOT / "results" / "open-saas"
 RUNS = 3
 
+# Every commit by its full SHA. The short ids name images, build directories
+# and results; a build is used only when its commit.txt holds this full SHA.
+PINS = {
+    "88b221e": "88b221e274d87c148bcb4cdd3db12cbb1b6b997e",
+    "7a97e01": "7a97e012e4aefeef74cc26fe572b30ebc04a019d",
+    "5f5dd77": "5f5dd77403b97952f6b3c3ff2131d1e9eea03f1f",
+    "1793ce9": "1793ce9f58c4690034e19d1548e6de8e4cc13154",
+    "147f868": "147f8683acd30a21deaacefe94327436ea3f02d8",
+    "3ec9874": "3ec98745d937a5208895df15c64c17563675169f",
+    "754e3fb": "754e3fbc534acc4d91ce5af6faf8fdc8699c6539",
+}
+
 ISSUES = [
     {"issue": 735, "url": "https://github.com/wasp-lang/open-saas/issues/735",
      "title": "duplicate delivery doubles credits", "before": "88b221e", "after": "7a97e01",
@@ -54,8 +66,11 @@ async def run_all(only: list[str]):
         if only and commit not in only:
             continue
         schema = WORK / "builds" / f"os-{commit}" / "schema.sql"
-        if not schema.exists():
-            raise SystemExit(f"no build for {commit}: run benchmarks/open-saas/build.sh {commit}")
+        built = WORK / "builds" / f"os-{commit}" / "commit.txt"
+        if not schema.exists() or not built.exists():
+            raise SystemExit(f"no build for {commit}: run benchmarks/open-saas/build.sh {PINS[commit]}")
+        if built.read_text().strip() != PINS[commit]:
+            raise SystemExit(f"build os-{commit} is {built.read_text().strip()}, expected {PINS[commit]}")
         for n in range(1, RUNS + 1):
             out = WORK / "runs" / f"gate-{commit}-{n}"
             doc = await run_cases(cfg, out, cases,
@@ -98,6 +113,9 @@ def summary() -> dict:
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "summary"
+    if cmd == "pins":
+        print("\n".join(PINS.values()))
+        sys.exit(0)
     if cmd == "run":
         asyncio.run(run_all(sys.argv[2:]))
     s = summary()

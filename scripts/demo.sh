@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 WORK="${PAR_WORK:-$HOME/.cache/paid-access-review}"
 uv sync --frozen
-benchmarks/open-saas/build.sh 754e3fb "$WORK"
+benchmarks/open-saas/build.sh 754e3fbc534acc4d91ce5af6faf8fdc8699c6539 "$WORK"
 set +e
 uv run par run benchmarks/open-saas/paid-access-review.yaml --out demo-results \
   --env OPENSAAS_COMMIT=754e3fb --env "OPENSAAS_SCHEMA=$WORK/builds/os-754e3fb/schema.sql" \

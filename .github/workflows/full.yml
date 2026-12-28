@@ -19,7 +19,7 @@ jobs:
       - run: uv sync --frozen
       - name: Build Open SaaS commits
         run: |
-          for c in 88b221e 7a97e01 5f5dd77 1793ce9 147f868 3ec9874 754e3fb; do
+          for c in $(uv run python benchmarks/open-saas/gate.py pins); do
             benchmarks/open-saas/build.sh "$c"
           done
       - name: Phase 3 gate

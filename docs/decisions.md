@@ -179,3 +179,30 @@ First version reversed "start" and "cancel at once". With D-017 that mixes in
 the owner's decision about immediate cancellation. B5 now cancels at period
 end and lets the period run out, which is unambiguous (no access), and still
 reproduces #748. The #748 gate runs were repeated after the change.
+
+## D-019 Upstream commits pinned by full SHA (audit finding)
+
+The phase 7 audit (Cloudflare security-audit-skill, unit review mode, on
+615146b) confirmed one finding, and its variant search a second:
+
+- `benchmarks/open-saas/build.sh` took a 7-character commit id and, when the
+  id was missing, fetched every pull-request head. A pull-request author could
+  push a commit with the same short prefix, and the build would run it.
+- `benchmarks/speedpy/build.sh` passed the short id `c3df646` to
+  `git archive`, where a tag with that name wins over the commit.
+
+Both scripts now take only a full 40-character SHA, fetch that one commit,
+and stop unless `rev-parse --verify` gives back the same SHA. `gate.py` holds
+the full SHAs (`PINS`) and refuses a build whose `commit.txt` differs.
+Short ids still name images, build directories and results. Test:
+`tests/test_pins.py` (a tag named after the pinned commit, pointing at
+another commit, no longer changes what is built).
+
+Evidence that earlier results were built from the intended code: every
+`commit.txt` written before the change holds the expected full SHA, and
+754e3fb and the five merged commits are on `main` of open-saas, so the
+pull-request fetch did not run for them.
+
+Three low findings about missing size limits (PG proxy, webhook sender, the
+SMTP sink and Stripe stand-in) were refuted by the second check: only the
+operator's own app container can send that data. They were not changed.
