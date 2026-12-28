@@ -1,0 +1,134 @@
+"""Reading the YAML settings file, and the safety checks that run before anything starts."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+LIVE_KEY = re.compile(r"\b(sk|rk)_live_[0-9A-Za-z]{4,}")
+DEFAULT_CA_ENV = ["NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE"]
+
+
+class ConfigError(Exception):
+    pass
+
+
+class SafetyError(Exception):
+    pass
+
+
+@dataclass
+class Config:
+    path: Path
+    name: str
+    app: dict[str, Any]
+    stripe: dict[str, Any]
+    database: dict[str, Any]
+    customers: dict[str, Any]
+    access: dict[str, Any]
+    products: dict[str, dict[str, Any]]
+    policy: dict[str, str] = field(default_factory=dict)
+    raw: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def base(self) -> Path:
+        return self.path.parent
+
+    @property
+    def compose_file(self) -> Path:
+        return (self.base / self.app["compose"]).resolve()
+
+    def credit_price(self) -> str | None:
+        for price, p in self.products.items():
+            if p.get("credits"):
+                return price
+        return None
+
+    def subscription_prices(self) -> list[str]:
+        return [price for price, p in self.products.items() if p.get("subscription")]
+
+
+def _need(d: dict, key: str, where: str) -> Any:
+    if key not in d or d[key] in (None, ""):
+        raise ConfigError(f"missing `{where}.{key}`")
+    return d[key]
+
+
+def load(path: str | Path) -> Config:
+    path = Path(path).resolve()
+    raw = yaml.safe_load(path.read_text()) or {}
+    app = raw.get("app") or {}
+    for k in ("compose", "service", "port", "webhook", "ready"):
+        _need(app, k, "app")
+    app.setdefault("env", {})
+    app.setdefault("ca_env", list(DEFAULT_CA_ENV))
+    app.setdefault("ca_files", [])
+    stripe = raw.get("stripe") or {}
+    for k in ("api_key_env", "webhook_secret_env"):
+        _need(stripe, k, "stripe")
+    db = raw.get("database") or {}
+    for k in ("service", "user", "password", "name", "url_env"):
+        _need(db, k, "database")
+    db.setdefault("url", "postgresql://{user}:{password}@{host}:{port}/{name}?sslmode=disable")
+    db.setdefault("port", 5432)
+    customers = raw.get("customers") or {}
+    _need(customers, "create", "customers")
+    access = raw.get("access") or {}
+    _need(access, "query", "access")
+    _need(access, "credits", "access")
+    products = raw.get("products") or {}
+    if not products:
+        raise ConfigError("`products` is empty")
+    for price, p in products.items():
+        if not (p.get("credits") or p.get("subscription")):
+            raise ConfigError(f"product {price}: give `credits` or `subscription`")
+        p.setdefault("amount", 1000)
+    policy = raw.get("policy") or {}
+    from .judge import POLICY_KEYS
+    for k, v in policy.items():
+        if k not in POLICY_KEYS:
+            raise ConfigError(f"unknown policy `{k}`; known: {', '.join(POLICY_KEYS)}")
+        if v not in POLICY_KEYS[k] + ("ask",):
+            raise ConfigError(f"policy `{k}` must be one of {POLICY_KEYS[k] + ('ask',)}")
+    cfg = Config(path=path, name=raw.get("name") or path.stem, app=app, stripe=stripe, database=db,
+                 customers=customers, access=access, products=products,
+                 policy={k: v for k, v in policy.items() if v != "ask"}, raw=raw)
+    if not cfg.compose_file.exists():
+        raise ConfigError(f"compose file not found: {cfg.compose_file}")
+    return cfg
+
+
+def safety_scan(cfg: Config, extra_files: list[Path] | None = None) -> None:
+    """Refuse to run near live Stripe keys.
+
+    Scans the settings file, the compose file and every env_file it names.
+    """
+    files = [cfg.path, cfg.compose_file] + list(extra_files or [])
+    compose = yaml.safe_load(cfg.compose_file.read_text()) or {}
+    for svc in (compose.get("services") or {}).values():
+        env_files = svc.get("env_file") or []
+        if isinstance(env_files, (str, dict)):
+            env_files = [env_files]
+        for ef in env_files:
+            p = ef["path"] if isinstance(ef, dict) else ef
+            files.append((cfg.compose_file.parent / p).resolve())
+    for f in files:
+        if f.exists() and LIVE_KEY.search(f.read_text(errors="replace")):
+            raise SafetyError(f"a live Stripe key (sk_live_/rk_live_) appears in {f}. "
+                              "paid-access-review only runs with test data.")
+    services = compose.get("services") or {}
+    if cfg.app["service"] not in services:
+        raise ConfigError(f"service `{cfg.app['service']}` is not in {cfg.compose_file}")
+    if cfg.database["service"] not in services:
+        raise ConfigError(f"database service `{cfg.database['service']}` is not in {cfg.compose_file}; "
+                          "the database must be a local container")
+
+
+def sql_params(sql: str) -> str:
+    """`:name` placeholders to psycopg's `%(name)s`, leaving `::casts` alone."""
+    sql = sql.replace("%", "%%")
+    return re.sub(r"(?<![:\w]):([A-Za-z_]\w*)", r"%(\1)s", sql)

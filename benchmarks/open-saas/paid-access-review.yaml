@@ -1,0 +1,45 @@
+# Settings for Open SaaS (wasp-lang/open-saas). One file serves every commit
+# we test: the column names and the Stripe price ids did not change.
+name: open-saas
+app:
+  compose: compose.yaml
+  service: web
+  port: 3001
+  webhook: /payments-webhook
+  ready: /up
+  env:
+    SMTP_HOST: "{gateway}"
+    SMTP_PORT: "{smtp_port}"
+  ca_env: [NODE_EXTRA_CA_CERTS]
+stripe:
+  api_key_env: STRIPE_API_KEY
+  webhook_secret_env: STRIPE_WEBHOOK_SECRET
+database:
+  service: db
+  user: app
+  password: app-local-only
+  name: app
+  url_env: DATABASE_URL
+customers:
+  # How a paying customer looks in this app: a User row linked to a Stripe
+  # customer id. The real app writes the link while opening Checkout.
+  create: >-
+    insert into "User" (id, email, username, "paymentProcessorUserId")
+    values (:id, :customer, :customer, :stripe_customer)
+  use_credits: update "User" set credits = credits - :amount where email = :customer
+access:
+  query: >-
+    select credits, "subscriptionStatus" as status, "subscriptionPlan" as plan
+    from "User" where email = :customer
+  credits: credits
+  subscription:
+    column: status
+    # Open SaaS grants paid features while the status is one of these.
+    # Older commits store "cancel_at_period_end" while the period runs.
+    active: [active, trialing, cancel_at_period_end]
+  plan: plan
+products:
+  price_c10: { credits: 10, amount: 990 }
+  price_hobby: { subscription: hobby, amount: 499 }
+  price_pro: { subscription: pro, amount: 1499 }
+policy: {}

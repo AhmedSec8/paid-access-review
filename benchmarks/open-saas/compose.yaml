@@ -1,0 +1,16 @@
+# Open SaaS server and its database, for paid-access-review benchmarks.
+# Build the image first: benchmarks/open-saas/build.sh <commit>
+# OPENSAAS_COMMIT and OPENSAAS_SCHEMA are set by the benchmark runner.
+services:
+  web:
+    image: par-opensaas:${OPENSAAS_COMMIT:?set OPENSAAS_COMMIT}
+    env_file: app.env
+    depends_on: [db]
+  db:
+    image: postgres:17.7@sha256:2006493727bd5277eece187319af1ef82b4cf82cf4fc1ed00da0775b646ac2a4
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app-local-only
+      POSTGRES_DB: app
+    volumes:
+      - ${OPENSAAS_SCHEMA:?set OPENSAAS_SCHEMA}:/docker-entrypoint-initdb.d/schema.sql:ro
