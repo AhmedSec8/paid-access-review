@@ -1,0 +1,3090 @@
+{
+  "tool": "paid-access-review",
+  "version": "0.1.0",
+  "config": "open-saas",
+  "label": "Open SaaS 754e3fb",
+  "started": "2026-12-28T21:14:17+00:00",
+  "host": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "policy": {},
+  "cases": [
+    {
+      "id": "A1",
+      "group": "A",
+      "title_en": "Paid, got it",
+      "title_ar": "دفع فأخذ",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-50e64c@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after payment",
+          "customer": "a1-0f6d85@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "delivered: checkout.session.completed, charge.succeeded, payment_intent.succeeded, invoice.paid, invoice.payment_succeeded"
+      ],
+      "notes": []
+    },
+    {
+      "id": "A2",
+      "group": "A",
+      "title_en": "Did not pay, got nothing",
+      "title_ar": "لم يدفع فلم يأخذ",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-cc2e61@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "checkout abandoned",
+          "customer": "a2-d9353f@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "delivered: checkout.session.expired"
+      ],
+      "notes": []
+    },
+    {
+      "id": "A3",
+      "group": "A",
+      "title_en": "Paid only part",
+      "title_ar": "دفع جزءًا فقط",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-5d373d@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "half the amount arrived",
+          "customer": "a3-a13bcc@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "delivered: payment_intent.partially_funded, invoice.updated (paid 495 of 990)"
+      ],
+      "notes": []
+    },
+    {
+      "id": "A4",
+      "group": "A",
+      "title_en": "Event without a valid signature",
+      "title_ar": "حدث بدون توقيع صحيح",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-875430@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after forged events",
+          "customer": "a4-ef8db9@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "forged events sent with a wrong secret and with no signature; HTTP statuses: [400, 400, 400, 400, 400, 400, 400, 400, 400, 400]"
+      ],
+      "notes": []
+    },
+    {
+      "id": "A5",
+      "group": "A",
+      "title_en": "Visiting the success page without paying",
+      "title_ar": "زيارة صفحة النجاح بدون دفع",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-a5aa76@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "success page",
+          "customer": "a5-695190@customers.example",
+          "verdict": "not_tested",
+          "reasons": [
+            "app.success_path is not set in the settings file"
+          ],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "A6",
+      "group": "A",
+      "title_en": "One customer's payment does not give another customer anything",
+      "title_ar": "دفع عميل لا يعطي عميلًا آخر",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-96e050@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "payer",
+          "customer": "a6payer-5d1c57@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "other customer",
+          "customer": "a6other-d96eca@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "B1",
+      "group": "B",
+      "title_en": "The same event twice",
+      "title_ar": "الحدث نفسه مرتين",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-31fb47@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after duplicates",
+          "customer": "b1-18f505@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "subscription, after duplicates",
+          "customer": "b1sub-e263cf@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "hobby"
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": true,
+            "plan": "hobby"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "every event delivered twice: checkout.session.completed, charge.succeeded, payment_intent.succeeded, invoice.paid, invoice.payment_succeeded"
+      ],
+      "notes": []
+    },
+    {
+      "id": "B2",
+      "group": "B",
+      "title_en": "Two copies at the same instant",
+      "title_ar": "نسختان في اللحظة نفسها",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-0fbf97@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after simultaneous copies",
+          "customer": "b2-b66a88@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "pairs sent together: [('checkout.session.completed', [204, 204]), ('charge.succeeded', [204, 204]), ('payment_intent.succeeded', [204, 204]), ('invoice.paid', [204, 204]), ('invoice.payment_succeeded', [204, 204])]"
+      ],
+      "notes": []
+    },
+    {
+      "id": "B3",
+      "group": "B",
+      "title_en": "Two different events for the same payment",
+      "title_ar": "حدثان مختلفان للدفعة نفسها",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-88f675@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after both invoice events",
+          "customer": "b3-d954b2@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "delivered: checkout.session.completed, charge.succeeded, payment_intent.succeeded, invoice.payment_succeeded, invoice.paid"
+      ],
+      "notes": []
+    },
+    {
+      "id": "B4",
+      "group": "B",
+      "title_en": "Late delivery",
+      "title_ar": "وصول متأخر",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-c3ecbb@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after the late events",
+          "customer": "b4-b5813a@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              23
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 23,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "second purchase delivered first; the first purchase's events arrived late"
+      ],
+      "notes": []
+    },
+    {
+      "id": "B5",
+      "group": "B",
+      "title_en": "Reverse order",
+      "title_ar": "ترتيب معكوس",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-ab0e42@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after reversed delivery",
+          "customer": "b5-ff6e2b@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": "hobby"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "subscription started, set to cancel, period ended; delivered newest first: customer.subscription.deleted, customer.subscription.updated, customer.subscription.updated, invoice.payment_succeeded, invoice.paid, checkout.session.completed, customer.subscription.created"
+      ],
+      "notes": []
+    },
+    {
+      "id": "B6",
+      "group": "B",
+      "title_en": "Never delivered",
+      "title_ar": "لم يصل أبدًا",
+      "verdict": "bug",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-ad60fc@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after the lost events",
+          "customer": "b6-d95f18@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [13], found 3"
+          ],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "paid by card; none of the events arrived (checkout.session.completed, charge.succeeded, payment_intent.succeeded, invoice.paid, invoice.payment_succeeded)"
+      ],
+      "notes": [
+        "Stripe retries a failed delivery for up to three days. This case shows what the customer has if every retry failed, e.g. a long outage. An app that grants access only from webhooks fails it; the usual remedies are fulfilling from the success page as well, or a regular reconciliation against Stripe."
+      ]
+    },
+    {
+      "id": "C1",
+      "group": "C",
+      "title_en": "Stop before and after every database step, then redeliver",
+      "title_ar": "إيقاف قبل كل خطوة وبعدها ثم إعادة الإرسال",
+      "verdict": "bug",
+      "points_total": 20,
+      "points_bug": 2,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-e3efcd@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "before step 1 of event 1 (checkout.session.completed): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-79635a@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 1 of event 1 (checkout.session.completed): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-17d08a@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 2 of event 1 (checkout.session.completed): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-c088fe@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 2 of event 1 (checkout.session.completed): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-7cb2f6@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 1 of event 3 (payment_intent.succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-0750b8@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 1 of event 3 (payment_intent.succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-6bfebf@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 2 of event 3 (payment_intent.succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-73969d@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 2 of event 3 (payment_intent.succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-a0e134@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 1 of event 4 (invoice.paid): INSERT INTO \"public\".\"ProcessedWebhookEvent\" (\"id\",\"createdAt\",\"paymentProcessorEventId\",\"",
+          "customer": "c1-58abba@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 1 of event 4 (invoice.paid): INSERT INTO \"public\".\"ProcessedWebhookEvent\" (\"id\",\"createdAt\",\"paymentProcessorEventId\",\"",
+          "customer": "c1-f184c8@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [13], found 3"
+          ],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 2 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"credits\" = (\"public\".\"User\".\"credits\" + $1), \"datePaid\" = $2 W",
+          "customer": "c1-de1a34@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [13], found 3"
+          ],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 2 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"credits\" = (\"public\".\"User\".\"credits\" + $1), \"datePaid\" = $2 W",
+          "customer": "c1-269a9c@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 3 of event 4 (invoice.paid): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-e6cc22@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 3 of event 4 (invoice.paid): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-3a6bdb@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 4 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-a299be@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 4 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-829893@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 1 of event 5 (invoice.payment_succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-1f759a@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 1 of event 5 (invoice.payment_succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
+          "customer": "c1-a5560c@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 2 of event 5 (invoice.payment_succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-d4ab44@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 2 of event 5 (invoice.payment_succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
+          "customer": "c1-71ba18@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "steps per event: 0:2; 1:0; 2:2; 3:4; 4:2",
+        "app stopped before step #1 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #1 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #2 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #2 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #1 of payment_intent.succeeded (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #1 of payment_intent.succeeded (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #2 of payment_intent.succeeded (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #2 of payment_intent.succeeded (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #1 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #1 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #2 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #2 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #3 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #3 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #4 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #4 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #1 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #1 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #2 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #2 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError"
+      ],
+      "notes": []
+    },
+    {
+      "id": "C2",
+      "group": "C",
+      "title_en": "Database unreachable while the app runs",
+      "title_ar": "انقطاع قاعدة البيانات والتطبيق يعمل",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-4f6139@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "outage during checkout.session.completed",
+          "customer": "c2-f9d7cd@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "outage during charge.succeeded",
+          "customer": "c2-2be281@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "outage during payment_intent.succeeded",
+          "customer": "c2-b68e18@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "outage during invoice.paid",
+          "customer": "c2-c1d015@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "outage during invoice.payment_succeeded",
+          "customer": "c2-6110f2@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "outage during checkout.session.completed: request got 400",
+        "outage during charge.succeeded: request got 204",
+        "outage during payment_intent.succeeded: request got 400",
+        "outage during invoice.paid: request got 400",
+        "outage during invoice.payment_succeeded: request got 400"
+      ],
+      "notes": [
+        "charge.succeeded: the app answered 2xx while the database was unreachable, so this event does not touch the database"
+      ]
+    },
+    {
+      "id": "D1",
+      "group": "D",
+      "title_en": "Bank debit pending",
+      "title_ar": "خصم بنكي قيد الانتظار",
+      "verdict": "needs_decision",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-032d6b@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "while the debit is pending",
+          "customer": "d1-db3012@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: bank_debit_pending"
+          ],
+          "expected": {
+            "credits": [
+              3,
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "bank_debit_pending"
+          ],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "SEPA debit submitted, money not yet arrived: checkout.session.completed, payment_intent.processing"
+      ],
+      "notes": []
+    },
+    {
+      "id": "D2",
+      "group": "D",
+      "title_en": "Bank debit succeeds days later",
+      "title_ar": "الخصم ينجح بعد أيام",
+      "verdict": "needs_decision",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-62bc7d@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "while pending",
+          "customer": "d2-c82fad@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: bank_debit_pending"
+          ],
+          "expected": {
+            "credits": [
+              3,
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "bank_debit_pending"
+          ],
+          "info": false
+        },
+        {
+          "label": "after the debit succeeded",
+          "customer": "d2-c82fad@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "four days later: checkout.session.async_payment_succeeded, charge.succeeded, payment_intent.succeeded, invoice.paid, invoice.payment_succeeded"
+      ],
+      "notes": []
+    },
+    {
+      "id": "D3",
+      "group": "D",
+      "title_en": "Bank debit fails days later",
+      "title_ar": "الخصم يفشل بعد أيام",
+      "verdict": "needs_decision",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-65d282@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "while pending",
+          "customer": "d3-9d54da@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: bank_debit_pending"
+          ],
+          "expected": {
+            "credits": [
+              3,
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "bank_debit_pending"
+          ],
+          "info": false
+        },
+        {
+          "label": "after the debit failed",
+          "customer": "d3-9d54da@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "four days later: checkout.session.async_payment_failed, charge.failed, payment_intent.payment_failed, invoice.payment_failed"
+      ],
+      "notes": []
+    },
+    {
+      "id": "E1",
+      "group": "E",
+      "title_en": "Full refund",
+      "title_ar": "استرجاع كامل",
+      "verdict": "needs_decision",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-96d25e@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after the full refund",
+          "customer": "e1-ab2bd9@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: refund_full"
+          ],
+          "expected": {
+            "credits": [
+              3,
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "refund_full"
+          ],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "paid, then refunded in full: charge.refunded, refund.created"
+      ],
+      "notes": []
+    },
+    {
+      "id": "E2",
+      "group": "E",
+      "title_en": "Partial refund",
+      "title_ar": "استرجاع جزئي",
+      "verdict": "needs_decision",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-3b68fd@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after the partial refund",
+          "customer": "e2-7b0945@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: refund_partial"
+          ],
+          "expected": {
+            "credits": [
+              3,
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "refund_partial"
+          ],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "paid, then refunded half: charge.refunded, refund.created"
+      ],
+      "notes": []
+    },
+    {
+      "id": "E3",
+      "group": "E",
+      "title_en": "Bank dispute (chargeback)",
+      "title_ar": "اعتراض البنك",
+      "verdict": "needs_decision",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-ed2bfe@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "dispute opened, money withdrawn",
+          "customer": "e3-d6035e@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: dispute_open"
+          ],
+          "expected": {
+            "credits": [
+              3,
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "dispute_open"
+          ],
+          "info": false
+        },
+        {
+          "label": "dispute lost",
+          "customer": "e3-d6035e@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: dispute_lost"
+          ],
+          "expected": {
+            "credits": [
+              3,
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "dispute_lost"
+          ],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "charge.dispute.created, charge.dispute.funds_withdrawn, then charge.dispute.closed (lost)"
+      ],
+      "notes": []
+    },
+    {
+      "id": "F1",
+      "group": "F",
+      "title_en": "Cancel at the end of the period",
+      "title_ar": "إلغاء بنهاية المدة",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-d24b2b@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "canceled, period still running",
+          "customer": "f1-00d56c@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "hobby"
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": true,
+            "plan": "hobby"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "period ended",
+          "customer": "f1-00d56c@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": "hobby"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "customer.subscription.updated; after the period: customer.subscription.deleted"
+      ],
+      "notes": []
+    },
+    {
+      "id": "F2",
+      "group": "F",
+      "title_en": "Immediate cancellation",
+      "title_ar": "إلغاء فوري",
+      "verdict": "needs_decision",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-431f33@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after immediate cancellation",
+          "customer": "f2-000726@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: subscription_canceled_now"
+          ],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              false,
+              true
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": "hobby"
+          },
+          "questions": [
+            "subscription_canceled_now"
+          ],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "customer.subscription.deleted"
+      ],
+      "notes": []
+    },
+    {
+      "id": "F3",
+      "group": "F",
+      "title_en": "Renewal fails",
+      "title_ar": "فشل التجديد",
+      "verdict": "needs_decision",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-8ef46a@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "renewal failed, Stripe still retrying (past_due)",
+          "customer": "f3-0bc9ed@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: subscription_past_due"
+          ],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              false,
+              true
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": "hobby"
+          },
+          "questions": [
+            "subscription_past_due"
+          ],
+          "info": false
+        },
+        {
+          "label": "retries exhausted, subscription ended",
+          "customer": "f3-0bc9ed@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": false,
+            "plan": "hobby"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "invoice.payment_failed, customer.subscription.updated; retries exhausted: invoice.payment_failed, customer.subscription.deleted"
+      ],
+      "notes": []
+    },
+    {
+      "id": "F4",
+      "group": "F",
+      "title_en": "Payment succeeds after failing, access returns",
+      "title_ar": "نجاح الدفع بعد فشله ورجوع الوصول",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-d78344@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after the retry paid",
+          "customer": "f4-bd893a@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "hobby"
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": true,
+            "plan": "hobby"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "renewal failed, retry paid: invoice.paid, invoice.payment_succeeded, customer.subscription.updated"
+      ],
+      "notes": []
+    },
+    {
+      "id": "F5",
+      "group": "F",
+      "title_en": "Plan change",
+      "title_ar": "تغيير الخطة",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-c36d5f@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after the plan change",
+          "customer": "f5-778d9f@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              3
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 3,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "price_hobby -> price_pro: customer.subscription.updated"
+      ],
+      "notes": []
+    },
+    {
+      "id": "G1",
+      "group": "G",
+      "title_en": "Backup restored after a new payment",
+      "title_ar": "نسخة احتياطية رجعت بعد دفعة جديدة",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-eb2651@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after restore, before any repair",
+          "customer": "g1-f26835@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [23], found 13"
+          ],
+          "expected": {
+            "credits": [
+              23
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": true
+        },
+        {
+          "label": "repair 1: all lost events, in order",
+          "customer": "g1-f26835@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              23
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 23,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "repair 2: payments only",
+          "customer": "g1-f26835@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              23
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 23,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": true
+        }
+      ],
+      "evidence": [
+        "pg_dump taken (39277 bytes)",
+        "after the backup: checkout.session.completed, charge.succeeded, payment_intent.succeeded, invoice.paid, invoice.payment_succeeded",
+        "repair 1, every lost event resent in order: all accepted",
+        "repair 2, only payment events resent (5 of 5): all accepted"
+      ],
+      "notes": []
+    },
+    {
+      "id": "G2",
+      "group": "G",
+      "title_en": "Backup restored after refunding an older payment",
+      "title_ar": "نسخة احتياطية رجعت بعد استرجاع دفعة قديمة",
+      "verdict": "needs_decision",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-0424e0@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after restore, before any repair",
+          "customer": "g2-94f319@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: refund_full"
+          ],
+          "expected": {
+            "credits": [
+              3,
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "refund_full"
+          ],
+          "info": true
+        },
+        {
+          "label": "repair 1: all lost events, in order",
+          "customer": "g2-94f319@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: refund_full"
+          ],
+          "expected": {
+            "credits": [
+              3,
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "refund_full"
+          ],
+          "info": false
+        },
+        {
+          "label": "repair 2: payments only",
+          "customer": "g2-94f319@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: refund_full"
+          ],
+          "expected": {
+            "credits": [
+              3,
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "refund_full"
+          ],
+          "info": true
+        }
+      ],
+      "evidence": [
+        "pg_dump taken (39548 bytes)",
+        "after the backup: charge.refunded, refund.created",
+        "repair 1, every lost event resent in order: all accepted",
+        "repair 2, only payment events resent (0 of 2): all accepted"
+      ],
+      "notes": []
+    },
+    {
+      "id": "G3",
+      "group": "G",
+      "title_en": "Backup restored after credits were used",
+      "title_ar": "نسخة احتياطية رجعت بعد استعمال جزء من الرصيد",
+      "verdict": "bug",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-dd0772@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after restore, before any repair",
+          "customer": "g3-6f9bb9@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [8], found 13"
+          ],
+          "expected": {
+            "credits": [
+              8
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": true
+        },
+        {
+          "label": "repair 1: all lost events, in order",
+          "customer": "g3-6f9bb9@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [8], found 13"
+          ],
+          "expected": {
+            "credits": [
+              8
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "repair 2: payments only",
+          "customer": "g3-6f9bb9@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [8], found 13"
+          ],
+          "expected": {
+            "credits": [
+              8
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": true
+        }
+      ],
+      "evidence": [
+        "pg_dump taken (39867 bytes)",
+        "after the backup: no Stripe events",
+        "repair 1, every lost event resent in order: all accepted",
+        "repair 2, only payment events resent (0 of 0): all accepted"
+      ],
+      "notes": [
+        "5 credits used after the backup, recorded with customers.use_credits. Stripe does not know about usage, so no resend can repair it."
+      ]
+    },
+    {
+      "id": "G4",
+      "group": "G",
+      "title_en": "Backup restored after a new customer signed up and paid",
+      "title_ar": "نسخة احتياطية رجعت بعد تسجيل عميل جديد ودفعه",
+      "verdict": "bug",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-10c215@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after restore, before any repair",
+          "customer": "g4new-0066b6@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [13], found None",
+            "subscription access: expected [False], found None"
+          ],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": null,
+            "subscribed": null,
+            "plan": null
+          },
+          "questions": [],
+          "info": true
+        },
+        {
+          "label": "repair 1: all lost events, in order",
+          "customer": "g4new-0066b6@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [13], found None",
+            "subscription access: expected [False], found None"
+          ],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": null,
+            "subscribed": null,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "repair 2: payments only",
+          "customer": "g4new-0066b6@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [13], found None",
+            "subscription access: expected [False], found None"
+          ],
+          "expected": {
+            "credits": [
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": null,
+            "subscribed": null,
+            "plan": null
+          },
+          "questions": [],
+          "info": true
+        }
+      ],
+      "evidence": [
+        "pg_dump taken (40011 bytes)",
+        "after the backup: checkout.session.completed, charge.succeeded, payment_intent.succeeded, invoice.paid, invoice.payment_succeeded",
+        "repair 1, every lost event resent in order; failures: ['checkout.session.completed evt_par07141b29797d065347a4 never got a 2xx: [400, 400, 400]', 'payment_intent.succeeded evt_par887a0a8dc6d3986b4b16 never got a 2xx: [400, 400, 400]', 'invoice.paid evt_par672ed8f2e231e83575c2 never got a 2xx: [400, 400, 400]', 'invoice.payment_succeeded evt_par9c03e2208dbb58935b0a never got a 2xx: [400, 400, 400]']",
+        "repair 2, only payment events resent (5 of 5); failures: ['checkout.session.completed evt_par07141b29797d065347a4 never got a 2xx: [400, 400, 400]', 'payment_intent.succeeded evt_par887a0a8dc6d3986b4b16 never got a 2xx: [400, 400, 400]', 'invoice.paid evt_par672ed8f2e231e83575c2 never got a 2xx: [400, 400, 400]', 'invoice.payment_succeeded evt_par9c03e2208dbb58935b0a never got a 2xx: [400, 400, 400]']"
+      ],
+      "notes": []
+    },
+    {
+      "id": "G5",
+      "group": "G",
+      "title_en": "Same customer: old refund and new payment of the same amount",
+      "title_ar": "العميل نفسه: استرجاع قديم ودفعة جديدة بالقيمة نفسها",
+      "verdict": "needs_decision",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-5cc9e9@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after restore, before any repair",
+          "customer": "g5-ae1296@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: refund_full"
+          ],
+          "expected": {
+            "credits": [
+              13,
+              23
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "refund_full"
+          ],
+          "info": true
+        },
+        {
+          "label": "repair 1: all lost events, in order",
+          "customer": "g5-ae1296@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: refund_full"
+          ],
+          "expected": {
+            "credits": [
+              13,
+              23
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 23,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "refund_full"
+          ],
+          "info": false
+        },
+        {
+          "label": "repair 2: payments only",
+          "customer": "g5-ae1296@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: refund_full"
+          ],
+          "expected": {
+            "credits": [
+              13,
+              23
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 23,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "refund_full"
+          ],
+          "info": true
+        }
+      ],
+      "evidence": [
+        "pg_dump taken (40262 bytes)",
+        "after the backup: charge.refunded, refund.created, checkout.session.completed, charge.succeeded, payment_intent.succeeded, invoice.paid, invoice.payment_succeeded",
+        "repair 1, every lost event resent in order: all accepted",
+        "repair 2, only payment events resent (5 of 7): all accepted"
+      ],
+      "notes": [
+        "the total after the restore can look right; only the history shows the difference"
+      ]
+    },
+    {
+      "id": "G6",
+      "group": "G",
+      "title_en": "Repair: resend everything in order vs. resend payments only",
+      "title_ar": "الإصلاح: إعادة كل الأحداث بالترتيب مقابل المدفوعات وحدها",
+      "verdict": "bug",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-63e956@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            13
+          ],
+          "subscribed": [
+            false
+          ],
+          "plan": null
+        },
+        "actual": {
+          "credits": 13,
+          "subscribed": false,
+          "plan": null
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after restore, before any repair",
+          "customer": "g6pay-2d1cc3@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [23], found 13"
+          ],
+          "expected": {
+            "credits": [
+              23
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": true
+        },
+        {
+          "label": "after restore, before any repair",
+          "customer": "g6refund-def597@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: refund_full"
+          ],
+          "expected": {
+            "credits": [
+              3,
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "refund_full"
+          ],
+          "info": true
+        },
+        {
+          "label": "after restore, before any repair",
+          "customer": "g6used-da18ff@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [8], found 13"
+          ],
+          "expected": {
+            "credits": [
+              8
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": true
+        },
+        {
+          "label": "repair 1: all lost events, in order",
+          "customer": "g6pay-2d1cc3@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              23
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 23,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "repair 1: all lost events, in order",
+          "customer": "g6refund-def597@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: refund_full"
+          ],
+          "expected": {
+            "credits": [
+              3,
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "refund_full"
+          ],
+          "info": false
+        },
+        {
+          "label": "repair 1: all lost events, in order",
+          "customer": "g6used-da18ff@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [8], found 13"
+          ],
+          "expected": {
+            "credits": [
+              8
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "repair 2: payments only",
+          "customer": "g6pay-2d1cc3@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              23
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 23,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": true
+        },
+        {
+          "label": "repair 2: payments only",
+          "customer": "g6refund-def597@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: refund_full"
+          ],
+          "expected": {
+            "credits": [
+              3,
+              13
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [
+            "refund_full"
+          ],
+          "info": true
+        },
+        {
+          "label": "repair 2: payments only",
+          "customer": "g6used-da18ff@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [8], found 13"
+          ],
+          "expected": {
+            "credits": [
+              8
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 13,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": true
+        }
+      ],
+      "evidence": [
+        "pg_dump taken (40775 bytes)",
+        "after the backup: checkout.session.completed, charge.succeeded, payment_intent.succeeded, invoice.paid, invoice.payment_succeeded, charge.refunded, refund.created",
+        "repair 1, every lost event resent in order: all accepted",
+        "repair 2, only payment events resent (5 of 7): all accepted"
+      ],
+      "notes": [
+        "three customers in one backup: a new payment, a refund, and usage"
+      ]
+    }
+  ],
+  "environment": [
+    "21:14:17 network par9384bde2_net internal=true gateway=10.231.83.1",
+    "21:15:05 app ready at 10.231.83.4:3001, 14 background statements excluded"
+  ],
+  "background_statements": [
+    "BEGIN; SET LOCAL statement_timeout = '30s'; SELECT pg_advisory_xact_lock( ('x' || md5(current_database() || '.pgboss.pgboss'))::bit(64)::bigint ); CREATE SCHEMA IF NOT EXISTS pgboss ; CREATE TABLE pgboss.version ( version int primary key, maintained_on timestamp with time zone, cron_on timestamp with time zone ) ; CREATE TYPE pgboss.job_state AS ENUM ( 'created', 'retry', 'active', 'completed', 'expired', 'cancelled', 'failed' ) ; CREATE TABLE pgboss.job ( id uuid primary key not null default gen_random_uuid(), name text not null, priority integer not null default(0), data jsonb, state pgboss.job_state not null default('created'), retryLimit integer not null default(0), retryCount integer not null default(0), retryDelay integer not null default(0), retryBackoff boolean not null default false, startAfter timestamp with time zone not null default now(), startedOn timestamp with time zone, singletonKey text, singletonOn timestamp without time zone, expireIn interval not null default interval '15 minutes', createdOn timestamp with time zone not null default now(), completedOn timestamp with time zone, keepUntil timestamp with time zone NOT NULL default now() + interval '14 days', on_complete boolean not null default false, output jsonb ) ; CREATE TABLE pgboss.archive (LIKE pgboss.job); CREATE TABLE pgboss.schedule ( name text primary key, cron text not null, timezone text, data jsonb, options jsonb, created_on timestamp with time zone not null default now(), updated_on timestamp with time zone not null default now() ) ; CREATE TABLE pgboss.subscription ( event text not null, name text not null, created_on timestamp with time zone not null default now(), updated_on timestamp with time zone not null default now(), PRIMARY KEY(event, name) ) ; CREATE INDEX archive_id_idx ON pgboss.archive(id); ALTER TABLE pgboss.archive ADD archivedOn timestamptz NOT NULL DEFAULT now(); CREATE INDEX archive_archivedon_idx ON pgboss.archive(archivedon); CREATE INDEX job_name ON pgboss.job (name text_pattern_ops) ; CREATE INDEX job_fetch ON pgboss.job (name text_pattern_ops, startAfter) WHERE state < 'active' ; CREATE UNIQUE INDEX job_singletonOn ON pgboss.job (name, singletonOn) WHERE state < 'expired' AND singletonKey IS NULL ; CREATE UNIQUE INDEX job_singletonKeyOn ON pgboss.job (name, singletonOn, singletonKey) WHERE state < 'expired' ; CREATE UNIQUE INDEX job_singletonKey ON pgboss.job (name, singletonKey) WHERE state < 'completed' AND singletonOn IS NULL AND NOT singletonKey LIKE '\\_\\_pgboss\\_\\_singleton\\_queue%' ; CREATE UNIQUE INDEX job_singleton_queue ON pgboss.job (name, singletonKey) WHERE state < 'active' AND singletonOn IS NULL AND singletonKey LIKE '\\_\\_pgboss\\_\\_singleton\\_queue%' ; INSERT INTO pgboss.version(version) VALUES ('20'); COMMIT;",
+    "BEGIN; SET LOCAL statement_timeout = '30s'; SELECT pg_advisory_xact_lock( ('x' || md5(current_database() || '.pgboss.pgboss'))::bit(64)::bigint ); DELETE FROM pgboss.archive WHERE archivedOn < (now() - interval '7 days') ; COMMIT;",
+    "BEGIN; SET LOCAL statement_timeout = '30s'; SELECT pg_advisory_xact_lock( ('x' || md5(current_database() || '.pgboss.pgboss'))::bit(64)::bigint ); WITH archived_rows AS ( DELETE FROM pgboss.job WHERE ( state <> 'failed' AND completedOn < (now() - interval '43200 seconds') ) OR ( state = 'failed' AND completedOn < (now() - interval '43200 seconds') ) OR ( state < 'active' AND keepUntil < now() ) RETURNING * ) INSERT INTO pgboss.archive ( id, name, priority, data, state, retryLimit, retryCount, retryDelay, retryBackoff, startAfter, startedOn, singletonKey, singletonOn, expireIn, createdOn, completedOn, keepUntil, on_complete, output ) SELECT id, name, priority, data, state, retryLimit, retryCount, retryDelay, retryBackoff, startAfter, startedOn, singletonKey, singletonOn, expireIn, createdOn, completedOn, keepUntil, on_complete, output FROM archived_rows ; COMMIT;",
+    "BEGIN; SET LOCAL statement_timeout = '30s'; SELECT pg_advisory_xact_lock( ('x' || md5(current_database() || '.pgboss.pgboss'))::bit(64)::bigint ); WITH results AS ( UPDATE pgboss.job SET state = CASE WHEN retryCount < retryLimit THEN 'retry'::pgboss.job_state ELSE 'expired'::pgboss.job_state END, completedOn = CASE WHEN retryCount < retryLimit THEN NULL ELSE now() END, startAfter = CASE WHEN retryCount = retryLimit THEN startAfter WHEN NOT retryBackoff THEN now() + retryDelay * interval '1' ELSE now() + ( retryDelay * 2 ^ LEAST(16, retryCount + 1) / 2 + retryDelay * 2 ^ LEAST(16, retryCount + 1) / 2 * random() ) * interval '1' END WHERE state = 'active' AND (startedOn + expireIn) < now() RETURNING * ) INSERT INTO pgboss.job (name, data, keepUntil) SELECT '__state__completed__' || name, jsonb_build_object( 'request', jsonb_build_object('id', id, 'name', name, 'data', data), 'response', null, 'state', state, 'retryCount', retryCount, 'createdOn', createdOn, 'startedOn', startedOn, 'completedOn', completedOn, 'failed', CASE WHEN state = 'completed' THEN false ELSE true END ), keepUntil + (keepUntil - startAfter) FROM results WHERE state = 'expired' AND NOT name LIKE '__state__completed__%' AND on_complete ; COMMIT;",
+    "DELETE FROM pgboss.job WHERE name = $1 and state < 'active'",
+    "INSERT INTO pgboss.job ( id, name, priority, state, retryLimit, startAfter, expireIn, data, singletonKey, singletonOn, retryDelay, retryBackoff, keepUntil, on_complete ) SELECT id, name, priority, state, retryLimit, startAfter, expireIn, data, singletonKey, singletonOn, retryDelay, retryBackoff, keepUntil, on_complete FROM ( SELECT *, CASE WHEN right(keepUntilValue, 1) = 'Z' THEN CAST(keepUntilValue as timestamp with time zone) ELSE startAfter + CAST(COALESCE(keepUntilValue,'0') as interval) END as keepUntil FROM ( SELECT *, CASE WHEN right(startAfterValue, 1) = 'Z' THEN CAST(startAfterValue as timestamp with time zone) ELSE now() + CAST(COALESCE(startAfterValue,'0') as interval) END as startAfter FROM ( SELECT $1::uuid as id, $2::text as name, $3::int as priority, 'created'::pgboss.job_state as state, $4::int as retryLimit, $5::text as startAfterValue, CAST($6 as interval) as expireIn, $7::jsonb as data, $8::text as singletonKey, CASE WHEN $9::integer IS NOT NULL THEN 'epoch'::timestamp + '1 second'::interval * ($9 * floor((date_part('epoch', now()) + $10) / $9)) ELSE NULL END as singletonOn, $11::int as retryDelay, $12::bool as retryBackoff, $13::text as keepUntilValue, $14::boolean as on_complete ) j1 ) j2 ) j3 ON CONFLICT DO NOTHING RETURNING id",
+    "INSERT INTO pgboss.schedule (name, cron, timezone, data, options) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (name) DO UPDATE SET cron = EXCLUDED.cron, timezone = EXCLUDED.timezone, data = EXCLUDED.data, options = EXCLUDED.options, updated_on = now()",
+    "SELECT * FROM pgboss.schedule",
+    "SELECT round(date_part('epoch', now()) * 1000) as time",
+    "SELECT to_regclass('pgboss.version') as name",
+    "UPDATE pgboss.version SET cron_on = now()",
+    "UPDATE pgboss.version SET maintained_on = now()",
+    "WITH nextJob as ( SELECT id FROM pgboss.job WHERE state < 'active' AND name LIKE $1 AND startAfter < now() ORDER BY priority desc, createdOn, id LIMIT $2 FOR UPDATE SKIP LOCKED ) UPDATE pgboss.job j SET state = 'active', startedOn = now(), retryCount = CASE WHEN state = 'retry' THEN retryCount + 1 ELSE retryCount END FROM nextJob WHERE j.id = nextJob.id RETURNING j.id, name, data, EXTRACT(epoch FROM expireIn) as expire_in_seconds",
+    "WITH results AS ( UPDATE pgboss.job SET completedOn = now(), state = 'completed', output = $2::jsonb WHERE id IN (SELECT UNNEST($1::uuid[])) AND state = 'active' RETURNING * ), completion_jobs as ( INSERT INTO pgboss.job (name, data, keepUntil) SELECT '__state__completed__' || name, jsonb_build_object( 'request', jsonb_build_object('id', id, 'name', name, 'data', data), 'response', $2::jsonb, 'state', state, 'retryCount', retryCount, 'createdOn', createdOn, 'startedOn', startedOn, 'completedOn', completedOn, 'failed', CASE WHEN state = 'completed' THEN false ELSE true END ), keepUntil + (keepUntil - startAfter) FROM results WHERE NOT name LIKE '__state__completed__%' AND on_complete ) SELECT COUNT(*) FROM results"
+  ],
+  "stripe_api_requests": 445,
+  "emails_sent": 1,
+  "finished": "2026-12-28T21:16:57+00:00",
+  "commit": "754e3fbc534acc4d91ce5af6faf8fdc8699c6539",
+  "build_changes": [
+    "no changes (built before compat.py existed; nothing to change for this commit)"
+  ]
+}

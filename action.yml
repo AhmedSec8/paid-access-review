@@ -1,0 +1,55 @@
+name: Paid Access Review
+description: >-
+  Start your app locally in Docker, replay signed Stripe-style events against
+  it, and check that every customer who paid got what they paid for.
+inputs:
+  config:
+    description: Path to paid-access-review.yaml
+    required: true
+  cases:
+    description: Case ids or groups, space-separated (default all)
+    required: false
+    default: ""
+  out:
+    description: Output directory
+    required: false
+    default: par-results
+  fail-on-bug:
+    description: Fail the job when a case reports a fault
+    required: false
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v7
+      with:
+        version: "0.11.32"
+    - name: Run cases
+      shell: bash
+      env:
+        PAR_CONFIG: ${{ inputs.config }}
+        PAR_CASES: ${{ inputs.cases }}
+        PAR_OUT: ${{ inputs.out }}
+      run: |
+        set +e
+        uv run --project "$GITHUB_ACTION_PATH" par run "$PAR_CONFIG" --out "$PAR_OUT" \
+          ${PAR_CASES:+--cases $PAR_CASES}
+        echo "PAR_EXIT=$?" >> "$GITHUB_ENV"
+    - name: Write report
+      shell: bash
+      env:
+        PAR_OUT: ${{ inputs.out }}
+      run: uv run --project "$GITHUB_ACTION_PATH" par report "$PAR_OUT/results.json" --out "$PAR_OUT/report.html"
+    - uses: actions/upload-artifact@v5
+      with:
+        name: paid-access-review
+        path: ${{ inputs.out }}
+    - name: Result
+      shell: bash
+      env:
+        FAIL_ON_BUG: ${{ inputs.fail-on-bug }}
+      run: |
+        if [ "$PAR_EXIT" = "1" ] && [ "$FAIL_ON_BUG" = "true" ]; then
+          echo "::error::paid-access-review found at least one fault; see the report artifact"; exit 1
+        fi
+        [ "$PAR_EXIT" = "0" ] || [ "$PAR_EXIT" = "1" ] || exit "$PAR_EXIT"

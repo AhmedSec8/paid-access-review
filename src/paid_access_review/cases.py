@@ -534,16 +534,12 @@ def _info(check):
 @case("G1", "Backup restored after a new payment", "نسخة احتياطية رجعت بعد دفعة جديدة")
 async def g1(s: Session, r: CaseResult):
     c = s.new_customer("g1")
-    price, amount = s.credits_price()
-    p1, p2 = s.world.start_purchase(c.stripe_id, price, amount), None
 
     async def before():
-        await s.deliver(s.world.pay_card(p1))
+        await s.deliver(s.buy(c)[1])
 
     async def after():
-        nonlocal p2
-        p2 = s.world.start_purchase(c.stripe_id, price, amount)
-        await s.deliver(s.world.pay_card(p2))
+        await s.deliver(s.buy(c)[1])
     await backup_case(s, r, [c], before, after)
 
 
@@ -580,7 +576,6 @@ async def g3(s: Session, r: CaseResult):
 
 @case("G4", "Backup restored after a new customer signed up and paid", "نسخة احتياطية رجعت بعد تسجيل عميل جديد ودفعه")
 async def g4(s: Session, r: CaseResult):
-    price, amount = s.credits_price()
     holder: list = []
 
     async def before():
@@ -589,7 +584,7 @@ async def g4(s: Session, r: CaseResult):
     async def after():
         c = s.new_customer("g4new")
         holder.append(c)
-        await s.deliver(s.world.pay_card(s.world.start_purchase(c.stripe_id, price, amount)))
+        await s.deliver(s.buy(c)[1])
     # customers are known only after `after()` runs; backup_case reads the list then
     await backup_case(s, r, holder, before, after)
 

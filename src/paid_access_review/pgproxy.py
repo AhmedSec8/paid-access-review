@@ -36,10 +36,20 @@ GSS_REQUEST = 80877104
 CANCEL_REQUEST = 80877102
 
 _ws = re.compile(r"\s+")
+_savepoint = re.compile(r'\b(SAVEPOINT|RELEASE SAVEPOINT|ROLLBACK TO SAVEPOINT)\s+("[^"]+"|\w+)', re.I)
+_string = re.compile(r"'(?:[^']|'')*'")
+_number = re.compile(r"(?<![\w$\"])-?\d+(?:\.\d+)?\b")
 
 
 def normalize(sql: str) -> str:
-    return _ws.sub(" ", sql).strip()
+    """The shape of a statement: whitespace folded, literals and savepoint
+    names replaced. Frameworks put per-request values there (Django names each
+    savepoint after the thread and a counter), and a step must be recognised
+    again on the next request."""
+    sql = _ws.sub(" ", sql).strip()
+    sql = _savepoint.sub(lambda m: f"{m.group(1).upper()} sp", sql)
+    sql = _string.sub("'?'", sql)
+    return _number.sub("?", sql)
 
 
 @dataclass
@@ -125,7 +135,7 @@ class PgProxy:
 
     def arm_fault(self, sql: str, occurrence: int, when: str) -> Arm:
         self.counts = {}
-        self.arm = Arm(sql=sql, occurrence=occurrence, when=when)
+        self.arm = Arm(sql=normalize(sql), occurrence=occurrence, when=when)
         self.recording = True
         self.steps = []
         return self.arm

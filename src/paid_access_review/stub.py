@@ -37,6 +37,7 @@ def make_ca_and_cert(out_dir: Path) -> tuple[Path, Path, Path]:
           .public_key(ca_key.public_key()).serial_number(x509.random_serial_number())
           .not_valid_before(now - dt.timedelta(minutes=5)).not_valid_after(now + dt.timedelta(days=1))
           .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+          .add_extension(x509.SubjectKeyIdentifier.from_public_key(ca_key.public_key()), critical=False)
           .add_extension(x509.KeyUsage(digital_signature=True, key_cert_sign=True, crl_sign=True,
                                        content_commitment=False, key_encipherment=False,
                                        data_encipherment=False, key_agreement=False,
@@ -52,6 +53,10 @@ def make_ca_and_cert(out_dir: Path) -> tuple[Path, Path, Path]:
                            critical=False)
             .add_extension(x509.ExtendedKeyUsage([x509.oid.ExtendedKeyUsageOID.SERVER_AUTH]),
                            critical=False)
+            # Python 3.13+ verifies strictly and rejects a leaf without these.
+            .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_key.public_key()),
+                           critical=False)
+            .add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), critical=False)
             .sign(ca_key, hashes.SHA256()))
     ca_path, cert_path, key_path = out_dir / "ca.pem", out_dir / "stub.pem", out_dir / "stub.key"
     ca_path.write_bytes(ca.public_bytes(serialization.Encoding.PEM))

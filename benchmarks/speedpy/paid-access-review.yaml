@@ -26,8 +26,8 @@ database:
 customers:
   create: >-
     insert into usermodel_user (id, email, password, is_superuser, first_name, last_name,
-      is_staff, is_active, date_joined)
-    values (:id, :customer, '!', false, '', '', false, true, now())
+      is_staff, is_active, is_email_confirmed, date_joined)
+    values (:id, :customer, '!', false, '', '', false, true, true, now())
   metadata:
     # speedpy trusts only a server-signed account reference in Stripe metadata.
     account_token:

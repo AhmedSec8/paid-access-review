@@ -1,0 +1,37 @@
+# Full check before a release: build Open SaaS at the commits in the plan,
+# run the phase 3 gate (3 runs each) and every case on 754e3fb.
+name: full
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      PAR_WORK: ${{ github.workspace }}/.par-work
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.32"
+      - run: uv sync --frozen
+      - name: Build Open SaaS commits
+        run: |
+          for c in 88b221e 7a97e01 5f5dd77 1793ce9 147f868 3ec9874 754e3fb; do
+            benchmarks/open-saas/build.sh "$c"
+          done
+      - name: Phase 3 gate
+        run: uv run python benchmarks/open-saas/gate.py run
+      - name: All cases on 754e3fb
+        run: |
+          uv run par run benchmarks/open-saas/paid-access-review.yaml --out full-754 \
+            --env OPENSAAS_COMMIT=754e3fb --env OPENSAAS_SCHEMA=$PAR_WORK/builds/os-754e3fb/schema.sql || true
+          uv run par report full-754/results.json --out full-754/report.html
+      - uses: actions/upload-artifact@v5
+        with:
+          name: full-check
+          path: |
+            results/open-saas
+            full-754
