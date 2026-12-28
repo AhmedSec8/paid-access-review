@@ -1,0 +1,60 @@
+# Settings for speedpy (github.com/speedpy/speedpy), a Django SaaS starter.
+# Written without changing paid-access-review's code (plan, phase 5).
+name: speedpy
+app:
+  compose: compose.yaml
+  service: web
+  port: 8000
+  webhook: /billing/webhooks/stripe/
+  ready: /
+  env:
+    EMAIL_URL: "smtp://par:par@{gateway}:{smtp_port}"
+  # stripe-python ships its own CA bundle and ignores SSL_CERT_FILE;
+  # put our CA in its place inside the container.
+  ca_files:
+    - /usr/local/lib/python3.14/site-packages/stripe/data/ca-certificates.crt
+stripe:
+  api_key_env: STRIPE_SECRET_KEY
+  webhook_secret_env: STRIPE_WEBHOOK_SECRET
+database:
+  service: db
+  user: speedpy
+  password: speedpy-local-only
+  name: speedpy
+  url_env: DATABASE_URL
+  url: "postgres://{user}:{password}@{host}:{port}/{name}?sslmode=disable"
+customers:
+  create: >-
+    insert into usermodel_user (id, email, password, is_superuser, first_name, last_name,
+      is_staff, is_active, date_joined)
+    values (:id, :customer, '!', false, '', '', false, true, now())
+  metadata:
+    # speedpy trusts only a server-signed account reference in Stripe metadata.
+    account_token:
+      exec: >-
+        python manage.py shell -v 0 -c "from mainapp.billing.signing import sign_account;
+        print(sign_account('user', '{id}'))"
+access:
+  # speedpy's effective plan for a user (mainapp/billing/state.py): the newest
+  # subscription grants its plan while active, past_due or paused, or while
+  # canceled but still inside the paid period.
+  query: >-
+    select 0 as credits,
+      (s.status in ('active', 'past_due', 'paused')
+       or (s.status = 'canceled' and s.current_period_ends_at > now())) as has_plan,
+      s.plan_key as plan
+    from usermodel_user u
+    left join lateral (
+      select * from mainapp_billingsubscription b
+      where b.billable_type = 'user' and b.billable_id = u.id::text
+      order by b.created_at desc limit 1) s on true
+    where u.email = :customer
+  credits: credits
+  subscription:
+    column: has_plan
+    active: [true]
+  plan: plan
+products:
+  price_pro_monthly: { subscription: pro, amount: 1900 }
+  price_business_monthly: { subscription: business, amount: 4900 }
+policy: {}

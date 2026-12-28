@@ -62,12 +62,14 @@ class Subscription:
     current_period_start: int = 0
     current_period_end: int = 0
     created: int = 0
+    metadata: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
 class Customer:
     id: str
     email: str
+    metadata: dict[str, str] = field(default_factory=dict)  # copied onto checkout and subscriptions
 
 
 @dataclass
@@ -173,6 +175,7 @@ class World:
             "payment_status": payment_status,
             "status": status,
             "payment_method_types": [p.method],
+            "metadata": dict(self.customers[p.customer].metadata),
             "livemode": False,
             "created": self.clock,
         }
@@ -221,6 +224,7 @@ class World:
             "cancel_at_period_end": s.cancel_at_period_end,
             "canceled_at": self.clock if s.status == "canceled" else None,
             "created": s.created,
+            "metadata": dict(s.metadata),
             "items": {"object": "list", "has_more": False, "total_count": 1,
                       "url": f"/v1/subscription_items?subscription={s.id}",
                       "data": [{
@@ -358,7 +362,8 @@ class World:
         self.prices[price] = amount
         now = self.tick()
         s = Subscription(id=_id("sub"), customer=customer, price=price, status="active",
-                         current_period_start=now, current_period_end=now + 30 * DAY, created=now)
+                         current_period_start=now, current_period_end=now + 30 * DAY, created=now,
+                         metadata=dict(self.customers[customer].metadata))
         self.subscriptions[s.id] = s
         inv = self._new_invoice(customer, price, amount, currency, subscription=s.id,
                                 billing_reason="subscription_create")
@@ -367,7 +372,8 @@ class World:
         cs = {"id": _id("cs"), "object": "checkout.session", "mode": "subscription", "customer": customer,
               "customer_email": self.customers[customer].email, "subscription": s.id, "invoice": inv["id"],
               "payment_status": "paid", "status": "complete", "amount_total": amount,
-              "currency": currency, "livemode": False, "created": now}
+              "currency": currency, "metadata": dict(self.customers[customer].metadata),
+              "livemode": False, "created": now}
         created = self.subscription_obj(s)
         created["status"] = "incomplete"
         return s, [

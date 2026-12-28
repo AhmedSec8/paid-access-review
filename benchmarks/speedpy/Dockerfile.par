@@ -1,0 +1,16 @@
+# speedpy (github.com/speedpy/speedpy, MIT) for paid-access-review.
+# Only what the server needs: no Node/Tailwind toolchain, no Celery.
+# The build reaches PyPI through the build machine's proxy; its CA comes in
+# as a BuildKit secret, so it is not stored in any layer.
+FROM python:3.14.8-trixie
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /code
+COPY src/pyproject.toml src/uv.lock /code/
+RUN --mount=type=secret,id=ca \
+    SSL_CERT_FILE=/run/secrets/ca PIP_CERT=/run/secrets/ca pip install --no-cache-dir uv==0.11.32 \
+ && SSL_CERT_FILE=/run/secrets/ca UV_PROJECT_ENVIRONMENT=/usr/local uv sync --frozen --no-dev --no-cache
+COPY src/ /code/
+RUN useradd -ms /bin/bash code && chown -R code /code
+USER code
+EXPOSE 8000
+CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn project.wsgi -b 0.0.0.0:8000 --workers 2 --log-file -"]

@@ -13,16 +13,70 @@
         "B2"
       ],
       "before_runs": [
-        null,
-        null,
-        null
+        {
+          "B1": {
+            "verdict": "bug",
+            "points": null
+          },
+          "B2": {
+            "verdict": "bug",
+            "points": null
+          }
+        },
+        {
+          "B1": {
+            "verdict": "bug",
+            "points": null
+          },
+          "B2": {
+            "verdict": "bug",
+            "points": null
+          }
+        },
+        {
+          "B1": {
+            "verdict": "bug",
+            "points": null
+          },
+          "B2": {
+            "verdict": "bug",
+            "points": null
+          }
+        }
       ],
       "after_runs": [
-        null,
-        null,
-        null
+        {
+          "B1": {
+            "verdict": "ok",
+            "points": null
+          },
+          "B2": {
+            "verdict": "ok",
+            "points": null
+          }
+        },
+        {
+          "B1": {
+            "verdict": "ok",
+            "points": null
+          },
+          "B2": {
+            "verdict": "ok",
+            "points": null
+          }
+        },
+        {
+          "B1": {
+            "verdict": "ok",
+            "points": null
+          },
+          "B2": {
+            "verdict": "ok",
+            "points": null
+          }
+        }
       ],
-      "tells_apart": false
+      "tells_apart": true
     },
     {
       "issue": 748,
@@ -35,16 +89,46 @@
         "B5"
       ],
       "before_runs": [
-        null,
-        null,
-        null
+        {
+          "B5": {
+            "verdict": "bug",
+            "points": null
+          }
+        },
+        {
+          "B5": {
+            "verdict": "bug",
+            "points": null
+          }
+        },
+        {
+          "B5": {
+            "verdict": "bug",
+            "points": null
+          }
+        }
       ],
       "after_runs": [
-        null,
-        null,
-        null
+        {
+          "B5": {
+            "verdict": "ok",
+            "points": null
+          }
+        },
+        {
+          "B5": {
+            "verdict": "ok",
+            "points": null
+          }
+        },
+        {
+          "B5": {
+            "verdict": "ok",
+            "points": null
+          }
+        }
       ],
-      "tells_apart": false
+      "tells_apart": true
     },
     {
       "issue": 796,
@@ -99,5 +183,5 @@
       "tells_apart": true
     }
   ],
-  "gate_passed": false
+  "gate_passed": true
 }

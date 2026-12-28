@@ -47,9 +47,7 @@ def ev_summary(events: list[dict]) -> str:
 @case("A1", "Paid, got it", "دفع فأخذ")
 async def a1(s: Session, r: CaseResult):
     c = s.new_customer("a1")
-    price, amount = s.credits_price()
-    p = s.world.start_purchase(c.stripe_id, price, amount)
-    evts = s.world.pay_card(p)
+    _, evts = s.buy(c)
     await s.deliver(evts)
     r.evidence.append(f"delivered: {ev_summary(evts)}")
     r.checks.append(s.check(c, "after payment"))
@@ -80,11 +78,14 @@ async def a3(s: Session, r: CaseResult):
 @case("A4", "Event without a valid signature", "حدث بدون توقيع صحيح")
 async def a4(s: Session, r: CaseResult):
     c = s.new_customer("a4")
-    price, amount = s.credits_price()
     # A forged "paid" story built in a throwaway world: no money moved.
     fake = World(customers=dict(s.world.customers), prices=dict(s.world.prices))
-    p = fake.start_purchase(c.stripe_id, price, amount)
-    forged = fake.pay_card(p)
+    if s.cfg.credit_price():
+        price, amount = s.credits_price()
+        forged = fake.pay_card(fake.start_purchase(c.stripe_id, price, amount))
+    else:
+        price, amount = s.subscription_price()
+        forged = fake.subscribe(c.stripe_id, price, amount)[1]
     statuses = []
     for e in forged:
         a = await s.sender.post(e, secret="whsec_wrong_secret_par")
@@ -119,9 +120,8 @@ async def a5(s: Session, r: CaseResult):
       "دفع عميل لا يعطي عميلًا آخر")
 async def a6(s: Session, r: CaseResult):
     payer, other = s.new_customer("a6payer"), s.new_customer("a6other")
-    price, amount = s.credits_price()
-    p = s.world.start_purchase(payer.stripe_id, price, amount)
-    await s.deliver(s.world.pay_card(p))
+    _, evts = s.buy(payer)
+    await s.deliver(evts)
     r.checks.append(s.check(payer, "payer"))
     r.checks.append(s.check(other, "other customer"))
 
@@ -129,14 +129,13 @@ async def a6(s: Session, r: CaseResult):
 # ------------------------------------------------------------------ group B
 @case("B1", "The same event twice", "الحدث نفسه مرتين")
 async def b1(s: Session, r: CaseResult):
-    c = s.new_customer("b1")
-    price, amount = s.credits_price()
-    p = s.world.start_purchase(c.stripe_id, price, amount)
-    evts = s.world.pay_card(p)
-    await s.deliver(evts)
-    await s.deliver(evts)
-    r.evidence.append(f"every event delivered twice: {ev_summary(evts)}")
-    r.checks.append(s.check(c, "after duplicates"))
+    if s.cfg.credit_price():
+        c = s.new_customer("b1")
+        _, evts = s.buy(c)
+        await s.deliver(evts)
+        await s.deliver(evts)
+        r.evidence.append(f"every event delivered twice: {ev_summary(evts)}")
+        r.checks.append(s.check(c, "after duplicates"))
     if s.has_subscription:
         c2 = s.new_customer("b1sub")
         price2, amount2 = s.subscription_price()
@@ -149,9 +148,7 @@ async def b1(s: Session, r: CaseResult):
 @case("B2", "Two copies at the same instant", "نسختان في اللحظة نفسها")
 async def b2(s: Session, r: CaseResult):
     c = s.new_customer("b2")
-    price, amount = s.credits_price()
-    p = s.world.start_purchase(c.stripe_id, price, amount)
-    evts = s.world.pay_card(p)
+    _, evts = s.buy(c)
     codes = []
     for e in evts:
         got = await s.post_together(e, copies=2)
@@ -165,9 +162,7 @@ async def b2(s: Session, r: CaseResult):
 @case("B3", "Two different events for the same payment", "حدثان مختلفان للدفعة نفسها")
 async def b3(s: Session, r: CaseResult):
     c = s.new_customer("b3")
-    price, amount = s.credits_price()
-    p = s.world.start_purchase(c.stripe_id, price, amount)
-    evts = s.world.pay_card(p)
+    _, evts = s.buy(c)
     # invoice.payment_succeeded before invoice.paid: same invoice, two event ids
     order = sorted(evts, key=lambda e: {"invoice.payment_succeeded": 0, "invoice.paid": 1}.get(e["type"], -1))
     await s.deliver(order)
@@ -207,9 +202,7 @@ async def b5(s: Session, r: CaseResult):
 @case("B6", "Never delivered", "لم يصل أبدًا")
 async def b6(s: Session, r: CaseResult):
     c = s.new_customer("b6")
-    price, amount = s.credits_price()
-    p = s.world.start_purchase(c.stripe_id, price, amount)
-    evts = s.world.pay_card(p)
+    _, evts = s.buy(c)
     r.evidence.append(f"paid by card; none of the events arrived ({ev_summary(evts)})")
     r.notes.append("Stripe retries a failed delivery for up to three days. This case shows what the "
                    "customer has if every retry failed, e.g. a long outage. An app that grants access "
@@ -263,10 +256,8 @@ async def kill_at(s: Session, events: list[dict], index: int, step: Step, when: 
 @case("C1", "Stop before and after every database step, then redeliver",
       "إيقاف قبل كل خطوة وبعدها ثم إعادة الإرسال")
 async def c1(s: Session, r: CaseResult):
-    price, amount = s.credits_price()
     t = s.new_customer("c1trace")
-    tp = s.world.start_purchase(t.stripe_id, price, amount)
-    traced = await trace_steps(s, s.world.pay_card(tp))
+    traced = await trace_steps(s, s.buy(t)[1])
     r.evidence.append("steps per event: " + "; ".join(
         f"{i}:{len(st)}" for i, st in enumerate(traced)))
     total = sum(len(x) for x in traced) * 2
@@ -275,8 +266,7 @@ async def c1(s: Session, r: CaseResult):
         for st in steps:
             for when in ("before", "after"):
                 c = s.new_customer("c1")
-                p = s.world.start_purchase(c.stripe_id, price, amount)
-                evts = s.world.pay_card(p)
+                _, evts = s.buy(c)
                 label = f"{when} step {st.seq + 1} of event {i + 1} ({evts[i]['type']}): {st.sql[:90]}"
                 try:
                     proof, note, ev = await kill_at(s, evts, i, st, when)
@@ -292,12 +282,10 @@ async def c1(s: Session, r: CaseResult):
 
 @case("C2", "Database unreachable while the app runs", "انقطاع قاعدة البيانات والتطبيق يعمل")
 async def c2(s: Session, r: CaseResult):
-    price, amount = s.credits_price()
-    n = len(s.world.pay_card(s.world.start_purchase(s.new_customer("c2probe").stripe_id, price, amount)))
+    n = len(s.buy(s.new_customer("c2probe"))[1])
     for i in range(n):
         c = s.new_customer("c2")
-        p = s.world.start_purchase(c.stripe_id, price, amount)
-        evts = s.world.pay_card(p)
+        _, evts = s.buy(c)
         await s.deliver(evts[:i])
         s.env.proxy.begin_outage()
         a = await s.sender.post(evts[i], timeout=60)

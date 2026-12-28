@@ -93,12 +93,34 @@ class Session:
     def new_customer(self, tag: str) -> Cust:
         email = f"{tag.lower()}-{secrets.token_hex(3)}@customers.example"
         c = self.world.add_customer(email)
-        self.env.sql(self.cfg.customers["create"], id=str(uuid.uuid4()), customer=email,
-                     stripe_customer=c.id)
+        params = {"id": str(uuid.uuid4()), "customer": email, "stripe_customer": c.id}
+        self.env.sql(self.cfg.customers["create"], **params)
+        # Values the app expects in checkout/subscription metadata, e.g. a signed
+        # account reference. Each is an SQL query (first column of the first row)
+        # or {exec: <command>} run inside the app container (stdout, stripped).
+        for key, spec in (self.cfg.customers.get("metadata") or {}).items():
+            c.metadata[key] = self._metadata_value(key, spec, params)
         actual = self.read(email)
         if actual is None or actual.credits is None:
             raise RuntimeError(f"customers.create ran but access.query finds no row for {email}")
         return Cust(email=email, stripe_id=c.id, baseline_credits=actual.credits)
+
+    def _metadata_value(self, key: str, spec, params: dict) -> str:
+        if isinstance(spec, dict) and "exec" in spec:
+            import shlex
+            import subprocess
+            cmd = spec["exec"].format(**{k: shlex.quote(v) for k, v in params.items()})
+            cid = subprocess.run(self.env._compose("ps", "-q", self.cfg.app["service"]), check=True,
+                                 capture_output=True, text=True, env=self.env.compose_env).stdout.strip()
+            out = subprocess.run(["docker", "exec", cid, "sh", "-c", cmd], capture_output=True, text=True,
+                                 timeout=120)
+            if out.returncode != 0 or not out.stdout.strip():
+                raise RuntimeError(f"customers.metadata.{key}: command failed: {out.stderr[-500:]}")
+            return out.stdout.strip().splitlines()[-1]
+        rows = self.env.sql(spec, **params)
+        if not rows:
+            raise RuntimeError(f"customers.metadata.{key} returned no row")
+        return str(next(iter(rows[0].values())))
 
     def read(self, email: str) -> Actual | None:
         rows = self.env.sql(self.cfg.access["query"], customer=email)
@@ -154,6 +176,15 @@ class Session:
         go.set()
         return list(await asyncio.gather(*tasks))
 
+    def buy(self, cust: Cust):
+        """A normal paid purchase: credits if the app sells them, else a subscription."""
+        if self.cfg.credit_price():
+            price, amount = self.credits_price()
+            p = self.world.start_purchase(cust.stripe_id, price, amount)
+            return p, self.world.pay_card(p)
+        price, amount = self.subscription_price()
+        return self.world.subscribe(cust.stripe_id, price, amount)
+
     def credits_price(self) -> tuple[str, int]:
         price = self.cfg.credit_price()
         if not price:
@@ -168,25 +199,15 @@ class Session:
 
     async def control(self, result: CaseResult) -> bool:
         """A normal paid purchase before the case, to show the environment works."""
-        try:
-            price, amount = self.credits_price()
-        except NotConfigured:
-            if not self.has_subscription:
-                return False
-            c = self.new_customer("control")
-            price, amount = self.subscription_price()
-            _, events = self.world.subscribe(c.stripe_id, price, amount)
-            await self.deliver(events)
-            result.control = self.check(c, "control: normal subscription")
-            return result.control.judgement.verdict == Verdict.OK
         c = self.new_customer("control")
-        p = self.world.start_purchase(c.stripe_id, price, amount)
+        _, events = self.buy(c)
+        label = "control: normal purchase"
         try:
-            await self.deliver(self.world.pay_card(p))
+            await self.deliver(events)
         except DeliveryFailed as e:
-            result.control = self.not_tested(c, "control: normal purchase", str(e))
+            result.control = self.not_tested(c, label, str(e))
             return False
-        result.control = self.check(c, "control: normal purchase")
+        result.control = self.check(c, label)
         return result.control.judgement.verdict == Verdict.OK
 
 

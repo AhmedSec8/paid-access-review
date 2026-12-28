@@ -1,0 +1,13 @@
+# speedpy server and database, for paid-access-review. Build first:
+#   benchmarks/speedpy/build.sh
+services:
+  web:
+    image: par-speedpy:${SPEEDPY_COMMIT:-c3df646}
+    env_file: app.env
+    depends_on: [db]
+  db:
+    image: postgres:17.7@sha256:2006493727bd5277eece187319af1ef82b4cf82cf4fc1ed00da0775b646ac2a4
+    environment:
+      POSTGRES_USER: speedpy
+      POSTGRES_PASSWORD: speedpy-local-only
+      POSTGRES_DB: speedpy
