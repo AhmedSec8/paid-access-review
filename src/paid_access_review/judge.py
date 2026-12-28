@@ -42,6 +42,7 @@ POLICY_KEYS = {
     "dispute_open": ("remove", "keep"),
     "dispute_lost": ("remove", "keep"),
     "subscription_past_due": ("access", "no_access"),
+    "subscription_canceled_now": ("access", "no_access"),  # access = keep until the paid period ends
 }
 
 
@@ -109,6 +110,9 @@ def expect(world: World, customer_id: str, baseline_credits: int,
         elif s.status == "past_due":
             this = _options(policy, "subscription_past_due", True, False,
                             "subscription_past_due", questions)
+        elif s.status == "canceled" and s.ended_early and s.current_period_end > world.real_now():
+            this = _options(policy, "subscription_canceled_now", True, False,
+                            "subscription_canceled_now", questions)
         else:
             this = {False}
         if this == {True}:

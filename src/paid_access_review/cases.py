@@ -192,10 +192,11 @@ async def b5(s: Session, r: CaseResult):
     c = s.new_customer("b5")
     price, amount = s.subscription_price()
     sub, start = s.world.subscribe(c.stripe_id, price, amount)
-    cancel = s.world.cancel_now(sub)
-    order = cancel + list(reversed(start))
+    cancel = s.world.cancel_at_period_end(sub) + s.world.period_ends(sub)
+    order = list(reversed(start + cancel))
     await s.deliver(order)
-    r.evidence.append(f"subscription started then canceled; delivered newest first: {ev_summary(order)}")
+    r.evidence.append(f"subscription started, set to cancel, period ended; delivered newest first: "
+                      f"{ev_summary(order)}")
     r.checks.append(s.check(c, "after reversed delivery"))
 
 

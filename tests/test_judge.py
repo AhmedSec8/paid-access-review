@@ -95,8 +95,10 @@ def test_canceled_subscription_still_active_is_a_bug():
     s, _ = w.subscribe(c.id, "price_hobby", 499)
     assert verdict(w, c, 3, subscribed=True) == Verdict.OK
     w.cancel_now(s)
-    assert verdict(w, c, 3, subscribed=True) == Verdict.BUG
-    assert verdict(w, c, 3, subscribed=False) == Verdict.OK
+    # canceled at once, paid period still running: the owner decides
+    assert verdict(w, c, 3, subscribed=True) == Verdict.NEEDS_DECISION
+    assert verdict(w, c, 3, subscribed=True, policy={"subscription_canceled_now": "no_access"}) == Verdict.BUG
+    assert verdict(w, c, 3, subscribed=False, policy={"subscription_canceled_now": "no_access"}) == Verdict.OK
 
 
 def test_cancel_at_period_end_keeps_access_until_the_end():

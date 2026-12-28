@@ -63,6 +63,7 @@ class Subscription:
     current_period_end: int = 0
     created: int = 0
     metadata: dict[str, str] = field(default_factory=dict)
+    ended_early: bool = False  # canceled before the paid period ran out
 
 
 @dataclass
@@ -361,8 +362,9 @@ class World:
     def subscribe(self, customer: str, price: str, amount: int, currency: str = "eur") -> tuple[Subscription, list[dict]]:
         self.prices[price] = amount
         now = self.tick()
+        real = self.real_now()
         s = Subscription(id=_id("sub"), customer=customer, price=price, status="active",
-                         current_period_start=now, current_period_end=now + 30 * DAY, created=now,
+                         current_period_start=real, current_period_end=real + 30 * DAY, created=now,
                          metadata=dict(self.customers[customer].metadata))
         self.subscriptions[s.id] = s
         inv = self._new_invoice(customer, price, amount, currency, subscription=s.id,
@@ -390,25 +392,37 @@ class World:
         return [self._event("customer.subscription.updated", self.subscription_obj(s),
                             previous={"cancel_at_period_end": False})]
 
+    @staticmethod
+    def real_now() -> int:
+        """Wall-clock time. Apps compare period ends with their own clock, which
+        we cannot move, so a period that has "ended" must end in the real past."""
+        return int(time.time())
+
     def period_ends(self, s: Subscription) -> list[dict]:
         """The paid period ran out on a subscription set to cancel."""
-        self.clock = max(self.clock, s.current_period_end) + 1
+        s.current_period_end = min(s.current_period_end, self.real_now() - 60)
+        self.tick()
         s.status = "canceled"
         return [self._event("customer.subscription.deleted", self.subscription_obj(s))]
 
     def cancel_now(self, s: Subscription) -> list[dict]:
+        """Canceled at once. Stripe keeps current_period_end at the end of the
+        period already paid for; whether access lasts until then is the owner's call."""
         s.status = "canceled"
+        s.ended_early = s.current_period_end > self.real_now()
         return [self._event("customer.subscription.deleted", self.subscription_obj(s))]
 
     def renewal(self, s: Subscription, succeeds: bool) -> list[dict]:
-        self.clock = max(self.clock, s.current_period_end) + 1
+        s.current_period_end = min(s.current_period_end, self.real_now() - 60)  # the period ran out
+        self.tick(DAY)
         amount = self.prices.get(s.price, 0)
         inv = self._new_invoice(s.customer, s.price, amount, "eur", subscription=s.id,
                                 billing_reason="subscription_cycle")
         if succeeds:
             prev_status = s.status
             s.status = "active"
-            s.current_period_start, s.current_period_end = self.clock, self.clock + 30 * DAY
+            s.current_period_start = s.current_period_end
+            s.current_period_end = self.real_now() + 30 * DAY
             inv.update(status="paid", amount_paid=amount, amount_remaining=0)
             inv["status_transitions"]["paid_at"] = self.clock
             evts = [self._event("invoice.paid", dict(inv)),
@@ -433,7 +447,7 @@ class World:
             inv.update(status="paid", amount_paid=inv["amount_due"], amount_remaining=0)
             inv["status_transitions"]["paid_at"] = self.clock
             s.status = "active"
-            s.current_period_start, s.current_period_end = self.clock, self.clock + 30 * DAY
+            s.current_period_start, s.current_period_end = self.real_now(), self.real_now() + 30 * DAY
             return [self._event("invoice.paid", dict(inv)),
                     self._event("invoice.payment_succeeded", dict(inv)),
                     self._event("customer.subscription.updated", self.subscription_obj(s),
