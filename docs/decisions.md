@@ -35,10 +35,13 @@ send would turn a 2xx into an error.
 
 ## D-004 Building the server on the host
 
-Wasp's generated Dockerfile runs `npm ci` inside `docker build`. Build
-containers here have no network (the egress proxy is on the host loopback).
-`build.sh` runs the same steps on the host, then a small runtime Dockerfile
-copies the result. The base is `node:26.15.1-bookworm`, not `-slim`, because
+Wasp's generated Dockerfile runs `npm ci` inside `docker build`. On the
+default bridge network, build containers here have no route out; with
+`--network host` they reach the machine's egress proxy, but that proxy needs
+its own CA, and Wasp's generated Dockerfile has no place to put it without
+editing it. `build.sh` runs the same steps on the host, then a small runtime
+Dockerfile copies the result. (speedpy's own Dockerfile is replaced by
+`benchmarks/speedpy/Dockerfile.par`, which takes the CA as a BuildKit secret.) The base is `node:26.15.1-bookworm`, not `-slim`, because
 slim has no libssl and Prisma then fails to load its engine (log line:
 "Prisma failed to detect the libssl/openssl version"). For Wasp 0.26 commits
 the host build recreates that version's `/app` layout.
@@ -137,3 +140,42 @@ in order is right. Same numbers as the plan. The test also states a limit:
 from totals alone, the judge cannot see those 136. Only an `items` query (one
 row per purchase) can, and Open SaaS keeps no such rows, so `items` is
 not implemented in v0.1.0 (لم يُجرّب).
+
+## D-015 How a step is recognised
+
+Plan: "a step is known by its text and its occurrence number". On Django
+(speedpy) this found nothing: every request names its savepoints after the
+thread and a counter (`SAVEPOINT "s139825124496256_x82"`), so the text of a
+step never repeats, and all 60 stop points first came back "not tested" with
+"the step was not reached". The proxy now folds whitespace and replaces
+string and number literals and savepoint names before counting
+(`normalize()` in `pgproxy.py`). After the change the same 60 points ran and
+each stop was proven.
+
+## D-016 Local CA and SDKs with their own certificates
+
+The plan asked to check early whether Stripe libraries accept a local CA.
+Results: Node's `stripe` (Open SaaS) accepts it through
+`NODE_EXTRA_CA_CERTS`. `stripe-python` ignores the system store and reads its
+bundled `stripe/data/ca-certificates.crt`; the settings file can list that path
+under `app.ca_files` and the tool mounts its CA over it. Python 3.13+ then
+still refused the certificate ("Missing Authority Key Identifier"), because it
+verifies strictly; the generated certificates now carry Authority and Subject
+Key Identifiers. Evidence: speedpy logged `stripe_subscription_retrieve_error`
+with that message, and made 0 API calls; after the change, 4.
+
+## D-017 Subscription periods and the app's clock
+
+Apps compare a subscription's period end with their own clock, which the tool
+cannot move. So "the period has ended" is modelled as a period end in the real
+past, and a running period as one in the real future. Stripe keeps
+`current_period_end` when a subscription is canceled at once; whether access
+lasts until then is a business decision, so it is a policy key
+(`subscription_canceled_now`), not a fixed rule.
+
+## D-018 Case B5 (reverse order)
+
+First version reversed "start" and "cancel at once". With D-017 that mixes in
+the owner's decision about immediate cancellation. B5 now cancels at period
+end and lets the period run out, which is unambiguous (no access), and still
+reproduces #748. The #748 gate runs were repeated after the change.

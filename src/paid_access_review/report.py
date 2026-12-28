@@ -85,9 +85,12 @@ ADVICE = {
                   "لا تبنِ حالة الاشتراك من محتوى الحدث. اقرأ الاشتراك من Stripe عند كل حدث واكتب ما تقرؤه."),
            "en": ("An older event arrived after a newer one and brought a canceled subscription back.",
                   "Do not build subscription state from event payloads; fetch the subscription from Stripe on every event.")},
-    "B6": {"ar": ("دفع العميل ولم يصل أي إشعار، فلم يأخذ شيئًا ولا يوجد طريق آخر يعطيه حقه.",
+    "B6": {"ar": ("دفع العميل ولم يصل أي إشعار، فلم يأخذ شيئًا ولا يوجد طريق آخر يعطيه حقه. "
+                  "هذه مشكلة عامة في كل تطبيق يمنح الوصول من الإشعارات وحدها، وليست عيبًا خاصًا بهذا التطبيق.",
                   "امنح الوصول أيضًا من صفحة النجاح بعد التحقق من الجلسة في Stripe، أو شغّل مطابقة دورية مع Stripe."),
-           "en": ("The customer paid and no webhook arrived, so they got nothing and nothing else grants it.",
+           "en": ("The customer paid and no webhook arrived, so they got nothing and nothing else grants it. "
+                  "This is a general problem of any app that grants access only from webhooks, not a defect "
+                  "specific to this app.",
                   "Also fulfil from the success page after checking the session with Stripe, or reconcile with Stripe on a schedule.")},
     "C1": {"ar": ("توقف التطبيق بين خطوتين في قاعدة البيانات. سُجل الحدث على أنه عولج، ولم يُضف الرصيد، "
                   "وكل إعادة إرسال بعد ذلك تُتجاهل.",
@@ -99,12 +102,19 @@ ADVICE = {
                   "أرجع خطأ 5xx عند فشل قاعدة البيانات حتى يعيد Stripe الإرسال، ولا تسجل الحدث قبل نجاح المنح."),
            "en": ("The database dropped during processing and redelivery did not repair it.",
                   "Answer 5xx when the database fails so Stripe retries, and do not record the event before the grant succeeds.")},
-    "G": {"ar": ("بعد رجوع النسخة الاحتياطية بقي العميل على حالة خاطئة حتى بعد إعادة إرسال الأحداث.",
+    "G": {"ar": ("بعد رجوع النسخة الاحتياطية بقي العميل على حالة خاطئة حتى بعد إعادة إرسال الأحداث. "
+                 "هذه مشكلة عامة في استعادة أي نسخة احتياطية، وليست عيبًا خاصًا بهذا التطبيق: ما حدث بعد وقت "
+                 "النسخة ولا يعرفه Stripe (استعمال الرصيد، أو حساب سُجّل بعدها) لا يرجع بإعادة الإرسال.",
                  "أعد إرسال كل الأحداث التي وقعت بعد وقت النسخة، بترتيبها، وليس المدفوعات وحدها. "
-                 "وما لا يعرفه Stripe (مثل استعمال الرصيد أو حساب جديد) يحتاج سجلًا خاصًا بك خارج قاعدة البيانات."),
-          "en": ("After the backup was restored the customer stayed wrong even after events were resent.",
-                 "Resend every event since the backup time, in order, not only payments. What Stripe does not know "
-                 "(credit usage, new accounts) needs your own log outside the database.")},
+                 "واحفظ ما لا يعرفه Stripe (استعمال الرصيد والحسابات الجديدة) في سجل خاص بك خارج قاعدة البيانات "
+                 "حتى تعيد تطبيقه بعد الاستعادة."),
+          "en": ("After the backup was restored the customer stayed wrong even after events were resent. "
+                 "This is a general problem of restoring any backup, not a defect specific to this app: what "
+                 "happened after the backup and Stripe does not know (credit usage, an account created since) "
+                 "does not come back by resending events.",
+                 "Resend every event since the backup time, in order, not only payments. Keep what Stripe does "
+                 "not know (credit usage, new accounts) in your own log outside the database, so you can apply "
+                 "it again after a restore.")},
 }
 DEFAULT_ADVICE = {"ar": ("حالة العميل لا تطابق ما دفعه.", "راجع معالج الحدث المذكور في التفصيل."),
                   "en": ("The customer's access does not match what they paid.", "Review the handler for the event named in the detail.")}
