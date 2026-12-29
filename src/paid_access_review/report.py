@@ -257,10 +257,18 @@ h2, h3 { page-break-after: avoid; }
 table.finding { page-break-inside: avoid; } table.finding th { width: 34mm; }
 .small { font-size: 9pt; color: #444; }
 ul { margin: 1mm 0; padding-inline-start: 6mm; }
+@media screen and (max-width: 680px) {
+  body { padding: 20px 16px; overflow-wrap: anywhere; }
+  table.finding, table.finding tbody, table.finding tr, table.finding th, table.finding td { display: block; width: auto; }
+  table.finding th { border-bottom: 0; } table.finding td { border-bottom: 0; }
+  table.finding tr:last-child td { border-bottom: 1px solid #c8c8c8; }
+  table.all { table-layout: fixed; } table.all th:nth-child(1) { width: 34%; } table.all th:nth-child(2) { width: 19%; }
+  th, td { padding: 6px 7px; overflow-wrap: break-word; }
+}
 """
 
 TEMPLATE = """<!DOCTYPE html>
-<html lang="{{ lang }}"><head><meta charset="utf-8"><title>{{ t.title }}</title><style>{{ css | safe }}</style></head>
+<html lang="{{ lang }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ t.title }}</title><style>{{ css | safe }}</style></head>
 <body dir="{{ t.dir }}">
 <h1>{{ t.title }}</h1>
 <div class="meta">{{ t.app }}: <bdi>{{ app }}</bdi> · {{ t.generated }}: <bdi dir="ltr">{{ date }}</bdi> · {{ t.tool }}: <bdi dir="ltr">paid-access-review {{ version }}</bdi>{% if runs > 1 %} · {{ t.runs }}: {{ runs }}{% endif %}</div>
@@ -293,7 +301,7 @@ TEMPLATE = """<!DOCTYPE html>
 {% for q in questions %}<li>{{ q }}</li>{% endfor %}</ul><p class="small">{{ t.q_hint }}</p>{% endif %}
 
 <h2>{{ t.all }}</h2>
-<table><tr><th>{{ t.case }}</th><th>{{ t.verdict }}</th><th>{{ t.detail }}</th></tr>
+<table class="all"><tr><th>{{ t.case }}</th><th>{{ t.verdict }}</th><th>{{ t.detail }}</th></tr>
 {% for c in cases %}<tr><td>{{ c.id }}. {{ c.title }}</td><td class="v-{{ c.verdict }}">{{ t.verdicts[c.verdict] }}</td><td class="small" dir="{{ c.dir }}">{{ c.detail }}</td></tr>{% endfor %}
 </table>
 </body></html>

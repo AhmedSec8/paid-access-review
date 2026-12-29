@@ -8,7 +8,7 @@ The tool runs a local copy of your app in Docker and acts as Stripe: it sends si
 
 ![First page of the report: a customer paid and got nothing at 2 of 20 stop points](docs/images/report-en.png)
 
-Full sample report: [English](docs/sample-report/report.en.html), [Arabic](docs/sample-report/report.ar.html) (download and open in a browser).
+Open the full sample report: [English](https://ahmedsec8.github.io/reports/paid-en.html), [Arabic](https://ahmedsec8.github.io/reports/paid-ar.html).
 
 ## Try it
 
@@ -57,7 +57,7 @@ Every case ends in one of four results: **OK**, **Fault**, **Needs decision** (y
 
 ## Does it tell a broken app from a fixed one?
 
-Three public bug reports in Open SaaS, written by other people. The tool ran on the commit before each fix and the commit after it, three times each ([run on GitHub](https://github.com/AhmedSec8/paid-access-review/actions/runs/52437193636), files in [results](results)):
+Three public bug reports in Open SaaS, written by other people. The tool ran on the commit before each fix and the commit after it, three times each ([run on GitHub](https://github.com/AhmedSec8/paid-access-review/actions/runs/52457373067), files in [results](results)):
 
 <!-- par:gate -->
 | Issue | Before | Result (3 runs) | After | Result (3 runs) | Tells apart |

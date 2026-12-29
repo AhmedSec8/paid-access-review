@@ -8,7 +8,7 @@
 
 ![الصفحة الأولى من التقرير: عميل دفع ولم يأخذ شيئًا عند 2 من أصل 20 نقطة توقف](docs/images/report-ar.png)
 
-نموذج التقرير كاملًا: [بالعربي](docs/sample-report/report.ar.html) و[بالإنجليزي](docs/sample-report/report.en.html) (نزّل الملف وافتحه في المتصفح).
+افتح التقرير كاملًا: [بالعربية](https://ahmedsec8.github.io/reports/paid-ar.html) أو [بالإنجليزية](https://ahmedsec8.github.io/reports/paid-en.html).
 
 ## جرّبها
 
@@ -57,7 +57,7 @@ uvx --from git+https://github.com/AhmedSec8/paid-access-review par report par-re
 
 ## هل تفرق بين تطبيق فيه الخلل وتطبيق أُصلح؟
 
-ثلاثة بلاغات عامة في Open SaaS كتبها غيرنا. شغّلنا الأداة على النسخة قبل كل إصلاح وعلى النسخة بعده، ثلاث مرات لكل نسخة ([التشغيل على GitHub](https://github.com/AhmedSec8/paid-access-review/actions/runs/52437193636)، والملفات في [results](results)):
+ثلاثة بلاغات عامة في Open SaaS كتبها غيرنا. شغّلنا الأداة على النسخة قبل كل إصلاح وعلى النسخة بعده، ثلاث مرات لكل نسخة ([التشغيل على GitHub](https://github.com/AhmedSec8/paid-access-review/actions/runs/52457373067)، والملفات في [results](results)):
 
 <!-- par:gate -->
 | البلاغ | قبل | النتيجة (3 تشغيلات) | بعد | النتيجة (3 تشغيلات) | يفرق |

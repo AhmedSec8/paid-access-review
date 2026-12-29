@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "config": "open-saas",
   "label": "open-saas 7a97e01 run 3",
-  "started": "2026-12-29T03:03:56+00:00",
+  "started": "2026-12-29T05:39:52+00:00",
   "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
   "policy": {},
   "cases": [
@@ -17,7 +17,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-c906d8@customers.example",
+        "customer": "control-9f5e3b@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -40,7 +40,7 @@
       "checks": [
         {
           "label": "after duplicates",
-          "customer": "b1-274f7e@customers.example",
+          "customer": "b1-f3ac7c@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -62,7 +62,7 @@
         },
         {
           "label": "subscription, after duplicates",
-          "customer": "b1sub-b1a738@customers.example",
+          "customer": "b1sub-6554fc@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -98,7 +98,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-08af05@customers.example",
+        "customer": "control-86701c@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -121,7 +121,7 @@
       "checks": [
         {
           "label": "after simultaneous copies",
-          "customer": "b2-be7e1d@customers.example",
+          "customer": "b2-3d94f7@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -149,8 +149,8 @@
     }
   ],
   "environment": [
-    "03:03:56 network parf27e5925_net internal=true gateway=10.231.188.1",
-    "03:04:45 app ready at 10.231.188.4:3001, 14 background statements excluded"
+    "05:39:52 network par5b96416d_net internal=true gateway=10.231.240.1",
+    "05:40:40 app ready at 10.231.240.4:3001, 14 background statements excluded"
   ],
   "background_statements": [
     "BEGIN; SET LOCAL statement_timeout = '?'; SELECT pg_advisory_xact_lock( ('?' || md5(current_database() || '?'))::bit(?)::bigint ); CREATE SCHEMA IF NOT EXISTS pgboss ; CREATE TABLE pgboss.version ( version int primary key, maintained_on timestamp with time zone, cron_on timestamp with time zone ) ; CREATE TYPE pgboss.job_state AS ENUM ( '?', '?', '?', '?', '?', '?', '?' ) ; CREATE TABLE pgboss.job ( id uuid primary key not null default gen_random_uuid(), name text not null, priority integer not null default(?), data jsonb, state pgboss.job_state not null default('?'), retryLimit integer not null default(?), retryCount integer not null default(?), retryDelay integer not null default(?), retryBackoff boolean not null default false, startAfter timestamp with time zone not null default now(), startedOn timestamp with time zone, singletonKey text, singletonOn timestamp without time zone, expireIn interval not null default interval '?', createdOn timestamp with time zone not null default now(), completedOn timestamp with time zone, keepUntil timestamp with time zone NOT NULL default now() + interval '?', on_complete boolean not null default false, output jsonb ) ; CREATE TABLE pgboss.archive (LIKE pgboss.job); CREATE TABLE pgboss.schedule ( name text primary key, cron text not null, timezone text, data jsonb, options jsonb, created_on timestamp with time zone not null default now(), updated_on timestamp with time zone not null default now() ) ; CREATE TABLE pgboss.subscription ( event text not null, name text not null, created_on timestamp with time zone not null default now(), updated_on timestamp with time zone not null default now(), PRIMARY KEY(event, name) ) ; CREATE INDEX archive_id_idx ON pgboss.archive(id); ALTER TABLE pgboss.archive ADD archivedOn timestamptz NOT NULL DEFAULT now(); CREATE INDEX archive_archivedon_idx ON pgboss.archive(archivedon); CREATE INDEX job_name ON pgboss.job (name text_pattern_ops) ; CREATE INDEX job_fetch ON pgboss.job (name text_pattern_ops, startAfter) WHERE state < '?' ; CREATE UNIQUE INDEX job_singletonOn ON pgboss.job (name, singletonOn) WHERE state < '?' AND singletonKey IS NULL ; CREATE UNIQUE INDEX job_singletonKeyOn ON pgboss.job (name, singletonOn, singletonKey) WHERE state < '?' ; CREATE UNIQUE INDEX job_singletonKey ON pgboss.job (name, singletonKey) WHERE state < '?' AND singletonOn IS NULL AND NOT singletonKey LIKE '?' ; CREATE UNIQUE INDEX job_singleton_queue ON pgboss.job (name, singletonKey) WHERE state < '?' AND singletonOn IS NULL AND singletonKey LIKE '?' ; INSERT INTO pgboss.version(version) VALUES ('?'); COMMIT;",
@@ -170,7 +170,7 @@
   ],
   "stripe_api_requests": 0,
   "emails_sent": 0,
-  "finished": "2026-12-29T03:04:45+00:00",
+  "finished": "2026-12-29T05:40:40+00:00",
   "commit": "7a97e012e4aefeef74cc26fe572b30ebc04a019d",
   "build_changes": [
     "no changes"
