@@ -1,7 +1,6 @@
 # Runtime image for an Open SaaS server built on the host by build.sh.
-# Wasp's own Dockerfile runs `npm ci` inside `docker build`; build containers in
-# our environment have no network, so the same steps run on the host instead
-# and this file only copies the result. See docs/decisions.md (D-004).
+# Wasp's own Dockerfile runs `npm ci` inside `docker build`; the same steps run
+# on the host instead, and this file only copies the result. See docs/decisions.md (D-003).
 # Full bookworm, not slim: Prisma needs libssl, and slim has none.
 FROM node:26.15.1-bookworm
 ENV NODE_ENV=production

@@ -1,4 +1,4 @@
-"""Phase 3: does the tool tell the before-fix and after-fix commits apart?
+"""Does the tool tell the before-fix and after-fix commits apart?
 
 For each public Open SaaS issue, run the matching cases three times on the
 commit before the fix and three times on the commit after it. The gate passes

@@ -1,6 +1,6 @@
 # Runtime image for an Open SaaS commit on Wasp 0.26, built on the host by
 # build.sh in the same /app layout as Wasp 0.26's own Dockerfile.
-# Full bookworm, not slim: Prisma needs libssl. See docs/decisions.md (D-004).
+# Full bookworm, not slim: Prisma needs libssl. See docs/decisions.md (D-003).
 FROM node:26.15.1-bookworm
 ENV NODE_ENV=production
 WORKDIR /app

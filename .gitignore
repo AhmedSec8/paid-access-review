@@ -1,5 +1,11 @@
 __pycache__/
 *.pyc
 .venv/
+dist/
 par-results/
+demo-results/
+full-open-saas/
+full-speedpy/
+locked.txt
+.par-work/
 .pytest_cache/

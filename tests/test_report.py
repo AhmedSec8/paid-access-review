@@ -27,8 +27,39 @@ def test_arabic_report_is_right_to_left():
 
 def test_b6_g3_g4_are_called_general_problems():
     en, ar = build([DOC], "en"), build([DOC], "ar")
-    assert en.count("not a defect specific to this app") >= 3
-    assert ar.count("وليست عيبًا خاصًا بهذا التطبيق") >= 3
+    for html, own, shared in ((en, "Faults in this app", "General problems"),
+                              (ar, "خلل في هذا التطبيق", "مشكلات عامة")):
+        own_part = html[html.index(f"<h2>{own}</h2>"):html.index(f"<h2>{shared}</h2>")]
+        shared_part = html[html.index(f"<h2>{shared}</h2>"):]
+        assert "<h3>C1. " in own_part and "B6" not in own_part and "G3" not in own_part
+        assert "<h3>B6. " in shared_part and re.search(r"<h3>G3(, |، )G4(, |، )G6\. ", shared_part)
+    assert "4 of them are general problems" in en
+
+
+def test_restore_advice_is_given_once():
+    assert build([DOC], "en").count("Resend every event since the backup time") == 1
+
+
+def rows_after_restore(lang: str) -> dict[str, list[str]]:
+    html = build([DOC], lang)
+    table = html[html.index("After a backup is restored</h2>\n<table><tr><th>Case"):]
+    cells = re.findall(r"<tr><td>(G\d)\..*?</td><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>", table)
+    return {c[0]: list(c[1:]) for c in cells}
+
+
+def test_restore_table_says_who_lost_and_who_gained():
+    rows = rows_after_restore("en")
+    assert rows["G1"][:2] == ["1 of 1", "nobody"]          # the new payment is gone
+    assert rows["G3"][:2] == ["nobody", "1 of 1"]          # used credits came back
+    assert rows["G4"][:2] == ["1 of 1", "nobody"]          # the new account is gone
+    assert rows["G6"][:2] == ["1 of 3", "1 of 3"]
+    assert set(rows["G2"]) == {"depends on your decision"}  # no refund policy was written
+
+
+def test_fonts_travel_inside_the_report():
+    css = style(build([DOC], "ar"))
+    assert css.count("@font-face") == 4 and css.count("data:font/woff2;base64,") == 4
+    assert "http" not in css  # nothing is loaded from the internet
 
 
 def test_technical_details_keep_their_own_direction():

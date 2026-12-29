@@ -6,11 +6,10 @@ findings.
 
 from __future__ import annotations
 
-import hashlib
-import html
+import base64
 import re
+from functools import cache
 from pathlib import Path
-from typing import Any
 
 from jinja2 import Environment
 
@@ -18,15 +17,21 @@ T = {
     "ar": {
         "dir": "rtl", "title": "مراجعة الوصول المدفوع", "generated": "تاريخ التشغيل",
         "app": "التطبيق", "tool": "الأداة", "runs": "عدد التشغيلات",
-        "answer_bug": "حالات فيها عميل لم يأخذ ما دفع مقابله، أو أخذ ما لم يدفعه: {n}.",
+        "answer_bug": "ظهر خلل في {n} من {total} حالة.",
+        "answer_general": "منها {n} مشكلات عامة تحدث لأي تطبيق يعمل بالطريقة نفسها، وليست عيبًا خاصًا بهذا التطبيق.",
+        "answer_only_general": "وكلها مشكلات عامة تحدث لأي تطبيق يعمل بالطريقة نفسها، وليست عيبًا خاصًا بهذا التطبيق.",
         "answer_ok": "لم نجد خللًا في ما فُحص.",
         "stops": "عميل دفع ولم يأخذ شيئًا عند {bug} من أصل {total} نقطة توقف.",
-        "summary": "الملخص", "findings": "الخلل الذي وجدناه", "backup": "بعد رجوع نسخة احتياطية",
+        "summary": "الملخص", "findings": "خلل في هذا التطبيق", "general": "مشكلات عامة",
+        "of": "{a} من {b}", "or": " أو ", "depends": "يعتمد على قرارك", "customers": "عدد العملاء",
+        "credits": "الرصيد: المفروض {e}، الموجود {f}", "sub": "الاشتراك: المفروض {e}، الموجود {f}",
+        "plan": "الخطة: المفروض {e}، الموجودة {f}", "has": {True: "يعمل", False: "متوقف", None: "لا يوجد حساب"},
+        "no_account": "لا يوجد حساب", "comma": "، ", "backup": "بعد رجوع نسخة احتياطية",
         "not_tested": "ما لم يُفحص", "questions": "أسئلة تحتاج قرارك", "all": "كل الحالات",
         "what": "ماذا حدث للعميل", "times": "كم مرة", "repro": "كيف يعيده المطور",
-        "fix": "الإصلاح المقترح", "case": "الحالة", "verdict": "النتيجة", "detail": "التفصيل التقني (كما سجّلته الأداة)",
-        "lost": "نقص حقه", "gained": "زاد له ما ليس له", "repair": "الإصلاح الذي نجح في التجربة",
-        "none": "لا شيء", "expected": "المفروض", "found": "الموجود",
+        "fix": "الإصلاح المقترح", "case": "الحالة", "verdict": "النتيجة", "detail": "التفصيل التقني",
+        "lost": "نقص حقهم", "gained": "رجع لهم ما ليس لهم", "repair": "الإصلاح الذي نجح في التجربة",
+        "none": "لا أحد",
         "verdicts": {"ok": "سليم", "bug": "خلل", "not_tested": "لم يُفحص", "needs_decision": "يحتاج قرارك"},
         "how_read": "كيف تُقرأ النتائج: كل حالة نتيجتها واحدة من أربع. ما لم يعمل لا يُكتب سليمًا أبدًا. "
                     "المفروض يُحسب من المال الذي دفعه العميل، ولا يؤخذ من التطبيق.",
@@ -45,15 +50,21 @@ T = {
     "en": {
         "dir": "ltr", "title": "Paid Access Review", "generated": "Run date",
         "app": "App", "tool": "Tool", "runs": "Runs",
-        "answer_bug": "Cases where a customer did not get what they paid for, or got what they did not pay for: {n}.",
+        "answer_bug": "{n} of {total} cases show a fault.",
+        "answer_general": "{n} of them are general problems of any app that works this way, not defects of this app.",
+        "answer_only_general": "All of them are general problems of any app that works this way, not defects of this app.",
         "answer_ok": "We found no fault in what was checked.",
         "stops": "A customer paid and got nothing at {bug} of {total} stop points.",
-        "summary": "Summary", "findings": "Faults found", "backup": "After a backup is restored",
+        "summary": "Summary", "findings": "Faults in this app", "general": "General problems",
+        "of": "{a} of {b}", "or": " or ", "depends": "depends on your decision", "customers": "customers",
+        "credits": "Credits: expected {e}, found {f}", "sub": "Subscription access: expected {e}, found {f}",
+        "plan": "Plan: expected {e}, found {f}", "has": {True: "on", False: "off", None: "no account"},
+        "no_account": "no account", "comma": ", ", "backup": "After a backup is restored",
         "not_tested": "Not tested", "questions": "Questions for you", "all": "All cases",
         "what": "What happened to the customer", "times": "How often", "repro": "How a developer reproduces it",
         "fix": "Suggested fix", "case": "Case", "verdict": "Result", "detail": "Detail",
-        "lost": "Lost what they paid for", "gained": "Got back something that was no longer theirs",
-        "repair": "Repair that worked in the test", "none": "none", "expected": "expected", "found": "found",
+        "lost": "Customers who lost something they paid for", "gained": "Customers who got back something no longer theirs",
+        "repair": "Repair that worked in the test", "none": "nobody",
         "verdicts": {"ok": "OK", "bug": "Fault", "not_tested": "Not tested", "needs_decision": "Needs your decision"},
         "how_read": "How to read this: every case has one of four results. Anything that did not run is never "
                     "marked OK. What a customer should have is worked out from the money, never from the app.",
@@ -116,8 +127,24 @@ ADVICE = {
                  "not know (credit usage, new accounts) in your own log outside the database, so you can apply "
                  "it again after a restore.")},
 }
+# Faults that come from the way an app is built around webhooks, or from restoring
+# any backup. The report lists them apart from faults of the app itself.
+GENERAL = {"B6", "G"}
+
 DEFAULT_ADVICE = {"ar": ("حالة العميل لا تطابق ما دفعه.", "راجع معالج الحدث المذكور في التفصيل."),
                   "en": ("The customer's access does not match what they paid.", "Review the handler for the event named in the detail.")}
+
+@cache
+def _fonts() -> str:
+    """The fonts travel inside the file, so a report looks the same on every device."""
+    out = []
+    for family, stem in (("Arimo", "arimo-latin"), ("Noto Naskh Arabic", "noto-naskh-arabic-arabic")):
+        for weight in (400, 700):
+            data = (Path(__file__).parent / "fonts" / f"{stem}-{weight}-normal.woff2").read_bytes()
+            out.append(f'@font-face {{ font-family: "{family}"; font-weight: {weight}; '
+                       f'src: url(data:font/woff2;base64,{base64.b64encode(data).decode()}) format("woff2"); }}')
+    return "\n".join(out)
+
 
 CSS = """
 @page { size: A4; margin: 16mm 14mm; }
@@ -129,13 +156,16 @@ h1 { font-size: 18pt; margin: 0 0 2mm; }
 h2 { font-size: 13pt; margin: 8mm 0 2mm; padding-bottom: 1mm; border-bottom: 1px solid #c8c8c8; }
 h3 { font-size: 11.5pt; margin: 5mm 0 1mm; }
 .meta { color: #555; font-size: 9.5pt; }
-.answer { font-size: 13pt; font-weight: bold; margin: 5mm 0; padding: 3mm 4mm; border: 1px solid #999; }
+.answer { font-size: 13pt; margin: 5mm 0; padding: 3mm 4mm; border: 1px solid #999; }
+.answer b { display: block; }
 table { width: 100%; border-collapse: collapse; margin: 2mm 0; font-size: 9.5pt; page-break-inside: auto; }
 th, td { border: 1px solid #c8c8c8; padding: 1.2mm 2mm; vertical-align: top; text-align: start; }
 th { background: #f0f0f0; }
 tr { page-break-inside: avoid; }
 code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 8.5pt; direction: ltr; unicode-bidi: embed; }
-.v-bug { font-weight: bold; } .v-ok { } .v-not_tested { color: #666; } .v-needs_decision { font-style: italic; }
+.v-bug { font-weight: bold; } .v-not_tested { color: #555; }
+h2, h3 { page-break-after: avoid; }
+table.finding { page-break-inside: avoid; } table.finding th { width: 34mm; }
 .small { font-size: 9pt; color: #444; }
 ul { margin: 1mm 0; padding-inline-start: 6mm; }
 """
@@ -144,27 +174,27 @@ TEMPLATE = """<!DOCTYPE html>
 <html lang="{{ lang }}"><head><meta charset="utf-8"><title>{{ t.title }}</title><style>{{ css | safe }}</style></head>
 <body dir="{{ t.dir }}">
 <h1>{{ t.title }}</h1>
-<div class="meta">{{ t.app }}: {{ app }} · {{ t.generated }}: {{ date }} · {{ t.tool }}: paid-access-review {{ version }}{% if runs > 1 %} · {{ t.runs }}: {{ runs }}{% endif %}</div>
-<div class="answer">{{ answer }}</div>
+<div class="meta">{{ t.app }}: <bdi>{{ app }}</bdi> · {{ t.generated }}: <bdi dir="ltr">{{ date }}</bdi> · {{ t.tool }}: <bdi dir="ltr">paid-access-review {{ version }}</bdi>{% if runs > 1 %} · {{ t.runs }}: {{ runs }}{% endif %}</div>
+<div class="answer">{% for a in answer %}{% if loop.first %}<b>{{ a }}</b>{% else %}{{ a }} {% endif %}{% endfor %}</div>
 <p class="small">{{ t.how_read }} {{ t.control }}</p>
 
 <h2>{{ t.summary }}</h2>
 <table><tr>{% for v in ["bug","needs_decision","not_tested","ok"] %}<th>{{ t.verdicts[v] }}</th>{% endfor %}</tr>
 <tr>{% for v in ["bug","needs_decision","not_tested","ok"] %}<td>{{ counts[v] }}</td>{% endfor %}</tr></table>
 
-{% if findings %}<h2>{{ t.findings }}</h2>
-{% for f in findings %}<h3>{{ f.id }}. {{ f.title }}</h3>
-<table>
+{% for heading, items in [(t.findings, findings), (t.general, general)] %}{% if items %}<h2>{{ heading }}</h2>
+{% for f in items %}<h3>{{ f.ids | join(t.comma) }}. {{ f.title }}</h3>
+<table class="finding">
 <tr><th>{{ t.what }}</th><td>{{ f.what }}</td></tr>
 <tr><th>{{ t.times }}</th><td>{{ f.times }}</td></tr>
-<tr><th>{{ t.repro }}</th><td><code>par run {{ config_file }} --cases {{ f.id }}</code></td></tr>
+<tr><th>{{ t.repro }}</th><td><code dir="ltr">par run {{ config_file }} --cases {{ f.ids | join(' ') }}</code></td></tr>
 <tr><th>{{ t.fix }}</th><td>{{ f.fix }}</td></tr>
-<tr><th>{{ t.detail }}</th><td><ul>{% for d in f.details %}<li><code>{{ d }}</code></li>{% endfor %}</ul></td></tr>
-</table>{% endfor %}{% endif %}
+<tr><th>{{ t.detail }}</th><td><ul>{% for d in f.details %}<li>{% if d.label %}<bdi dir="ltr">{{ d.label }}</bdi><br>{% endif %}{{ d.text }}</li>{% endfor %}</ul></td></tr>
+</table>{% endfor %}{% endif %}{% endfor %}
 
 {% if backup %}<h2>{{ t.backup }}</h2>
 <table><tr><th>{{ t.case }}</th><th>{{ t.lost }}</th><th>{{ t.gained }}</th><th>{{ t.repair }}</th></tr>
-{% for b in backup %}<tr><td>{{ b.id }}. {{ b.title }}</td><td>{{ b.lost or t.none }}</td><td>{{ b.gained or t.none }}</td><td>{{ b.repair }}</td></tr>{% endfor %}
+{% for b in backup %}<tr><td>{{ b.id }}. {{ b.title }}</td><td>{{ b.lost }}</td><td>{{ b.gained }}</td><td>{{ b.repair }}</td></tr>{% endfor %}
 </table>{% endif %}
 
 {% if not_tested %}<h2>{{ t.not_tested }}</h2><ul>
@@ -196,6 +226,45 @@ def _anon(text: str, secrets_: dict[str, str]) -> str:
 def _dir(text: str) -> str:
     """Writing direction of a detail line: technical logs are in English."""
     return "rtl" if re.search("[\u0600-\u06ff]", text or "") else "ltr"
+
+
+def _difference(check: dict, t: dict) -> str:
+    """What the customer should have and what they have, in the report's language."""
+    exp, act, parts = check["expected"], check["actual"], []
+    any_of = (lambda values: t["or"].join(str(v) for v in values))
+    if act.get("credits") not in exp["credits"]:
+        found = act.get("credits")
+        parts.append(t["credits"].format(e=any_of(exp["credits"]), f=t["no_account"] if found is None else found))
+    if act.get("subscribed") is not None and act["subscribed"] not in exp["subscribed"]:
+        parts.append(t["sub"].format(e=any_of(t["has"][v] for v in exp["subscribed"]), f=t["has"][act["subscribed"]]))
+    elif exp.get("plan") and act.get("plan") and act["plan"] != exp["plan"]:
+        parts.append(t["plan"].format(e=exp["plan"], f=act["plan"]))
+    return "; ".join(parts)
+
+
+def _backup_row(c: dict, title: str, t: dict, lang: str) -> dict:
+    after = [k for k in c["checks"] if k["label"].startswith("after restore")]
+    repair = {n: [k for k in c["checks"] if k["label"].startswith(f"repair {n}")] for n in (1, 2)}
+    if c["verdict"] == "needs_decision":  # nobody said what a refund takes away, so nothing here is right or wrong yet
+        return {"id": c["id"], "title": title, "lost": t["depends"], "gained": t["depends"], "repair": t["depends"]}
+    lost = gained = 0
+    for k in after:
+        if k["verdict"] != "bug":
+            continue
+        found, least = k["actual"].get("credits"), min(k["expected"]["credits"] or [0])
+        no_access = k["actual"].get("subscribed") is False and k["expected"]["subscribed"] == [True]
+        if found is None or found < least or no_access:
+            lost += 1
+        else:
+            gained += 1
+    ok = {n: bool(ks) and all(k["verdict"] in ("ok", "needs_decision") for k in ks) for n, ks in repair.items()}
+    words = {"ar": {(True, True): "إعادة الإرسال بالطريقتين", (True, False): "إعادة كل الأحداث بالترتيب",
+                    (False, True): "إعادة المدفوعات وحدها", (False, False): "لم ينجح أي إصلاح بإعادة الإرسال"},
+             "en": {(True, True): "both ways of resending", (True, False): "resending every event, in order",
+                    (False, True): "resending payments only", (False, False): "no resending repaired it"}}
+    count = (lambda n: t["of"].format(a=n, b=len(after)) if n else t["none"])
+    return {"id": c["id"], "title": title, "lost": count(lost), "gained": count(gained),
+            "repair": words[lang][(ok[1], ok[2])]}
 
 
 def _verdict_counts(cases):
@@ -230,7 +299,7 @@ def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
     app = "—" if anonymize else docs[0].get("label") or docs[0]["config"]
     title = (lambda c: c["title_ar"] if lang == "ar" else c["title_en"])
 
-    findings, backup, not_tested, questions = [], [], [], []
+    findings, general, backup, not_tested, questions = [], [], [], [], []
     stop_bug = stop_total = 0
     for c in cases:
         checks = [k for k in c["checks"] if not k.get("info")]
@@ -242,37 +311,25 @@ def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
             what, fix = ADVICE.get(key, DEFAULT_ADVICE)[lang]
             bad = [k for k in checks if k["verdict"] == "bug"]
             times = (t["stops"].format(bug=c["points_bug"], total=c["points_total"]) if c["points_total"]
-                     else f"{len(bad)} / {len(checks)}")
-            details = [f"{k['label']}: {t['expected']} {k['expected']['credits']}, {t['found']} "
-                       f"{k['actual'].get('credits')}"
-                       + (f"; {t['expected']} {k['expected']['subscribed']}, {t['found']} {k['actual'].get('subscribed')}"
-                          if k['actual'].get('subscribed') not in k['expected']['subscribed'] else "")
-                       for k in bad][:6]
+                     else t["of"].format(a=len(bad), b=len(checks)))
+            details = [{"label": k["label"], "text": _difference(k, t)} for k in bad][:6]
             if len(bad) > 6:
-                details.append(f"… +{len(bad) - 6}")
-            findings.append({"id": c["id"], "title": title(c), "what": what, "fix": fix,
-                             "times": times, "details": details})
-        if c["group"] == "G":
-            lost, gained = [], []
-            for k in c["checks"]:
-                if k["label"].startswith("after restore") and k["verdict"] == "bug":
-                    exp, act = max(k["expected"]["credits"] or [0]), k["actual"].get("credits")
-                    who = k["customer"]
-                    if act is None or act < min(k["expected"]["credits"] or [0]):
-                        lost.append(who)
-                    else:
-                        gained.append(who)
-            r1 = [k for k in c["checks"] if k["label"].startswith("repair 1")]
-            r2 = [k for k in c["checks"] if k["label"].startswith("repair 2")]
-            ok = lambda ks: ks and all(k["verdict"] in ("ok", "needs_decision") for k in ks)
-            repair = ({"ar": "إعادة كل الأحداث بالترتيب", "en": "resend every event, in order"}[lang] if ok(r1)
-                      else {"ar": "لم ينجح أي إصلاح بإعادة الإرسال", "en": "no resend repaired it"}[lang])
-            if ok(r1) and ok(r2):
-                repair = {"ar": "إعادة الإرسال بالطريقتين", "en": "both resend methods"}[lang]
-            elif ok(r2) and not ok(r1):
-                repair = {"ar": "المدفوعات وحدها", "en": "payments only"}[lang]
-            backup.append({"id": c["id"], "title": title(c), "lost": ", ".join(lost), "gained": ", ".join(gained),
-                           "repair": repair})
+                details.append({"label": "", "text": f"+{len(bad) - 6}"})
+            same = next((f for f in general if key == "G" and f["key"] == "G"), None)
+            if same:  # one restore problem, one piece of advice, however many cases show it
+                same["ids"].append(c["id"])
+                same["bad"], same["checked"] = same["bad"] + len(bad), same["checked"] + len(checks)
+                same["times"] = t["of"].format(a=same["bad"], b=same["checked"])
+                same["details"] += [dict(d, label=f"{c['id']}, {d['label']}") for d in details]
+            else:
+                one = {"key": key, "ids": [c["id"]], "title": t["backup"] if key == "G" else title(c),
+                       "what": what, "fix": fix, "times": times, "details": details,
+                       "bad": len(bad), "checked": len(checks)}
+                if key == "G":
+                    one["details"] = [dict(d, label=f"{c['id']}, {d['label']}") for d in details]
+                (general if key in GENERAL else findings).append(one)
+        if c["group"] == "G" and c["verdict"] != "not_tested":
+            backup.append(_backup_row(c, title(c), t, lang))
         if c["verdict"] == "not_tested":
             why = "; ".join(r for k in checks for r in k.get("reasons", [])) or "; ".join(c.get("notes", []))
             not_tested.append({"head": f"{c['id']}. {title(c)}", "why": why, "dir": _dir(why)})
@@ -283,11 +340,14 @@ def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
                     questions.append(text)
 
     n_bug = counts["bug"]
+    answer = [t["stops"].format(bug=stop_bug, total=stop_total)] if stop_bug else []
     if n_bug:
-        answer = (t["stops"].format(bug=stop_bug, total=stop_total) + " " if stop_bug else "") + \
-                 t["answer_bug"].format(n=f"{n_bug} / {len(cases)}")
+        answer.append(t["answer_bug"].format(n=n_bug, total=len(cases)))
+        if general:
+            answer.append(t["answer_general"].format(n=sum(len(f["ids"]) for f in general))
+                          if findings else t["answer_only_general"])
     else:
-        answer = t["answer_ok"]
+        answer = [t["answer_ok"]]
 
     rows = []
     for c in cases:
@@ -295,6 +355,8 @@ def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
         if c["points_total"]:
             detail = t["stops"].format(bug=c["points_bug"], total=c["points_total"])
         elif c["verdict"] == "bug":
+            detail = "; ".join(dict.fromkeys(_difference(k, t) for k in checks if k["verdict"] == "bug"))
+        elif c["verdict"] == "not_tested":
             detail = "; ".join(r for k in checks for r in k["reasons"])[:300]
         elif c["evidence"]:
             detail = c["evidence"][0][:300]
@@ -303,8 +365,8 @@ def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
         rows.append({"id": c["id"], "title": title(c), "verdict": c["verdict"], "detail": detail, "dir": _dir(detail)})
 
     out = Environment(autoescape=True).from_string(TEMPLATE).render(
-        lang=lang, t=t, css=CSS, app=app, date=docs[0]["started"][:10], version=docs[0]["version"],
-        runs=len(docs), answer=answer, counts=counts, findings=findings, backup=backup,
+        lang=lang, t=t, css=_fonts() + CSS, app=app, date=docs[0]["started"][:10], version=docs[0]["version"],
+        runs=len(docs), answer=answer, counts=counts, findings=findings, general=general, backup=backup,
         not_tested=not_tested, questions=questions, cases=rows,
         config_file="paid-access-review.yaml")
     if anonymize:

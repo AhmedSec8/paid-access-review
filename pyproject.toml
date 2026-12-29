@@ -5,19 +5,24 @@ description = "Checks that everyone who paid got what they paid for, and nobody 
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12,<3.13"
+authors = [{ name = "AhmedSec8" }]
+keywords = ["stripe", "webhooks", "payments", "postgresql", "security-testing", "subscriptions"]
 dependencies = [
-  "aiohttp==3.13.3",
-  "cryptography==46.0.4",
+  "aiohttp==3.14.5",
+  "cryptography==51.0.1",
   "jinja2==3.1.6",
-  "psycopg[binary]==3.3.2",
-  "pyyaml==6.0.3",
+  "psycopg[binary]==3.3.11",
+  "pyyaml==6.0.5",
 ]
+
+[project.urls]
+Homepage = "https://github.com/AhmedSec8/paid-access-review"
 
 [project.scripts]
 par = "paid_access_review.cli:main"
 
 [dependency-groups]
-dev = ["pytest==9.0.2", "pytest-asyncio==1.3.0"]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
 
 [build-system]
 requires = ["hatchling==1.28.0"]
@@ -29,3 +34,4 @@ packages = ["src/paid_access_review"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

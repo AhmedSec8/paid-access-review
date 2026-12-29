@@ -1,4 +1,4 @@
-"""The test cases, by group (plan section 6).
+"""The test cases, by group.
 
 Every case uses fresh customers, so one customer's result never hides
 another's. Every case starts with a control purchase; if the control fails,
@@ -268,7 +268,7 @@ async def c1(s: Session, r: CaseResult):
             for when in ("before", "after"):
                 c = s.new_customer("c1")
                 _, evts = s.buy(c)
-                label = f"{when} step {st.seq + 1} of event {i + 1} ({evts[i]['type']}): {st.sql[:90]}"
+                label = f"{when} step {st.seq + 1} of event {i + 1} ({evts[i]['type']}): {st.sql[:90]}{'…' if len(st.sql) > 90 else ''}"
                 try:
                     proof, note, ev = await kill_at(s, evts, i, st, when)
                 except DeliveryFailed as e:

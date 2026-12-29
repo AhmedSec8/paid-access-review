@@ -42,6 +42,7 @@ Read the app's code first. Find, and cite file and line for each:
 Template: `benchmarks/open-saas/paid-access-review.yaml` (Node, credits and
 subscriptions) and `benchmarks/speedpy/paid-access-review.yaml` (Django,
 subscriptions only).
+Every key is described in `docs/settings.md`.
 
 ## Running
 
@@ -56,9 +57,12 @@ point.
 
 Read `results.json`, not the console line alone. For each case:
 
+- `par run` exits with 0 or 1 only when the cases ran. Any other exit code
+  means there is no verdict; report the error, not a result.
 - `bug`: say what happened to the customer in one sentence, using the checks'
   `expected` and `actual`, and name the event and database step from the
-  evidence. Suggest the fix from the report.
+  evidence. Suggest the fix from the report. B6 and group G are general
+  problems of webhooks and backups, not defects of this app; say so.
 - `needs_decision`: the app did something reasonable but the owner never said
   which outcome is right. Ask the question from the report.
 - `not_tested`: give the reason from the check. Do not guess the outcome.

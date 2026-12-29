@@ -1,12 +1,13 @@
-# Full check before a release: build Open SaaS at the commits in the plan,
-# run the phase 3 gate (3 runs each) and every case on 754e3fb.
+# Full check before a release, started by hand. It builds every pinned version
+# of the two apps, runs the before/after comparison and all cases, and uploads
+# the results the README tables are made from.
 name: full
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  gate:
+  full:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
@@ -17,21 +18,48 @@ jobs:
         with:
           version: "0.11.32"
       - run: uv sync --frozen
-      - name: Build Open SaaS commits
+      - name: Known vulnerabilities in the locked packages
+        run: |
+          uv export --frozen --no-emit-project --format requirements-txt > locked.txt
+          uvx pip-audit==2.10.1 -r locked.txt --disable-pip --require-hashes -s osv
+      - name: Build Open SaaS and speedpy
         run: |
           for c in $(uv run python benchmarks/open-saas/gate.py pins); do
             benchmarks/open-saas/build.sh "$c"
           done
-      - name: Phase 3 gate
+          benchmarks/speedpy/build.sh
+      - name: Before and after each public fix, three runs each
         run: uv run python benchmarks/open-saas/gate.py run
-      - name: All cases on 754e3fb
+      - name: Paths for the next steps
+        run: echo "OPENSAAS_SCHEMA=$PAR_WORK/builds/os-754e3fb/schema.sql" >> "$GITHUB_ENV"
+      # The action itself, on the current Open SaaS version. Faults are expected.
+      - name: All cases on Open SaaS
+        uses: ./
+        env:
+          OPENSAAS_COMMIT: 754e3fb
+        with:
+          config: benchmarks/open-saas/paid-access-review.yaml
+          label: Open SaaS 754e3fb
+          out: full-open-saas
+          artifact-name: report-open-saas
+          fail-on-bug: "false"
+      - name: All cases on speedpy
+        uses: ./
+        with:
+          config: benchmarks/speedpy/paid-access-review.yaml
+          label: speedpy c3df646
+          out: full-speedpy
+          artifact-name: report-speedpy
+          fail-on-bug: "false"
+      - name: Collect
         run: |
-          uv run par run benchmarks/open-saas/paid-access-review.yaml --out full-754 \
-            --env OPENSAAS_COMMIT=754e3fb --env OPENSAAS_SCHEMA=$PAR_WORK/builds/os-754e3fb/schema.sql || true
-          uv run par report full-754/results.json --out full-754/report.html
+          uv run python benchmarks/collect.py full-open-saas open-saas "$PAR_WORK/builds/os-754e3fb"
+          uv run python benchmarks/collect.py full-speedpy speedpy "$PAR_WORK/builds/speedpy-c3df646"
+          uv run python scripts/update_readme.py
       - uses: actions/upload-artifact@v5
         with:
-          name: full-check
+          name: results
           path: |
-            results/open-saas
-            full-754
+            results
+            README.md
+            README.ar.md

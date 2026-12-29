@@ -1,45 +1,63 @@
 # Paid Access Review
 
-[العربية](README.ar.md)
+[![quick](https://github.com/AhmedSec8/paid-access-review/actions/workflows/quick.yml/badge.svg)](https://github.com/AhmedSec8/paid-access-review/actions/workflows/quick.yml) [العربية](README.ar.md)
 
-Answers one question about a web app that sells credits or subscriptions
-through Stripe: **did everyone who paid get what they paid for, and did nobody
-who did not pay (or got a refund) keep anything?**
+**Your web app sells credits or subscriptions through Stripe. Did everyone who paid get what they paid for, and did nobody else?**
 
-It runs a local copy of the app in Docker, sends it signed Stripe-style webhook
-events, stops the app at chosen moments inside its database work, and compares
-what each customer should have (worked out from the money) with what the
-database says they have. The result is a JSON file and an HTML report in
-Arabic and English.
+The tool runs a local copy of your app in Docker and acts as Stripe: it sends signed webhook events twice, late, in reverse order or never, stops the app at every database step, restores an old backup, refunds and disputes payments. After each case it works out what the customer should have from the money, and compares that with your database. You get a report in English and Arabic. Your code is not changed, and no Stripe account is needed.
+
+![First page of the report: a customer paid and got nothing at 2 of 20 stop points](docs/images/report-en.png)
+
+Full sample report: [English](docs/sample-report/report.en.html), [Arabic](docs/sample-report/report.ar.html) (download and open in a browser).
 
 ## Try it
 
-One command, on Linux with Docker, git, curl and [uv](https://docs.astral.sh/uv/):
+On Linux with Docker, git, curl and [uv](https://docs.astral.sh/uv/):
 
-    ./scripts/demo.sh
+```sh
+git clone https://github.com/AhmedSec8/paid-access-review
+cd paid-access-review
+./scripts/demo.sh
+```
 
-It builds [Open SaaS](https://github.com/wasp-lang/open-saas) at `754e3fb`,
-runs every case and writes `demo-results/report.ar.html` and
-`demo-results/report.en.html`. The first run downloads Node.js, Wasp and npm
-packages; later runs take a few minutes.
+It builds [Open SaaS](https://github.com/wasp-lang/open-saas), a well-known starter app this project did not write, runs all 31 cases and writes `demo-results/report.en.html` and `report.ar.html`. Allow about ten minutes the first time and 10 GB of disk.
 
-On your own app:
+## On your own app
 
-    uv run par run paid-access-review.yaml --out par-results
-    uv run par report par-results/results.json --out par-results/report.html
+Describe the app in one YAML file: where the webhook is, how a customer is stored, what each price gives. [docs/settings.md](docs/settings.md) explains every key and has an example to copy.
 
-The settings file needs no code: see
-[benchmarks/open-saas/paid-access-review.yaml](benchmarks/open-saas/paid-access-review.yaml)
-and [benchmarks/speedpy/paid-access-review.yaml](benchmarks/speedpy/paid-access-review.yaml).
-`skills/paid-access-review/SKILL.md` explains how to write one for
-a new app. `action.yml` runs the same thing in GitHub Actions (not yet tried
-on GitHub's runners).
+```sh
+uvx --from git+https://github.com/AhmedSec8/paid-access-review par run paid-access-review.yaml
+uvx --from git+https://github.com/AhmedSec8/paid-access-review par report par-results/results.json --out par-results/report.html
+```
+
+It also runs as a GitHub Action:
+
+```yaml
+- uses: AhmedSec8/paid-access-review@v0.1.0
+  with:
+    config: paid-access-review.yaml
+```
+
+Working with a coding agent? [skills/paid-access-review/SKILL.md](skills/paid-access-review/SKILL.md) tells it how to write the settings file from your code and how to read the results.
+
+## What it checks
+
+| Group | Cases |
+|---|---|
+| A. Basics | paid, not paid, paid in part, forged event, success page without paying, another customer's payment |
+| B. Delivery | the same event twice, two copies at once, two events for one payment, late, reverse order, never |
+| C. Crash | the app stops before and after every database step; the database goes away |
+| D. Bank debit | pending, succeeds days later, fails days later |
+| E. Money back | full refund, partial refund, dispute |
+| F. Subscription | canceled at period end or at once, renewal fails, payment succeeds after failing, plan change |
+| G. Backup | an old backup is restored after new payments, refunds, usage or sign-ups; which repair works |
+
+Every case ends in one of four results: **OK**, **Fault**, **Needs decision** (your policy is not written down, so the report asks) or **Not tested**. What did not run is never reported as OK.
 
 ## Does it tell a broken app from a fixed one?
 
-We wrote no broken app. We used three public bug reports in Open SaaS, written
-by other people, and ran the tool on the commit before each fix and the commit
-after it, three times each:
+Three public bug reports in Open SaaS, written by other people. The tool ran on the commit before each fix and the commit after it, three times each:
 
 <!-- par:gate -->
 | Issue | Before | Result (3 runs) | After | Result (3 runs) | Tells apart |
@@ -49,18 +67,17 @@ after it, three times each:
 | [#796](https://github.com/wasp-lang/open-saas/issues/796) | `147f868` | C1 Fault 2 of 20 ×3 | `3ec9874 (PR #802)` | C1 OK ×3 | yes |
 <!-- /par:gate -->
 
-For #796 the "after" commit is the open pull request #802, a proposed fix, not
-a merged one. Older commits needed build-only changes to compile with today's
-Wasp release; nothing under `src/payment/stripe` was changed
-([docs/decisions.md](docs/decisions.md), D-005). Each results file lists the
-changes made to its build.
+For #796 the "after" commit is open pull request #802, a proposed fix. Four older commits needed build-only changes to compile with today's Wasp release; the payment code was not touched ([design note D-004](docs/decisions.md)).
 
-## Every case, on two apps
+## All cases on two apps
 
-**Open SaaS `754e3fb`** (TypeScript, Wasp, Prisma):
+**Open SaaS** (TypeScript, Prisma):
 
 <!-- par:opensaas -->
 Fault: 5, Needs decision: 10, Not tested: 1, OK: 15. Source: `results/open-saas/754e3fb/full.json`, commit `754e3fb`.
+
+<details>
+<summary>All 31 cases</summary>
 
 | Case | Result |
 |---|---|
@@ -95,33 +112,21 @@ Fault: 5, Needs decision: 10, Not tested: 1, OK: 15. Source: `results/open-saas/
 | G4 Backup restored after a new customer signed up and paid | Fault |
 | G5 Same customer: old refund and new payment of the same amount | Needs decision |
 | G6 Repair: resend everything in order vs. resend payments only | Fault |
+
+</details>
 <!-- /par:opensaas -->
 
-What the faults mean:
+- **C1** is the public issue [#796](https://github.com/wasp-lang/open-saas/issues/796): if the app stops right after recording the event and before adding the credits, the customer never gets them, because Stripe's retries are then skipped as duplicates.
+- **B6, G3, G4 and G6 are general problems, not defects of Open SaaS.** Any app that grants access only from webhooks fails B6. After any backup is restored, used credits come back and new accounts are gone, and Stripe cannot resend what it does not know.
+- The questions are about refunds, disputes, pending bank debits, late renewals and immediate cancellation: business decisions the tool does not guess.
 
-- **C1**: if the app stops right after recording the `invoice.paid` event and
-  before adding the credits, the customer paid and never gets them; Stripe's
-  retries are skipped as duplicates. This is issue #796, reported by someone
-  else; the proposed fix (#802) passes the same check.
-- **B6, G3, G4, G6 are general problems, not defects specific to Open SaaS.**
-  B6: if no webhook ever arrives (an outage longer than Stripe's three days of
-  retries), nothing else grants the credits; this is true of any app that
-  grants access only from webhooks. G3, G4, G6: after restoring a database
-  backup, credits used since the backup come back and customers who signed up
-  since the backup are gone; resending Stripe events cannot repair either,
-  because Stripe does not know about usage or accounts. On speedpy, a
-  different app in another language, B6 and G4 give the same result; G3 and
-  G6 need credits, which speedpy does not sell, so they are not tested there.
-- "Needs decision" cases: Open SaaS has no handler for refunds or disputes,
-  and the owner's policy for pending bank debits, past-due renewals and
-  immediate cancellations is not written anywhere, so the tool asks instead of
-  guessing.
-
-**speedpy `c3df646`** (Python, Django; subscriptions only), set up with a
-settings file only, no change to the tool's code:
+**speedpy** (Python, Django, subscriptions only), with a settings file and no change to the tool:
 
 <!-- par:speedpy -->
 Fault: 2, Needs decision: 2, Not tested: 14, OK: 13. Source: `results/speedpy/c3df646/full.json`, commit `c3df646`.
+
+<details>
+<summary>All 31 cases</summary>
 
 | Case | Result |
 |---|---|
@@ -156,87 +161,54 @@ Fault: 2, Needs decision: 2, Not tested: 14, OK: 13. Source: `results/speedpy/c3
 | G4 Backup restored after a new customer signed up and paid | Fault |
 | G5 Same customer: old refund and new payment of the same amount | Not tested |
 | G6 Repair: resend everything in order vs. resend payments only | Not tested |
+
+</details>
 <!-- /par:speedpy -->
 
-Cases about credits, refunds and bank debits do not apply to an app that only
-sells subscriptions, so they are reported as not tested.
+So far the tool tests bank debits, refunds and disputes on credit purchases only, so an app without credits shows those cases as not tested.
 
 ## How it works
 
 ```text
-payment story ──► signed event ──► the app ──► proxy ──► PostgreSQL
-      │                             │           │
-      │                             ▼           └─ counts every statement, stops the app at one
-      │                     local api.stripe.com
+payment story ──► signed event ──► your app ──► proxy ──► PostgreSQL
+      │                               │           │
+      │                               ▼           └─ sees every statement, stops the app at one
+      │                       local api.stripe.com
       ▼
-what the customer should have ◄── compare ──► what the database says
+what the customer should have ◄── compare ──► what your database says
 ```
 
-- **Payment story** (`world.py`): customers, purchases, subscriptions, bank
-  debits, refunds and disputes. It produces the webhook events and answers the
-  app's Stripe API calls, so both always agree.
-- **Sender**: signs each event the way Stripe does and redelivers until it gets
-  a 2xx.
-- **Local Stripe**: a TLS server for `api.stripe.com` inside a Docker network
-  with no internet. The app trusts its certificate through environment
-  variables only (or, for SDKs that ship their own CA file, a file mounted over
-  that one).
-- **Proxy**: sits between the app and PostgreSQL, reads the wire protocol, and
-  stops the app (SIGKILL) before or after any statement, chosen by statement
-  shape and occurrence. A stop counts only if Docker reports the app stopped
-  and the statement is in the requested state.
-- **Judge**: one SQL query from the settings file reads each customer's access.
-  Every case has one of four results: OK, Fault, Not tested, Needs decision.
-  Anything that did not run is never OK.
+- One **payment story** produces both the webhook events and the answers of the local Stripe API, so they always agree.
+- The **proxy** reads the PostgreSQL protocol and stops the app (SIGKILL) before or after any statement. A stop counts only if Docker confirms it and the statement is in the state that was asked for.
+- Everything runs on a Docker network with no internet. The tool refuses to start if it finds a live Stripe key in your settings, and it uses only a database that is a container in your compose file.
 
-The tool refuses to run if it sees a live Stripe key (`sk_live_`, `rk_live_`)
-and only uses a database that is a container in your compose file.
+Reasons and evidence for each choice: [docs/decisions.md](docs/decisions.md).
 
 ## What it does not cover
 
-- Payment providers other than Stripe; databases other than PostgreSQL (no
-  MySQL, no MongoDB).
-- Real Stripe, real cards, or any site on the internet.
-- Full tenant isolation. The tool checks only that one customer's payment
-  does not give another customer anything.
+- Payment providers other than Stripe, and databases other than PostgreSQL.
+- Real Stripe traffic. Events follow Stripe's documentation for API version 2025-04-30; they are not recordings.
+- Full tenant isolation: it checks only that one customer's payment gives nothing to another.
+- A wrong history behind a correct total, when the app stores only the total ([D-013](docs/decisions.md)).
+- macOS, Windows and rootless Docker: [not tried](docs/environment.md).
 - Fixing your code. The report explains the fix.
-- An `items` query (one row per purchase). From totals alone the judge cannot
-  see a wrong per-purchase history with a correct total (see
-  `tests/test_backup_math.py`). Not built yet.
-- macOS, Windows and rootless Docker: not tried.
 
-## Similar tools, and when to use them instead
+A clean report means that no fault was found in the cases that ran, not that the app has none.
 
-Summarised from their project pages when this project was planned
-from their pages; not re-checked for this release.
+## Similar tools
 
-| Project | What it does | Prefer it when |
-|---|---|---|
-| [webhook-crash-lab](https://github.com/Krrishkumar125/webhook-crash-lab) | Duplicates, concurrency, reverse order, forged signatures, retry after a failed write; comes with an MCP server and a skill | your app is JavaScript and you want a library inside your own tests |
-| [fullstack-school/stripe-webhooks](https://github.com/fullstack-school/stripe-webhooks) | Four example handlers on PostgreSQL, including a crash at one point | you want to learn the patterns from a small codebase |
-| [billingguard-audit](https://github.com/algomix-ai/billingguard-audit) | Compares Stripe data with your access data | you want to audit a running system's current state |
-| [pg-faults](https://github.com/mnevfel/pg-faults) | PostgreSQL connection faults from rules you write | you need database faults unrelated to payments |
-| [Paidcheck](https://wordpress.org/plugins/paidcheck/) | Finds orders paid in Stripe but pending in WooCommerce | you run WooCommerce |
+From their project pages, December 2026:
 
-What this tool adds: stopping the app at every database step without changing
-its code, restoring a real `pg_dump` backup after new payments and refunds,
-delayed bank debits and refunds, and checks against public bugs in an app we
-did not write, before and after each fix.
+| Project | Use it when |
+|---|---|
+| [webhook-crash-lab](https://github.com/Krrishkumar125/webhook-crash-lab) | your app is JavaScript and you want duplicates, ordering and failed writes tested inside your own test suite |
+| [fullstack-school/stripe-webhooks](https://github.com/fullstack-school/stripe-webhooks) | you want to learn the patterns from a small example |
+| [billingguard-audit](https://github.com/algomix-ai/billingguard-audit) | you want to compare Stripe with your access data as they are now |
+| [pg-faults](https://github.com/mnevfel/pg-faults) | you need PostgreSQL faults that have nothing to do with payments |
+| [Paidcheck](https://wordpress.org/plugins/paidcheck/) | your shop runs on WooCommerce |
 
-## Credits
+## Credits and license
 
-The three bugs used above were found and reported by others:
-[#735](https://github.com/wasp-lang/open-saas/issues/735),
-[#748](https://github.com/wasp-lang/open-saas/issues/748),
-[#796](https://github.com/wasp-lang/open-saas/issues/796), and the proposed
-fix [#802](https://github.com/wasp-lang/open-saas/pull/802).
-[Open SaaS](https://github.com/wasp-lang/open-saas) and
-[speedpy](https://github.com/speedpy/speedpy) are MIT-licensed.
+The bugs above were found and reported by others: [#735](https://github.com/wasp-lang/open-saas/issues/735), [#748](https://github.com/wasp-lang/open-saas/issues/748), [#796](https://github.com/wasp-lang/open-saas/issues/796), and the proposed fix [#802](https://github.com/wasp-lang/open-saas/pull/802). [Open SaaS](https://github.com/wasp-lang/open-saas) and [speedpy](https://github.com/speedpy/speedpy) are MIT-licensed; this project only tests them and is not connected with them or with Stripe.
 
-## More
-
-- [docs/decisions.md](docs/decisions.md): where the plan met reality, and what we chose.
-- [docs/environment.md](docs/environment.md): the machine the results came from.
-- `results/`: every raw results file behind the numbers above.
-
-License: MIT.
+[MIT](LICENSE). The report's fonts, Arimo and Noto Naskh Arabic, are under the SIL Open Font License.

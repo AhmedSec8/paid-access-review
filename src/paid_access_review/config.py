@@ -52,6 +52,16 @@ class Config:
         return [price for price, p in self.products.items() if p.get("subscription")]
 
 
+def _read_yaml(path: Path) -> dict[str, Any]:
+    try:
+        raw = yaml.safe_load(path.read_text()) or {}
+    except yaml.YAMLError as e:
+        raise ConfigError(f"{path} is not valid YAML: {e}") from None
+    if not isinstance(raw, dict):
+        raise ConfigError(f"{path} must hold `key: value` settings")
+    return raw
+
+
 def _need(d: dict, key: str, where: str) -> Any:
     if key not in d or d[key] in (None, ""):
         raise ConfigError(f"missing `{where}.{key}`")
@@ -60,7 +70,9 @@ def _need(d: dict, key: str, where: str) -> Any:
 
 def load(path: str | Path) -> Config:
     path = Path(path).resolve()
-    raw = yaml.safe_load(path.read_text()) or {}
+    if not path.is_file():
+        raise ConfigError(f"settings file not found: {path}")
+    raw = _read_yaml(path)
     app = raw.get("app") or {}
     for k in ("compose", "service", "port", "webhook", "ready"):
         _need(app, k, "app")
@@ -105,10 +117,11 @@ def load(path: str | Path) -> Config:
 def safety_scan(cfg: Config, extra_files: list[Path] | None = None) -> None:
     """Refuse to run near live Stripe keys.
 
-    Scans the settings file, the compose file and every env_file it names.
+    Scans the settings file, the compose file, the `.env` that compose reads
+    beside it, and every env_file it names.
     """
-    files = [cfg.path, cfg.compose_file] + list(extra_files or [])
-    compose = yaml.safe_load(cfg.compose_file.read_text()) or {}
+    files = [cfg.path, cfg.compose_file, cfg.compose_file.parent / ".env"] + list(extra_files or [])
+    compose = _read_yaml(cfg.compose_file)
     for svc in (compose.get("services") or {}).values():
         env_files = svc.get("env_file") or []
         if isinstance(env_files, (str, dict)):

@@ -7,7 +7,7 @@ script applies the same mechanical changes Open SaaS itself made in #787
 (6924d2d) and later version bumps. It refuses to touch the Stripe payment
 logic: any change under src/payment/stripe, or to any payment file other than
 an import line, stops the build. Every change is printed, and recorded by
-build.sh in compat.log. See docs/decisions.md (D-005).
+build.sh in compat.log. See docs/decisions.md (D-004).
 
     python3 compat.py <app-dir>
 """

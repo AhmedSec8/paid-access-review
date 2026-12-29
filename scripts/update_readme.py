@@ -18,6 +18,13 @@ V = {"en": {"ok": "OK", "bug": "Fault", "not_tested": "Not tested", "needs_decis
      "ar": {"ok": "سليم", "bug": "خلل", "not_tested": "لم يُفحص", "needs_decision": "يحتاج قرار"}}
 
 
+COMMA = {"en": ", ", "ar": "، "}
+
+
+def _of(points: str, lang: str) -> str:
+    return points if lang == "en" else points.replace(" of ", " من ")
+
+
 def load(rel: str) -> dict:
     return json.loads((ROOT / rel).read_text())
 
@@ -38,9 +45,9 @@ def gate(lang: str) -> str:
                     continue
                 parts = []
                 for cid, v in r.items():
-                    p = f" {v['points']}" if v.get("points") and v["verdict"] == "bug" else ""
+                    p = f" {_of(v['points'], lang)}" if v.get("points") and v["verdict"] == "bug" else ""
                     parts.append(f"{cid} {V[lang][v['verdict']]}{p}")
-                out.append(", ".join(parts))
+                out.append(COMMA[lang].join(parts))
             return " / ".join(out) if len(set(out)) > 1 else f"{out[0]} ×{len(out)}"
         after = i["after"] + (" (PR #802)" if "proposed" in i["after_kind"] else "")
         yes = ("yes" if lang == "en" else "نعم") if i["tells_apart"] else ("no" if lang == "en" else "لا")
@@ -54,7 +61,7 @@ def full(lang: str, rel: str) -> str:
     counts = {k: 0 for k in V[lang]}
     for c in d["cases"]:
         counts[c["verdict"]] += 1
-    summary = ", ".join(f"{V[lang][k]}: {counts[k]}" for k in ("bug", "needs_decision", "not_tested", "ok"))
+    summary = COMMA[lang].join(f"{V[lang][k]}: {counts[k]}" for k in ("bug", "needs_decision", "not_tested", "ok"))
     head = ("| Case | Result |\n|---|---|" if lang == "en" else "| الحالة | النتيجة |\n|---|---|")
     rows = []
     for c in d["cases"]:
@@ -65,9 +72,11 @@ def full(lang: str, rel: str) -> str:
                      else f" ({c['points_bug']} من {c['points_total']} نقطة توقف)")
         rows.append(f"| {c['id']} {title} | {V[lang][c['verdict']]}{extra} |")
     commit = d.get("commit", "")[:7]
-    src = f"`{rel}`" + (f", commit `{commit}`" if commit else "")
+    src = f"`{rel}`" + (f"{COMMA[lang]}commit `{commit}`" if commit else "")
     note = f"{summary}. Source: {src}." if lang == "en" else f"{summary}. المصدر: {src}."
-    return note + "\n\n" + head + "\n" + "\n".join(rows)
+    more = f"All {len(rows)} cases" if lang == "en" else f"كل الحالات ({len(rows)})"
+    return (f"{note}\n\n<details>\n<summary>{more}</summary>\n\n{head}\n" + "\n".join(rows)
+            + "\n\n</details>")
 
 
 BLOCKS = {

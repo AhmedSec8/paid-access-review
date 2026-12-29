@@ -1,5 +1,5 @@
 # Settings for speedpy (github.com/speedpy/speedpy), a Django SaaS starter.
-# Written without changing paid-access-review's code (plan, phase 5).
+# A settings file only: nothing in paid-access-review's code knows this app.
 name: speedpy
 app:
   compose: compose.yaml

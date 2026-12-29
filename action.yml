@@ -10,10 +10,18 @@ inputs:
     description: Case ids or groups, space-separated (default all)
     required: false
     default: ""
+  label:
+    description: Name of the app, shown in the report
+    required: false
+    default: ""
   out:
     description: Output directory
     required: false
     default: par-results
+  artifact-name:
+    description: Name of the uploaded artifact with the results and both reports
+    required: false
+    default: paid-access-review
   fail-on-bug:
     description: Fail the job when a case reports a fault
     required: false
@@ -29,21 +37,25 @@ runs:
       env:
         PAR_CONFIG: ${{ inputs.config }}
         PAR_CASES: ${{ inputs.cases }}
+        PAR_LABEL: ${{ inputs.label }}
         PAR_OUT: ${{ inputs.out }}
       run: |
         set +e
-        uv run --project "$GITHUB_ACTION_PATH" par run "$PAR_CONFIG" --out "$PAR_OUT" \
+        uv run --frozen --project "$GITHUB_ACTION_PATH" par run "$PAR_CONFIG" --out "$PAR_OUT" \
+          --label "$PAR_LABEL" \
           ${PAR_CASES:+--cases $PAR_CASES}
         echo "PAR_EXIT=$?" >> "$GITHUB_ENV"
     - name: Write report
       shell: bash
       env:
         PAR_OUT: ${{ inputs.out }}
-      run: uv run --project "$GITHUB_ACTION_PATH" par report "$PAR_OUT/results.json" --out "$PAR_OUT/report.html"
+      run: uv run --frozen --project "$GITHUB_ACTION_PATH" par report "$PAR_OUT/results.json" --out "$PAR_OUT/report.html"
     - uses: actions/upload-artifact@v5
       with:
-        name: paid-access-review
-        path: ${{ inputs.out }}
+        name: ${{ inputs.artifact-name }}
+        path: |
+          ${{ inputs.out }}/results.json
+          ${{ inputs.out }}/report.*.html
     - name: Result
       shell: bash
       env:

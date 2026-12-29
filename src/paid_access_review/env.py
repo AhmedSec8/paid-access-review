@@ -42,9 +42,12 @@ class EnvError(Exception):
 
 async def run(*args: str, check: bool = True, input: bytes | None = None,
               env: dict | None = None) -> tuple[int, str, str]:
-    proc = await asyncio.create_subprocess_exec(
-        *args, stdin=asyncio.subprocess.PIPE if input is not None else None,
-        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, env=env)
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            *args, stdin=asyncio.subprocess.PIPE if input is not None else None,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, env=env)
+    except FileNotFoundError:
+        raise EnvError(f"`{args[0]}` is not installed or not on PATH") from None
     out, err = await proc.communicate(input)
     if check and proc.returncode != 0:
         raise EnvError(f"{' '.join(args[:4])}... failed ({proc.returncode}): {err.decode()[-2000:]}")
@@ -55,7 +58,8 @@ class Env:
     def __init__(self, cfg: Config, workdir: Path | None = None, compose_env: dict[str, str] | None = None):
         self.cfg = cfg
         self.run_id = f"par{secrets.token_hex(4)}"
-        self.dir = Path(workdir or tempfile.mkdtemp(prefix="par-"))
+        # absolute: compose reads a relative volume path as a named volume
+        self.dir = Path(workdir or tempfile.mkdtemp(prefix="par-")).resolve()
         self.dir.mkdir(parents=True, exist_ok=True)
         self.compose_env = dict(os.environ, **(compose_env or {}))
         self.world = World()
@@ -80,7 +84,9 @@ class Env:
         self.log.append(f"{time.strftime('%H:%M:%S')} {msg}")
 
     async def start(self):
-        await run("docker", "version", "--format", "{{.Server.Version}}")
+        code, _, err = await run("docker", "version", "--format", "{{.Server.Version}}", check=False)
+        if code != 0:
+            raise EnvError(f"Docker is not answering; is it running? ({err.strip()[-300:]})")
         # 1. internal network with a known gateway
         for _ in range(20):
             octet = random.randint(16, 250)

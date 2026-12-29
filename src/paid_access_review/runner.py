@@ -11,7 +11,7 @@ from typing import Any
 
 from . import __version__
 from .cases import CASES
-from .config import Config, safety_scan
+from .config import Config, ConfigError, safety_scan
 from .env import Env
 from .judge import Verdict
 from .session import CaseResult, DeliveryFailed, NotConfigured, Session
@@ -21,6 +21,9 @@ def select(ids: list[str] | None) -> list:
     if not ids:
         return [c for c in CASES]
     want = {i.upper() for i in ids}
+    unknown = want - {c.id for c in CASES} - {c.group for c in CASES}
+    if unknown:  # a typo must not end as a run that checked nothing and found nothing
+        raise ConfigError(f"unknown case or group: {', '.join(sorted(unknown))}; see `par cases`")
     return [c for c in CASES if c.id in want or c.group in want]
 
 
@@ -28,6 +31,7 @@ async def run_cases(cfg: Config, out_dir: Path, ids: list[str] | None = None,
                     compose_env: dict[str, str] | None = None, label: str = "",
                     keep: bool = False) -> dict[str, Any]:
     safety_scan(cfg)
+    cases = select(ids)
     out_dir.mkdir(parents=True, exist_ok=True)
     env = Env(cfg, out_dir / "work", compose_env=compose_env)
     started = dt.datetime.now(dt.timezone.utc)
@@ -40,7 +44,7 @@ async def run_cases(cfg: Config, out_dir: Path, ids: list[str] | None = None,
     try:
         await env.start()
         session = Session(env)
-        for case in select(ids):
+        for case in cases:
             r = CaseResult(case.id, case.group, case.title_en, case.title_ar)
             try:
                 if not await session.control(r):
