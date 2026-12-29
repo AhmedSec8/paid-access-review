@@ -32,3 +32,9 @@ Checked on 2026-12-28 on the machine that ran every result in this repository.
   gateway address of a Linux bridge network; on Docker Desktop that address is
   inside a VM. لم يُجرّب.
 - Rootless Docker. لم يُجرّب.
+- The GitHub Action (`action.yml`) and the workflows on GitHub's runners.
+  لم يُجرّب.
+- Printing the reports from a web browser. They were checked as A4 PDFs
+  rendered with WeasyPrint 66.0 (D-020), not in Chrome or Firefox. لم يُجرّب.
+- Dependency advisories from OSV: the network policy here refused
+  `api.osv.dev`.
