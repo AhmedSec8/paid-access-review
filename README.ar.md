@@ -39,7 +39,7 @@ uvx --from git+https://github.com/AhmedSec8/paid-access-review par report par-re
     config: paid-access-review.yaml
 ```
 
-وإذا كنت تعمل مع مساعد برمجي، فملف [skills/paid-access-review/SKILL.md](skills/paid-access-review/SKILL.md) يشرح له كيف يكتب ملف الإعداد من كودك وكيف يقرأ النتائج.
+وفي [أين تجد القيم في كودك](docs/settings.md#where-to-find-the-values) شرح ملف الإعداد خطوة بخطوة، بالإنجليزية.
 
 ## ماذا تفحص
 

@@ -39,7 +39,7 @@ It also runs as a GitHub Action:
     config: paid-access-review.yaml
 ```
 
-Working with a coding agent? [skills/paid-access-review/SKILL.md](skills/paid-access-review/SKILL.md) tells it how to write the settings file from your code and how to read the results.
+[Where to find the values in your code](docs/settings.md#where-to-find-the-values) goes through the settings file step by step.
 
 ## What it checks
 

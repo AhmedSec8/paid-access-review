@@ -41,6 +41,25 @@ policy:
   refund_full: remove
 ```
 
+## Where to find the values
+
+1. **The webhook:** the route that receives Stripe events (`app.webhook`), and
+   a path that answers when the app is up (`app.ready`).
+2. **The variable names** for the Stripe secret key, the webhook secret and the
+   database URL. The tool fills in its own test values.
+3. **The link to Stripe:** how your app stores a customer's Stripe id. Write
+   `customers.create` as one INSERT. If the app expects a value in Checkout or
+   subscription metadata, such as an account reference, add it under
+   `customers.metadata`.
+4. **The access:** copy the check your app itself makes. `access.query` returns
+   one row per customer, and `access.subscription.active` lists the values that
+   mean "has access".
+5. **The products:** each Stripe price id, with its credits or its subscription.
+6. **The policy:** write down only what you have decided. What is missing
+   becomes a question in the report.
+7. **Certificates:** some Stripe libraries bring their own certificate file,
+   stripe-python for example. List it under `app.ca_files`.
+
 ## Required
 
 | Key | Meaning |
@@ -90,3 +109,9 @@ par cases                                       # list the cases
 `par run` exits with 0 when no fault was found and 1 when there was at least
 one. 2 means wrong settings, 3 refused for safety, 4 the test environment did
 not start, 5 an error in the tool. After 2 to 5 there is no verdict.
+
+`--keep` leaves the containers running, so you can look at the database after a
+case. If a result surprises you, run that case again on its own.
+
+If the tool finds a fault in somebody else's app that is not public yet, report
+it to its maintainers privately.
