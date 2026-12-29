@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "config": "open-saas",
   "label": "open-saas 147f868 run 3",
-  "started": "2026-12-28T23:48:03+00:00",
-  "host": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "started": "2026-12-29T03:04:06+00:00",
+  "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
   "policy": {},
   "cases": [
     {
@@ -17,7 +17,7 @@
       "points_bug": 2,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-e757b2@customers.example",
+        "customer": "control-7f36bd@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -39,8 +39,8 @@
       },
       "checks": [
         {
-          "label": "before step 1 of event 1 (checkout.session.completed): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-609180@customers.example",
+          "label": "before step 1 of event 1 (checkout.session.completed): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public…",
+          "customer": "c1-38355a@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -61,8 +61,8 @@
           "info": false
         },
         {
-          "label": "after step 1 of event 1 (checkout.session.completed): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-62fda7@customers.example",
+          "label": "after step 1 of event 1 (checkout.session.completed): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public…",
+          "customer": "c1-e8ba76@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -83,8 +83,8 @@
           "info": false
         },
         {
-          "label": "before step 2 of event 1 (checkout.session.completed): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-9f0296@customers.example",
+          "label": "before step 2 of event 1 (checkout.session.completed): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer…",
+          "customer": "c1-323301@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -105,8 +105,8 @@
           "info": false
         },
         {
-          "label": "after step 2 of event 1 (checkout.session.completed): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-1b326f@customers.example",
+          "label": "after step 2 of event 1 (checkout.session.completed): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer…",
+          "customer": "c1-775dfd@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -127,8 +127,8 @@
           "info": false
         },
         {
-          "label": "before step 1 of event 3 (payment_intent.succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-3633bb@customers.example",
+          "label": "before step 1 of event 3 (payment_intent.succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public…",
+          "customer": "c1-72dd83@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -149,8 +149,8 @@
           "info": false
         },
         {
-          "label": "after step 1 of event 3 (payment_intent.succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-312aa3@customers.example",
+          "label": "after step 1 of event 3 (payment_intent.succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public…",
+          "customer": "c1-a451f0@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -171,8 +171,8 @@
           "info": false
         },
         {
-          "label": "before step 2 of event 3 (payment_intent.succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-b639cc@customers.example",
+          "label": "before step 2 of event 3 (payment_intent.succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer…",
+          "customer": "c1-93c67a@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -193,8 +193,8 @@
           "info": false
         },
         {
-          "label": "after step 2 of event 3 (payment_intent.succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-90cffa@customers.example",
+          "label": "after step 2 of event 3 (payment_intent.succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer…",
+          "customer": "c1-a5fb7f@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -215,8 +215,8 @@
           "info": false
         },
         {
-          "label": "before step 1 of event 4 (invoice.paid): INSERT INTO \"public\".\"ProcessedWebhookEvent\" (\"id\",\"createdAt\",\"paymentProcessorEventId\",\"",
-          "customer": "c1-05b928@customers.example",
+          "label": "before step 1 of event 4 (invoice.paid): INSERT INTO \"public\".\"ProcessedWebhookEvent\" (\"id\",\"createdAt\",\"paymentProcessorEventId\",\"…",
+          "customer": "c1-efbe05@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -237,8 +237,8 @@
           "info": false
         },
         {
-          "label": "after step 1 of event 4 (invoice.paid): INSERT INTO \"public\".\"ProcessedWebhookEvent\" (\"id\",\"createdAt\",\"paymentProcessorEventId\",\"",
-          "customer": "c1-47566c@customers.example",
+          "label": "after step 1 of event 4 (invoice.paid): INSERT INTO \"public\".\"ProcessedWebhookEvent\" (\"id\",\"createdAt\",\"paymentProcessorEventId\",\"…",
+          "customer": "c1-063afd@customers.example",
           "verdict": "bug",
           "reasons": [
             "credits: expected [13], found 3"
@@ -261,8 +261,8 @@
           "info": false
         },
         {
-          "label": "before step 2 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"credits\" = (\"public\".\"User\".\"credits\" + $1), \"datePaid\" = $2 W",
-          "customer": "c1-24ef5d@customers.example",
+          "label": "before step 2 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"credits\" = (\"public\".\"User\".\"credits\" + $1), \"datePaid\" = $2 W…",
+          "customer": "c1-e23199@customers.example",
           "verdict": "bug",
           "reasons": [
             "credits: expected [13], found 3"
@@ -285,8 +285,8 @@
           "info": false
         },
         {
-          "label": "after step 2 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"credits\" = (\"public\".\"User\".\"credits\" + $1), \"datePaid\" = $2 W",
-          "customer": "c1-0027e5@customers.example",
+          "label": "after step 2 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"credits\" = (\"public\".\"User\".\"credits\" + $1), \"datePaid\" = $2 W…",
+          "customer": "c1-ff60ab@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -307,8 +307,8 @@
           "info": false
         },
         {
-          "label": "before step 3 of event 4 (invoice.paid): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-f7e171@customers.example",
+          "label": "before step 3 of event 4 (invoice.paid): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public…",
+          "customer": "c1-98c326@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -329,8 +329,8 @@
           "info": false
         },
         {
-          "label": "after step 3 of event 4 (invoice.paid): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-291775@customers.example",
+          "label": "after step 3 of event 4 (invoice.paid): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public…",
+          "customer": "c1-6c112e@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -351,8 +351,8 @@
           "info": false
         },
         {
-          "label": "before step 4 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-989948@customers.example",
+          "label": "before step 4 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer…",
+          "customer": "c1-d022cc@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -373,8 +373,8 @@
           "info": false
         },
         {
-          "label": "after step 4 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-2442eb@customers.example",
+          "label": "after step 4 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer…",
+          "customer": "c1-50b268@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -395,8 +395,8 @@
           "info": false
         },
         {
-          "label": "before step 1 of event 5 (invoice.payment_succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-4c5448@customers.example",
+          "label": "before step 1 of event 5 (invoice.payment_succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public…",
+          "customer": "c1-99991b@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -417,8 +417,8 @@
           "info": false
         },
         {
-          "label": "after step 1 of event 5 (invoice.payment_succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-544427@customers.example",
+          "label": "after step 1 of event 5 (invoice.payment_succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public…",
+          "customer": "c1-aef073@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -439,8 +439,8 @@
           "info": false
         },
         {
-          "label": "before step 2 of event 5 (invoice.payment_succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-31afb7@customers.example",
+          "label": "before step 2 of event 5 (invoice.payment_succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer…",
+          "customer": "c1-554285@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -461,8 +461,8 @@
           "info": false
         },
         {
-          "label": "after step 2 of event 5 (invoice.payment_succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-fe3827@customers.example",
+          "label": "after step 2 of event 5 (invoice.payment_succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer…",
+          "customer": "c1-10a5d7@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -510,8 +510,8 @@
     }
   ],
   "environment": [
-    "23:48:03 network parad1e809f_net internal=true gateway=10.231.72.1",
-    "23:48:51 app ready at 10.231.72.4:3001, 14 background statements excluded"
+    "03:04:06 network par4c6c1d19_net internal=true gateway=10.231.221.1",
+    "03:04:55 app ready at 10.231.221.4:3001, 14 background statements excluded"
   ],
   "background_statements": [
     "BEGIN; SET LOCAL statement_timeout = '?'; SELECT pg_advisory_xact_lock( ('?' || md5(current_database() || '?'))::bit(?)::bigint ); CREATE SCHEMA IF NOT EXISTS pgboss ; CREATE TABLE pgboss.version ( version int primary key, maintained_on timestamp with time zone, cron_on timestamp with time zone ) ; CREATE TYPE pgboss.job_state AS ENUM ( '?', '?', '?', '?', '?', '?', '?' ) ; CREATE TABLE pgboss.job ( id uuid primary key not null default gen_random_uuid(), name text not null, priority integer not null default(?), data jsonb, state pgboss.job_state not null default('?'), retryLimit integer not null default(?), retryCount integer not null default(?), retryDelay integer not null default(?), retryBackoff boolean not null default false, startAfter timestamp with time zone not null default now(), startedOn timestamp with time zone, singletonKey text, singletonOn timestamp without time zone, expireIn interval not null default interval '?', createdOn timestamp with time zone not null default now(), completedOn timestamp with time zone, keepUntil timestamp with time zone NOT NULL default now() + interval '?', on_complete boolean not null default false, output jsonb ) ; CREATE TABLE pgboss.archive (LIKE pgboss.job); CREATE TABLE pgboss.schedule ( name text primary key, cron text not null, timezone text, data jsonb, options jsonb, created_on timestamp with time zone not null default now(), updated_on timestamp with time zone not null default now() ) ; CREATE TABLE pgboss.subscription ( event text not null, name text not null, created_on timestamp with time zone not null default now(), updated_on timestamp with time zone not null default now(), PRIMARY KEY(event, name) ) ; CREATE INDEX archive_id_idx ON pgboss.archive(id); ALTER TABLE pgboss.archive ADD archivedOn timestamptz NOT NULL DEFAULT now(); CREATE INDEX archive_archivedon_idx ON pgboss.archive(archivedon); CREATE INDEX job_name ON pgboss.job (name text_pattern_ops) ; CREATE INDEX job_fetch ON pgboss.job (name text_pattern_ops, startAfter) WHERE state < '?' ; CREATE UNIQUE INDEX job_singletonOn ON pgboss.job (name, singletonOn) WHERE state < '?' AND singletonKey IS NULL ; CREATE UNIQUE INDEX job_singletonKeyOn ON pgboss.job (name, singletonOn, singletonKey) WHERE state < '?' ; CREATE UNIQUE INDEX job_singletonKey ON pgboss.job (name, singletonKey) WHERE state < '?' AND singletonOn IS NULL AND NOT singletonKey LIKE '?' ; CREATE UNIQUE INDEX job_singleton_queue ON pgboss.job (name, singletonKey) WHERE state < '?' AND singletonOn IS NULL AND singletonKey LIKE '?' ; INSERT INTO pgboss.version(version) VALUES ('?'); COMMIT;",
@@ -531,7 +531,7 @@
   ],
   "stripe_api_requests": 104,
   "emails_sent": 0,
-  "finished": "2026-12-28T23:49:13+00:00",
+  "finished": "2026-12-29T03:05:22+00:00",
   "commit": "147f8683acd30a21deaacefe94327436ea3f02d8",
   "build_changes": [
     "package.json: vite ^8.4.0 -> ^8.4.4"

@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "config": "speedpy",
   "label": "speedpy c3df646",
-  "started": "2026-12-28T23:56:14+00:00",
-  "host": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "started": "2026-12-29T02:59:03+00:00",
+  "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
   "policy": {},
   "cases": [
     {
@@ -17,7 +17,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-8c204d@customers.example",
+        "customer": "control-0b32d7@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -40,7 +40,7 @@
       "checks": [
         {
           "label": "after payment",
-          "customer": "a1-c54c9a@customers.example",
+          "customer": "a1-1bdba9@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -76,7 +76,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-4a305c@customers.example",
+        "customer": "control-f08532@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -127,7 +127,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-87bf71@customers.example",
+        "customer": "control-3d83ad@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -178,7 +178,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-1986a4@customers.example",
+        "customer": "control-13852f@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -201,7 +201,7 @@
       "checks": [
         {
           "label": "after forged events",
-          "customer": "a4-45fb48@customers.example",
+          "customer": "a4-a8a162@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -237,7 +237,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-874ca6@customers.example",
+        "customer": "control-9ffd9f@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -260,7 +260,7 @@
       "checks": [
         {
           "label": "success page",
-          "customer": "a5-566de5@customers.example",
+          "customer": "a5-1b6ab1@customers.example",
           "verdict": "not_tested",
           "reasons": [
             "app.success_path is not set in the settings file"
@@ -292,7 +292,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-be471a@customers.example",
+        "customer": "control-090d52@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -315,7 +315,7 @@
       "checks": [
         {
           "label": "payer",
-          "customer": "a6payer-f821bf@customers.example",
+          "customer": "a6payer-10af25@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -337,7 +337,7 @@
         },
         {
           "label": "other customer",
-          "customer": "a6other-341592@customers.example",
+          "customer": "a6other-b672bf@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -371,7 +371,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-3336e0@customers.example",
+        "customer": "control-e9774e@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -394,7 +394,7 @@
       "checks": [
         {
           "label": "subscription, after duplicates",
-          "customer": "b1sub-1f230d@customers.example",
+          "customer": "b1sub-690fb8@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -428,7 +428,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-ff3a20@customers.example",
+        "customer": "control-15956d@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -451,7 +451,7 @@
       "checks": [
         {
           "label": "after simultaneous copies",
-          "customer": "b2-e2848d@customers.example",
+          "customer": "b2-6fd14a@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -487,7 +487,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-215395@customers.example",
+        "customer": "control-fce7f6@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -510,7 +510,7 @@
       "checks": [
         {
           "label": "after both invoice events",
-          "customer": "b3-c743ba@customers.example",
+          "customer": "b3-5c166d@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -546,7 +546,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-9dafbd@customers.example",
+        "customer": "control-033b4f@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -597,7 +597,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-f82bb2@customers.example",
+        "customer": "control-85cf2e@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -620,7 +620,7 @@
       "checks": [
         {
           "label": "after reversed delivery",
-          "customer": "b5-9ac09c@customers.example",
+          "customer": "b5-aecb5b@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -656,7 +656,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-416216@customers.example",
+        "customer": "control-1be758@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -679,7 +679,7 @@
       "checks": [
         {
           "label": "after the lost events",
-          "customer": "b6-ba13a7@customers.example",
+          "customer": "b6-7f7dc7@customers.example",
           "verdict": "bug",
           "reasons": [
             "subscription access: expected [True], found False"
@@ -719,7 +719,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-216714@customers.example",
+        "customer": "control-eb6645@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -742,7 +742,7 @@
       "checks": [
         {
           "label": "before step 1 of event 1 (customer.subscription.created): SAVEPOINT sp",
-          "customer": "c1-4a4d4e@customers.example",
+          "customer": "c1-a63e41@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -764,7 +764,7 @@
         },
         {
           "label": "after step 1 of event 1 (customer.subscription.created): SAVEPOINT sp",
-          "customer": "c1-c41773@customers.example",
+          "customer": "c1-b5ab1f@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -785,8 +785,8 @@
           "info": false
         },
         {
-          "label": "before step 2 of event 1 (customer.subscription.created): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
-          "customer": "c1-6a28e9@customers.example",
+          "label": "before step 2 of event 1 (customer.subscription.created): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even…",
+          "customer": "c1-7096ec@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -807,8 +807,8 @@
           "info": false
         },
         {
-          "label": "after step 2 of event 1 (customer.subscription.created): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
-          "customer": "c1-9ba180@customers.example",
+          "label": "after step 2 of event 1 (customer.subscription.created): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even…",
+          "customer": "c1-19624b@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -830,7 +830,7 @@
         },
         {
           "label": "before step 3 of event 1 (customer.subscription.created): RELEASE SAVEPOINT sp",
-          "customer": "c1-b70977@customers.example",
+          "customer": "c1-f09f95@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -852,7 +852,7 @@
         },
         {
           "label": "after step 3 of event 1 (customer.subscription.created): RELEASE SAVEPOINT sp",
-          "customer": "c1-e01832@customers.example",
+          "customer": "c1-a9b401@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -873,8 +873,8 @@
           "info": false
         },
         {
-          "label": "before step 4 of event 1 (customer.subscription.created): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
-          "customer": "c1-4c40b1@customers.example",
+          "label": "before step 4 of event 1 (customer.subscription.created): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe…",
+          "customer": "c1-01ba0b@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -895,8 +895,8 @@
           "info": false
         },
         {
-          "label": "after step 4 of event 1 (customer.subscription.created): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
-          "customer": "c1-2be953@customers.example",
+          "label": "after step 4 of event 1 (customer.subscription.created): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe…",
+          "customer": "c1-24511d@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -918,7 +918,7 @@
         },
         {
           "label": "before step 1 of event 2 (checkout.session.completed): SAVEPOINT sp",
-          "customer": "c1-d93115@customers.example",
+          "customer": "c1-ea94ec@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -940,7 +940,7 @@
         },
         {
           "label": "after step 1 of event 2 (checkout.session.completed): SAVEPOINT sp",
-          "customer": "c1-3bf28c@customers.example",
+          "customer": "c1-710010@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -961,8 +961,8 @@
           "info": false
         },
         {
-          "label": "before step 2 of event 2 (checkout.session.completed): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
-          "customer": "c1-0d5b9e@customers.example",
+          "label": "before step 2 of event 2 (checkout.session.completed): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even…",
+          "customer": "c1-226689@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -983,8 +983,8 @@
           "info": false
         },
         {
-          "label": "after step 2 of event 2 (checkout.session.completed): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
-          "customer": "c1-5d1d9e@customers.example",
+          "label": "after step 2 of event 2 (checkout.session.completed): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even…",
+          "customer": "c1-bf4fd7@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1006,7 +1006,7 @@
         },
         {
           "label": "before step 3 of event 2 (checkout.session.completed): RELEASE SAVEPOINT sp",
-          "customer": "c1-85873c@customers.example",
+          "customer": "c1-8ae7eb@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1028,7 +1028,7 @@
         },
         {
           "label": "after step 3 of event 2 (checkout.session.completed): RELEASE SAVEPOINT sp",
-          "customer": "c1-9a85fb@customers.example",
+          "customer": "c1-874260@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1049,8 +1049,8 @@
           "info": false
         },
         {
-          "label": "before step 4 of event 2 (checkout.session.completed): SELECT \"usermodel_user\".\"password\", \"usermodel_user\".\"last_login\", \"usermodel_user\".\"is_su",
-          "customer": "c1-5ad076@customers.example",
+          "label": "before step 4 of event 2 (checkout.session.completed): SELECT \"usermodel_user\".\"password\", \"usermodel_user\".\"last_login\", \"usermodel_user\".\"is_su…",
+          "customer": "c1-431c7c@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1071,8 +1071,8 @@
           "info": false
         },
         {
-          "label": "after step 4 of event 2 (checkout.session.completed): SELECT \"usermodel_user\".\"password\", \"usermodel_user\".\"last_login\", \"usermodel_user\".\"is_su",
-          "customer": "c1-f6317f@customers.example",
+          "label": "after step 4 of event 2 (checkout.session.completed): SELECT \"usermodel_user\".\"password\", \"usermodel_user\".\"last_login\", \"usermodel_user\".\"is_su…",
+          "customer": "c1-2e8b5a@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1094,7 +1094,7 @@
         },
         {
           "label": "before step 5 of event 2 (checkout.session.completed): SAVEPOINT sp",
-          "customer": "c1-0dbff5@customers.example",
+          "customer": "c1-4f1004@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1116,7 +1116,7 @@
         },
         {
           "label": "after step 5 of event 2 (checkout.session.completed): SAVEPOINT sp",
-          "customer": "c1-4e238d@customers.example",
+          "customer": "c1-a15886@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1137,8 +1137,8 @@
           "info": false
         },
         {
-          "label": "before step 6 of event 2 (checkout.session.completed): SELECT \"mainapp_billingsubscription\".\"id\", \"mainapp_billingsubscription\".\"created_at\", \"ma",
-          "customer": "c1-6188d5@customers.example",
+          "label": "before step 6 of event 2 (checkout.session.completed): SELECT \"mainapp_billingsubscription\".\"id\", \"mainapp_billingsubscription\".\"created_at\", \"ma…",
+          "customer": "c1-21837c@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1159,8 +1159,8 @@
           "info": false
         },
         {
-          "label": "after step 6 of event 2 (checkout.session.completed): SELECT \"mainapp_billingsubscription\".\"id\", \"mainapp_billingsubscription\".\"created_at\", \"ma",
-          "customer": "c1-ea1e23@customers.example",
+          "label": "after step 6 of event 2 (checkout.session.completed): SELECT \"mainapp_billingsubscription\".\"id\", \"mainapp_billingsubscription\".\"created_at\", \"ma…",
+          "customer": "c1-2e8530@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1181,8 +1181,8 @@
           "info": false
         },
         {
-          "label": "before step 7 of event 2 (checkout.session.completed): INSERT INTO \"mainapp_billingsubscription\" (\"id\", \"created_at\", \"updated_at\", \"billable_typ",
-          "customer": "c1-88d668@customers.example",
+          "label": "before step 7 of event 2 (checkout.session.completed): INSERT INTO \"mainapp_billingsubscription\" (\"id\", \"created_at\", \"updated_at\", \"billable_typ…",
+          "customer": "c1-6b4934@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1203,8 +1203,8 @@
           "info": false
         },
         {
-          "label": "after step 7 of event 2 (checkout.session.completed): INSERT INTO \"mainapp_billingsubscription\" (\"id\", \"created_at\", \"updated_at\", \"billable_typ",
-          "customer": "c1-aafb2a@customers.example",
+          "label": "after step 7 of event 2 (checkout.session.completed): INSERT INTO \"mainapp_billingsubscription\" (\"id\", \"created_at\", \"updated_at\", \"billable_typ…",
+          "customer": "c1-c5e82b@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1226,7 +1226,7 @@
         },
         {
           "label": "before step 8 of event 2 (checkout.session.completed): RELEASE SAVEPOINT sp",
-          "customer": "c1-d91799@customers.example",
+          "customer": "c1-72f434@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1248,7 +1248,7 @@
         },
         {
           "label": "after step 8 of event 2 (checkout.session.completed): RELEASE SAVEPOINT sp",
-          "customer": "c1-979837@customers.example",
+          "customer": "c1-3cde09@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1269,8 +1269,8 @@
           "info": false
         },
         {
-          "label": "before step 9 of event 2 (checkout.session.completed): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
-          "customer": "c1-ea78fe@customers.example",
+          "label": "before step 9 of event 2 (checkout.session.completed): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe…",
+          "customer": "c1-d911db@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1291,8 +1291,8 @@
           "info": false
         },
         {
-          "label": "after step 9 of event 2 (checkout.session.completed): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
-          "customer": "c1-c23c73@customers.example",
+          "label": "after step 9 of event 2 (checkout.session.completed): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe…",
+          "customer": "c1-55b7e1@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1314,7 +1314,7 @@
         },
         {
           "label": "before step 1 of event 3 (invoice.paid): SAVEPOINT sp",
-          "customer": "c1-b28d58@customers.example",
+          "customer": "c1-cef424@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1336,7 +1336,7 @@
         },
         {
           "label": "after step 1 of event 3 (invoice.paid): SAVEPOINT sp",
-          "customer": "c1-7bd547@customers.example",
+          "customer": "c1-600c48@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1357,8 +1357,8 @@
           "info": false
         },
         {
-          "label": "before step 2 of event 3 (invoice.paid): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
-          "customer": "c1-e9218e@customers.example",
+          "label": "before step 2 of event 3 (invoice.paid): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even…",
+          "customer": "c1-1b37ab@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1379,8 +1379,8 @@
           "info": false
         },
         {
-          "label": "after step 2 of event 3 (invoice.paid): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
-          "customer": "c1-1f7705@customers.example",
+          "label": "after step 2 of event 3 (invoice.paid): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even…",
+          "customer": "c1-7f28ec@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1402,7 +1402,7 @@
         },
         {
           "label": "before step 3 of event 3 (invoice.paid): RELEASE SAVEPOINT sp",
-          "customer": "c1-e27ce4@customers.example",
+          "customer": "c1-6ac883@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1424,7 +1424,7 @@
         },
         {
           "label": "after step 3 of event 3 (invoice.paid): RELEASE SAVEPOINT sp",
-          "customer": "c1-9a438b@customers.example",
+          "customer": "c1-12f8de@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1445,8 +1445,8 @@
           "info": false
         },
         {
-          "label": "before step 4 of event 3 (invoice.paid): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
-          "customer": "c1-cdca58@customers.example",
+          "label": "before step 4 of event 3 (invoice.paid): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe…",
+          "customer": "c1-254fae@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1467,8 +1467,8 @@
           "info": false
         },
         {
-          "label": "after step 4 of event 3 (invoice.paid): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
-          "customer": "c1-56af3d@customers.example",
+          "label": "after step 4 of event 3 (invoice.paid): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe…",
+          "customer": "c1-6aea70@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1490,7 +1490,7 @@
         },
         {
           "label": "before step 1 of event 4 (invoice.payment_succeeded): SAVEPOINT sp",
-          "customer": "c1-d07b3e@customers.example",
+          "customer": "c1-352aa0@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1512,7 +1512,7 @@
         },
         {
           "label": "after step 1 of event 4 (invoice.payment_succeeded): SAVEPOINT sp",
-          "customer": "c1-745df6@customers.example",
+          "customer": "c1-85e49a@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1533,8 +1533,8 @@
           "info": false
         },
         {
-          "label": "before step 2 of event 4 (invoice.payment_succeeded): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
-          "customer": "c1-c3dc8f@customers.example",
+          "label": "before step 2 of event 4 (invoice.payment_succeeded): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even…",
+          "customer": "c1-249ef4@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1555,8 +1555,8 @@
           "info": false
         },
         {
-          "label": "after step 2 of event 4 (invoice.payment_succeeded): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
-          "customer": "c1-2a2c71@customers.example",
+          "label": "after step 2 of event 4 (invoice.payment_succeeded): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even…",
+          "customer": "c1-f28682@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1578,7 +1578,7 @@
         },
         {
           "label": "before step 3 of event 4 (invoice.payment_succeeded): RELEASE SAVEPOINT sp",
-          "customer": "c1-87fec2@customers.example",
+          "customer": "c1-404558@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1600,7 +1600,7 @@
         },
         {
           "label": "after step 3 of event 4 (invoice.payment_succeeded): RELEASE SAVEPOINT sp",
-          "customer": "c1-bcdc44@customers.example",
+          "customer": "c1-c77359@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1621,8 +1621,8 @@
           "info": false
         },
         {
-          "label": "before step 4 of event 4 (invoice.payment_succeeded): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
-          "customer": "c1-e4d333@customers.example",
+          "label": "before step 4 of event 4 (invoice.payment_succeeded): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe…",
+          "customer": "c1-e73b54@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1643,8 +1643,8 @@
           "info": false
         },
         {
-          "label": "after step 4 of event 4 (invoice.payment_succeeded): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
-          "customer": "c1-8d92d9@customers.example",
+          "label": "after step 4 of event 4 (invoice.payment_succeeded): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe…",
+          "customer": "c1-d2f91e@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1666,7 +1666,7 @@
         },
         {
           "label": "before step 1 of event 5 (customer.subscription.updated): SAVEPOINT sp",
-          "customer": "c1-438902@customers.example",
+          "customer": "c1-7ddb4a@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1688,7 +1688,7 @@
         },
         {
           "label": "after step 1 of event 5 (customer.subscription.updated): SAVEPOINT sp",
-          "customer": "c1-bc88a4@customers.example",
+          "customer": "c1-989d4d@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1709,8 +1709,8 @@
           "info": false
         },
         {
-          "label": "before step 2 of event 5 (customer.subscription.updated): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
-          "customer": "c1-7b23d7@customers.example",
+          "label": "before step 2 of event 5 (customer.subscription.updated): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even…",
+          "customer": "c1-f8995c@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1731,8 +1731,8 @@
           "info": false
         },
         {
-          "label": "after step 2 of event 5 (customer.subscription.updated): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
-          "customer": "c1-0f4227@customers.example",
+          "label": "after step 2 of event 5 (customer.subscription.updated): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even…",
+          "customer": "c1-08e9e6@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1754,7 +1754,7 @@
         },
         {
           "label": "before step 3 of event 5 (customer.subscription.updated): RELEASE SAVEPOINT sp",
-          "customer": "c1-baa2a4@customers.example",
+          "customer": "c1-b1062f@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1776,7 +1776,7 @@
         },
         {
           "label": "after step 3 of event 5 (customer.subscription.updated): RELEASE SAVEPOINT sp",
-          "customer": "c1-1f115f@customers.example",
+          "customer": "c1-834839@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1797,8 +1797,8 @@
           "info": false
         },
         {
-          "label": "before step 4 of event 5 (customer.subscription.updated): SELECT \"usermodel_user\".\"password\", \"usermodel_user\".\"last_login\", \"usermodel_user\".\"is_su",
-          "customer": "c1-808d3a@customers.example",
+          "label": "before step 4 of event 5 (customer.subscription.updated): SELECT \"usermodel_user\".\"password\", \"usermodel_user\".\"last_login\", \"usermodel_user\".\"is_su…",
+          "customer": "c1-4a729f@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1819,8 +1819,8 @@
           "info": false
         },
         {
-          "label": "after step 4 of event 5 (customer.subscription.updated): SELECT \"usermodel_user\".\"password\", \"usermodel_user\".\"last_login\", \"usermodel_user\".\"is_su",
-          "customer": "c1-fe47a4@customers.example",
+          "label": "after step 4 of event 5 (customer.subscription.updated): SELECT \"usermodel_user\".\"password\", \"usermodel_user\".\"last_login\", \"usermodel_user\".\"is_su…",
+          "customer": "c1-ed65c3@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1842,7 +1842,7 @@
         },
         {
           "label": "before step 5 of event 5 (customer.subscription.updated): SAVEPOINT sp",
-          "customer": "c1-b86501@customers.example",
+          "customer": "c1-7b19c4@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1864,7 +1864,7 @@
         },
         {
           "label": "after step 5 of event 5 (customer.subscription.updated): SAVEPOINT sp",
-          "customer": "c1-ea5cc7@customers.example",
+          "customer": "c1-d66a0a@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1885,8 +1885,8 @@
           "info": false
         },
         {
-          "label": "before step 6 of event 5 (customer.subscription.updated): SELECT \"mainapp_billingsubscription\".\"id\", \"mainapp_billingsubscription\".\"created_at\", \"ma",
-          "customer": "c1-67b93c@customers.example",
+          "label": "before step 6 of event 5 (customer.subscription.updated): SELECT \"mainapp_billingsubscription\".\"id\", \"mainapp_billingsubscription\".\"created_at\", \"ma…",
+          "customer": "c1-356035@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1907,8 +1907,8 @@
           "info": false
         },
         {
-          "label": "after step 6 of event 5 (customer.subscription.updated): SELECT \"mainapp_billingsubscription\".\"id\", \"mainapp_billingsubscription\".\"created_at\", \"ma",
-          "customer": "c1-cf27e4@customers.example",
+          "label": "after step 6 of event 5 (customer.subscription.updated): SELECT \"mainapp_billingsubscription\".\"id\", \"mainapp_billingsubscription\".\"created_at\", \"ma…",
+          "customer": "c1-ee21f6@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1929,8 +1929,8 @@
           "info": false
         },
         {
-          "label": "before step 7 of event 5 (customer.subscription.updated): UPDATE \"mainapp_billingsubscription\" SET \"created_at\" = '?'::timestamptz, \"updated_at\" = '",
-          "customer": "c1-fb5add@customers.example",
+          "label": "before step 7 of event 5 (customer.subscription.updated): UPDATE \"mainapp_billingsubscription\" SET \"created_at\" = '?'::timestamptz, \"updated_at\" = '…",
+          "customer": "c1-5e7dac@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1951,8 +1951,8 @@
           "info": false
         },
         {
-          "label": "after step 7 of event 5 (customer.subscription.updated): UPDATE \"mainapp_billingsubscription\" SET \"created_at\" = '?'::timestamptz, \"updated_at\" = '",
-          "customer": "c1-ec4b44@customers.example",
+          "label": "after step 7 of event 5 (customer.subscription.updated): UPDATE \"mainapp_billingsubscription\" SET \"created_at\" = '?'::timestamptz, \"updated_at\" = '…",
+          "customer": "c1-8809ad@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1974,7 +1974,7 @@
         },
         {
           "label": "before step 8 of event 5 (customer.subscription.updated): RELEASE SAVEPOINT sp",
-          "customer": "c1-660055@customers.example",
+          "customer": "c1-c29da9@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -1996,7 +1996,7 @@
         },
         {
           "label": "after step 8 of event 5 (customer.subscription.updated): RELEASE SAVEPOINT sp",
-          "customer": "c1-96891f@customers.example",
+          "customer": "c1-89869c@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -2017,8 +2017,8 @@
           "info": false
         },
         {
-          "label": "before step 9 of event 5 (customer.subscription.updated): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
-          "customer": "c1-07f14b@customers.example",
+          "label": "before step 9 of event 5 (customer.subscription.updated): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe…",
+          "customer": "c1-80e0f2@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -2039,8 +2039,8 @@
           "info": false
         },
         {
-          "label": "after step 9 of event 5 (customer.subscription.updated): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
-          "customer": "c1-6ef094@customers.example",
+          "label": "after step 9 of event 5 (customer.subscription.updated): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe…",
+          "customer": "c1-bd49a9@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -2136,7 +2136,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-bc31c8@customers.example",
+        "customer": "control-e6375a@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -2159,7 +2159,7 @@
       "checks": [
         {
           "label": "outage during customer.subscription.created",
-          "customer": "c2-3f8a68@customers.example",
+          "customer": "c2-0e12ac@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -2181,7 +2181,7 @@
         },
         {
           "label": "outage during checkout.session.completed",
-          "customer": "c2-cf2853@customers.example",
+          "customer": "c2-c0e901@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -2203,7 +2203,7 @@
         },
         {
           "label": "outage during invoice.paid",
-          "customer": "c2-ce301f@customers.example",
+          "customer": "c2-fa452f@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -2225,7 +2225,7 @@
         },
         {
           "label": "outage during invoice.payment_succeeded",
-          "customer": "c2-e6bbc4@customers.example",
+          "customer": "c2-3efedb@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -2247,7 +2247,7 @@
         },
         {
           "label": "outage during customer.subscription.updated",
-          "customer": "c2-cddb86@customers.example",
+          "customer": "c2-faa04b@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -2287,7 +2287,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-8f041f@customers.example",
+        "customer": "control-2f8db6@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -2338,7 +2338,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-686e4d@customers.example",
+        "customer": "control-c5898e@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -2389,7 +2389,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-576ce7@customers.example",
+        "customer": "control-951519@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -2440,7 +2440,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-d2f863@customers.example",
+        "customer": "control-db36ea@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -2491,7 +2491,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-aa2e66@customers.example",
+        "customer": "control-0a2960@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -2542,7 +2542,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-8ec1f1@customers.example",
+        "customer": "control-a5c521@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -2593,7 +2593,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-85e33b@customers.example",
+        "customer": "control-3f9c4c@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -2616,7 +2616,7 @@
       "checks": [
         {
           "label": "canceled, period still running",
-          "customer": "f1-781d32@customers.example",
+          "customer": "f1-aefa45@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -2638,7 +2638,7 @@
         },
         {
           "label": "period ended",
-          "customer": "f1-781d32@customers.example",
+          "customer": "f1-aefa45@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -2674,7 +2674,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-3bae68@customers.example",
+        "customer": "control-e0f8c1@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -2697,7 +2697,7 @@
       "checks": [
         {
           "label": "after immediate cancellation",
-          "customer": "f2-ad0176@customers.example",
+          "customer": "f2-2807ae@customers.example",
           "verdict": "needs_decision",
           "reasons": [
             "policy not written: subscription_canceled_now"
@@ -2738,7 +2738,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-704b57@customers.example",
+        "customer": "control-13b08b@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -2761,7 +2761,7 @@
       "checks": [
         {
           "label": "renewal failed, Stripe still retrying (past_due)",
-          "customer": "f3-824269@customers.example",
+          "customer": "f3-61bb2c@customers.example",
           "verdict": "needs_decision",
           "reasons": [
             "policy not written: subscription_past_due"
@@ -2788,7 +2788,7 @@
         },
         {
           "label": "retries exhausted, subscription ended",
-          "customer": "f3-824269@customers.example",
+          "customer": "f3-61bb2c@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -2824,7 +2824,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-819ba9@customers.example",
+        "customer": "control-6ca7ba@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -2847,7 +2847,7 @@
       "checks": [
         {
           "label": "after the retry paid",
-          "customer": "f4-2fc02a@customers.example",
+          "customer": "f4-0322ae@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -2883,7 +2883,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-4392d0@customers.example",
+        "customer": "control-eb58e5@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -2906,7 +2906,7 @@
       "checks": [
         {
           "label": "after the plan change",
-          "customer": "f5-ad03d1@customers.example",
+          "customer": "f5-8e28bb@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -2942,7 +2942,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-b44d78@customers.example",
+        "customer": "control-e37168@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -2965,7 +2965,7 @@
       "checks": [
         {
           "label": "after restore, before any repair",
-          "customer": "g1-a66ce4@customers.example",
+          "customer": "g1-83ae41@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -2987,7 +2987,7 @@
         },
         {
           "label": "repair 1: all lost events, in order",
-          "customer": "g1-a66ce4@customers.example",
+          "customer": "g1-83ae41@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -3009,7 +3009,7 @@
         },
         {
           "label": "repair 2: payments only",
-          "customer": "g1-a66ce4@customers.example",
+          "customer": "g1-83ae41@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -3031,7 +3031,7 @@
         }
       ],
       "evidence": [
-        "pg_dump taken (292340 bytes)",
+        "pg_dump taken (292059 bytes)",
         "after the backup: customer.subscription.created, checkout.session.completed, invoice.paid, invoice.payment_succeeded, customer.subscription.updated",
         "repair 1, every lost event resent in order: all accepted",
         "repair 2, only payment events resent (3 of 5): all accepted"
@@ -3048,7 +3048,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-d1c34e@customers.example",
+        "customer": "control-8affe0@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -3099,7 +3099,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-808767@customers.example",
+        "customer": "control-e1aa04@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -3150,7 +3150,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-568916@customers.example",
+        "customer": "control-34fa6d@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -3173,7 +3173,7 @@
       "checks": [
         {
           "label": "after restore, before any repair",
-          "customer": "g4new-f32ae8@customers.example",
+          "customer": "g4new-d081f4@customers.example",
           "verdict": "bug",
           "reasons": [
             "credits: expected [0], found None",
@@ -3198,7 +3198,7 @@
         },
         {
           "label": "repair 1: all lost events, in order",
-          "customer": "g4new-f32ae8@customers.example",
+          "customer": "g4new-d081f4@customers.example",
           "verdict": "bug",
           "reasons": [
             "credits: expected [0], found None",
@@ -3223,7 +3223,7 @@
         },
         {
           "label": "repair 2: payments only",
-          "customer": "g4new-f32ae8@customers.example",
+          "customer": "g4new-d081f4@customers.example",
           "verdict": "bug",
           "reasons": [
             "credits: expected [0], found None",
@@ -3248,7 +3248,7 @@
         }
       ],
       "evidence": [
-        "pg_dump taken (296135 bytes)",
+        "pg_dump taken (296070 bytes)",
         "after the backup: customer.subscription.created, checkout.session.completed, invoice.paid, invoice.payment_succeeded, customer.subscription.updated",
         "repair 1, every lost event resent in order: all accepted",
         "repair 2, only payment events resent (3 of 5): all accepted"
@@ -3265,7 +3265,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-6a30e6@customers.example",
+        "customer": "control-baf2e1@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -3316,7 +3316,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-518baa@customers.example",
+        "customer": "control-72a2f3@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -3359,8 +3359,8 @@
     }
   ],
   "environment": [
-    "23:56:14 network parb2a5d4e6_net internal=true gateway=10.231.240.1",
-    "23:57:21 app ready at 10.231.240.4:8000, 423 background statements excluded"
+    "02:59:03 network par66462e14_net internal=true gateway=10.231.167.1",
+    "03:00:16 app ready at 10.231.167.4:8000, 423 background statements excluded"
   ],
   "background_statements": [
     "ALTER SEQUENCE IF EXISTS \"token_blacklist_blacklistedtoken_id_seq\" AS bigint",
@@ -3540,9 +3540,9 @@
     "ALTER TABLE \"usermodel_user_user_permissions\" ADD CONSTRAINT \"usermodel_user_user__user_id_30cd14f7_fk_usermodel\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
     "ALTER TABLE \"usermodel_user_user_permissions\" ADD CONSTRAINT \"usermodel_user_user_perm_user_id_permission_id_11059677_uniq\" UNIQUE (\"user_id\", \"permission_id\")",
     "BEGIN",
-    "CLOSE \"_django_curs_139994675364736_sync_1\"",
-    "CLOSE \"_django_curs_139994675364736_sync_2\"",
-    "CLOSE \"_django_curs_139994675364736_sync_3\"",
+    "CLOSE \"_django_curs_139988976919424_sync_1\"",
+    "CLOSE \"_django_curs_139988976919424_sync_2\"",
+    "CLOSE \"_django_curs_139988976919424_sync_3\"",
     "COMMIT",
     "CREATE INDEX \"accesslog_user_ts\" ON \"usermodel_apiaccesslog\" (\"user_id\", \"timestamp\" DESC)",
     "CREATE INDEX \"account_emailaddress_email_03be32b2\" ON \"account_emailaddress\" (\"email\")",
@@ -3742,15 +3742,15 @@
     "CREATE UNIQUE INDEX \"unique_authenticator_type\" ON \"mfa_authenticator\" (\"user_id\", \"type\") WHERE \"type\" IN ('?', '?')",
     "CREATE UNIQUE INDEX \"unique_primary_email\" ON \"account_emailaddress\" (\"user_id\", \"primary\") WHERE \"primary\"",
     "CREATE UNIQUE INDEX \"unique_verified_email\" ON \"account_emailaddress\" (\"email\") WHERE \"verified\"",
-    "DECLARE \"_django_curs_139994675364736_sync_1\" NO SCROLL CURSOR FOR SELECT \"oauth2_provider_application\".\"id\", \"oauth2_provider_application\".\"client_id\", \"oauth2_provider_application\".\"redirect_uris\", \"oauth2_provider_application\".\"client_type\", \"oauth2_provider_application\".\"authorization_grant_type\", \"oauth2_provider_application\".\"client_secret\", \"oauth2_provider_application\".\"name\", \"oauth2_provider_application\".\"user_id\", \"oauth2_provider_application\".\"skip_authorization\", \"oauth2_provider_application\".\"created\", \"oauth2_provider_application\".\"updated\", \"oauth2_provider_application\".\"algorithm\" FROM \"oauth2_provider_application\"",
-    "DECLARE \"_django_curs_139994675364736_sync_2\" NO SCROLL CURSOR FOR SELECT \"oauth2_provider_accesstoken\".\"id\", \"oauth2_provider_accesstoken\".\"token\" FROM \"oauth2_provider_accesstoken\"",
-    "DECLARE \"_django_curs_139994675364736_sync_3\" NO SCROLL CURSOR FOR SELECT \"oauth2_provider_refreshtoken\".\"id\", \"oauth2_provider_refreshtoken\".\"token\" FROM \"oauth2_provider_refreshtoken\"",
+    "DECLARE \"_django_curs_139988976919424_sync_1\" NO SCROLL CURSOR FOR SELECT \"oauth2_provider_application\".\"id\", \"oauth2_provider_application\".\"client_id\", \"oauth2_provider_application\".\"redirect_uris\", \"oauth2_provider_application\".\"client_type\", \"oauth2_provider_application\".\"authorization_grant_type\", \"oauth2_provider_application\".\"client_secret\", \"oauth2_provider_application\".\"name\", \"oauth2_provider_application\".\"user_id\", \"oauth2_provider_application\".\"skip_authorization\", \"oauth2_provider_application\".\"created\", \"oauth2_provider_application\".\"updated\", \"oauth2_provider_application\".\"algorithm\" FROM \"oauth2_provider_application\"",
+    "DECLARE \"_django_curs_139988976919424_sync_2\" NO SCROLL CURSOR FOR SELECT \"oauth2_provider_accesstoken\".\"id\", \"oauth2_provider_accesstoken\".\"token\" FROM \"oauth2_provider_accesstoken\"",
+    "DECLARE \"_django_curs_139988976919424_sync_3\" NO SCROLL CURSOR FOR SELECT \"oauth2_provider_refreshtoken\".\"id\", \"oauth2_provider_refreshtoken\".\"token\" FROM \"oauth2_provider_refreshtoken\"",
     "DROP INDEX IF EXISTS \"account_emailaddress_email_03be32b2_like\"",
     "DROP INDEX IF EXISTS \"account_emailaddress_upper\"",
     "DROP INDEX IF EXISTS \"oauth2_provider_accesstoken_token_8af090f8_like\"",
-    "FETCH FORWARD ? FROM \"_django_curs_139994675364736_sync_1\"",
-    "FETCH FORWARD ? FROM \"_django_curs_139994675364736_sync_2\"",
-    "FETCH FORWARD ? FROM \"_django_curs_139994675364736_sync_3\"",
+    "FETCH FORWARD ? FROM \"_django_curs_139988976919424_sync_1\"",
+    "FETCH FORWARD ? FROM \"_django_curs_139988976919424_sync_2\"",
+    "FETCH FORWARD ? FROM \"_django_curs_139988976919424_sync_3\"",
     "INSERT INTO \"auth_permission\" (\"name\", \"content_type_id\", \"codename\") SELECT * FROM UNNEST(('?')::varchar[], ('?'::int2[])::integer[], ('?')::varchar[]) RETURNING \"auth_permission\".\"id\"",
     "INSERT INTO \"django_content_type\" (\"app_label\", \"model\") SELECT * FROM UNNEST(('?')::varchar[], ('?')::varchar[]) RETURNING \"django_content_type\".\"id\"",
     "INSERT INTO \"django_content_type\" (\"app_label\", \"model\") VALUES ('?', '?') RETURNING \"django_content_type\".\"id\"",
@@ -3789,7 +3789,7 @@
   ],
   "stripe_api_requests": 127,
   "emails_sent": 0,
-  "finished": "2026-12-29T00:11:38+00:00",
+  "finished": "2026-12-29T03:14:46+00:00",
   "commit": "c3df64663f545f1667a29d1c5c340f27b2864037",
   "build_changes": []
 }

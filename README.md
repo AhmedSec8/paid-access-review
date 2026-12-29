@@ -57,7 +57,7 @@ Every case ends in one of four results: **OK**, **Fault**, **Needs decision** (y
 
 ## Does it tell a broken app from a fixed one?
 
-Three public bug reports in Open SaaS, written by other people. The tool ran on the commit before each fix and the commit after it, three times each:
+Three public bug reports in Open SaaS, written by other people. The tool ran on the commit before each fix and the commit after it, three times each ([run on GitHub](https://github.com/AhmedSec8/paid-access-review/actions/runs/52437193636), files in [results](results)):
 
 <!-- par:gate -->
 | Issue | Before | Result (3 runs) | After | Result (3 runs) | Tells apart |
