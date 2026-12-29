@@ -34,7 +34,7 @@ uvx --from git+https://github.com/AhmedSec8/paid-access-review par report par-re
 وتعمل أيضًا داخل GitHub Actions:
 
 ```yaml
-- uses: AhmedSec8/paid-access-review@v0.1.0
+- uses: AhmedSec8/paid-access-review@v0.1.1
   with:
     config: paid-access-review.yaml
 ```
