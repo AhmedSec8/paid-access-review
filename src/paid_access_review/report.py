@@ -24,7 +24,7 @@ T = {
         "summary": "الملخص", "findings": "الخلل الذي وجدناه", "backup": "بعد رجوع نسخة احتياطية",
         "not_tested": "ما لم يُفحص", "questions": "أسئلة تحتاج قرارك", "all": "كل الحالات",
         "what": "ماذا حدث للعميل", "times": "كم مرة", "repro": "كيف يعيده المطور",
-        "fix": "الإصلاح المقترح", "case": "الحالة", "verdict": "النتيجة", "detail": "التفصيل",
+        "fix": "الإصلاح المقترح", "case": "الحالة", "verdict": "النتيجة", "detail": "التفصيل التقني (كما سجّلته الأداة)",
         "lost": "نقص حقه", "gained": "زاد له ما ليس له", "repair": "الإصلاح الذي نجح في التجربة",
         "none": "لا شيء", "expected": "المفروض", "found": "الموجود",
         "verdicts": {"ok": "سليم", "bug": "خلل", "not_tested": "لم يُفحص", "needs_decision": "يحتاج قرارك"},
@@ -141,7 +141,7 @@ ul { margin: 1mm 0; padding-inline-start: 6mm; }
 """
 
 TEMPLATE = """<!DOCTYPE html>
-<html lang="{{ lang }}"><head><meta charset="utf-8"><title>{{ t.title }}</title><style>{{ css }}</style></head>
+<html lang="{{ lang }}"><head><meta charset="utf-8"><title>{{ t.title }}</title><style>{{ css | safe }}</style></head>
 <body dir="{{ t.dir }}">
 <h1>{{ t.title }}</h1>
 <div class="meta">{{ t.app }}: {{ app }} · {{ t.generated }}: {{ date }} · {{ t.tool }}: paid-access-review {{ version }}{% if runs > 1 %} · {{ t.runs }}: {{ runs }}{% endif %}</div>
@@ -168,14 +168,14 @@ TEMPLATE = """<!DOCTYPE html>
 </table>{% endif %}
 
 {% if not_tested %}<h2>{{ t.not_tested }}</h2><ul>
-{% for n in not_tested %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+{% for n in not_tested %}<li>{{ n.head }}: <bdi dir="{{ n.dir }}">{{ n.why }}</bdi></li>{% endfor %}</ul>{% endif %}
 
 {% if questions %}<h2>{{ t.questions }}</h2><ul>
 {% for q in questions %}<li>{{ q }}</li>{% endfor %}</ul><p class="small">{{ t.q_hint }}</p>{% endif %}
 
 <h2>{{ t.all }}</h2>
 <table><tr><th>{{ t.case }}</th><th>{{ t.verdict }}</th><th>{{ t.detail }}</th></tr>
-{% for c in cases %}<tr><td>{{ c.id }}. {{ c.title }}</td><td class="v-{{ c.verdict }}">{{ t.verdicts[c.verdict] }}</td><td class="small">{{ c.detail }}</td></tr>{% endfor %}
+{% for c in cases %}<tr><td>{{ c.id }}. {{ c.title }}</td><td class="v-{{ c.verdict }}">{{ t.verdicts[c.verdict] }}</td><td class="small" dir="{{ c.dir }}">{{ c.detail }}</td></tr>{% endfor %}
 </table>
 </body></html>
 """
@@ -191,6 +191,11 @@ def _anon(text: str, secrets_: dict[str, str]) -> str:
     sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", "customer-")
     sub(r"\b(?:cus|evt|in|pi|ch|cs|sub|re|dp|il|li)_par[0-9a-f]{20}\b", "id-")
     return text
+
+
+def _dir(text: str) -> str:
+    """Writing direction of a detail line: technical logs are in English."""
+    return "rtl" if re.search("[\u0600-\u06ff]", text or "") else "ltr"
 
 
 def _verdict_counts(cases):
@@ -270,7 +275,7 @@ def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
                            "repair": repair})
         if c["verdict"] == "not_tested":
             why = "; ".join(r for k in checks for r in k.get("reasons", [])) or "; ".join(c.get("notes", []))
-            not_tested.append(f"{c['id']}. {title(c)}: {why}")
+            not_tested.append({"head": f"{c['id']}. {title(c)}", "why": why, "dir": _dir(why)})
         for k in checks:
             for q in k.get("questions", []):
                 text = t["q"].get(q, q)
@@ -295,7 +300,7 @@ def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
             detail = c["evidence"][0][:300]
         else:
             detail = ""
-        rows.append({"id": c["id"], "title": title(c), "verdict": c["verdict"], "detail": detail})
+        rows.append({"id": c["id"], "title": title(c), "verdict": c["verdict"], "detail": detail, "dir": _dir(detail)})
 
     out = Environment(autoescape=True).from_string(TEMPLATE).render(
         lang=lang, t=t, css=CSS, app=app, date=docs[0]["started"][:10], version=docs[0]["version"],

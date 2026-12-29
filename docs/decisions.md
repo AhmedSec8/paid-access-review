@@ -206,3 +206,19 @@ pull-request fetch did not run for them.
 Three low findings about missing size limits (PG proxy, webhook sender, the
 SMTP sink and Stripe stand-in) were refuted by the second check: only the
 operator's own app container can send that data. They were not changed.
+
+## D-020 Report fonts and mixed-direction text
+
+A print check of the reports (rendered to A4 PDF with WeasyPrint 66.0, which
+reads the same HTML and CSS; no browser was available here) showed two faults:
+
+- The CSS went through the template's HTML escaping, so the quotes around
+  font names became `&#34;` and the font list was invalid; the page fell back
+  to the default font. The CSS is now inserted as is (it is a constant of the
+  tool). The rendered PDFs embed Arimo and Noto Naskh Arabic.
+- In the Arabic report, English technical log lines (event names, raw values)
+  were laid out right to left, which moved their punctuation. Each detail line
+  now gets its own direction (`ltr` unless it holds Arabic letters), and the
+  column says that it is the technical detail as the tool logged it.
+
+Tests: `tests/test_report.py`.
