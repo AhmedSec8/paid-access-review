@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "config": "open-saas",
   "label": "open-saas 3ec9874 run 1",
-  "started": "2026-12-28T20:51:13+00:00",
+  "started": "2026-12-28T23:49:21+00:00",
   "host": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
   "policy": {},
   "cases": [
@@ -17,7 +17,7 @@
       "points_bug": 0,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-607413@customers.example",
+        "customer": "control-cdc99a@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -40,7 +40,7 @@
       "checks": [
         {
           "label": "before step 1 of event 1 (checkout.session.completed): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-d7f6fd@customers.example",
+          "customer": "c1-05bdb8@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -62,7 +62,7 @@
         },
         {
           "label": "after step 1 of event 1 (checkout.session.completed): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-1ab9bc@customers.example",
+          "customer": "c1-cff5b9@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -84,7 +84,7 @@
         },
         {
           "label": "before step 2 of event 1 (checkout.session.completed): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-2345b4@customers.example",
+          "customer": "c1-9c8cb6@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -106,7 +106,7 @@
         },
         {
           "label": "after step 2 of event 1 (checkout.session.completed): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-074a7f@customers.example",
+          "customer": "c1-321c34@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -128,7 +128,7 @@
         },
         {
           "label": "before step 1 of event 3 (payment_intent.succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-6f7b88@customers.example",
+          "customer": "c1-3b03a5@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -150,7 +150,7 @@
         },
         {
           "label": "after step 1 of event 3 (payment_intent.succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-975cc8@customers.example",
+          "customer": "c1-768387@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -172,7 +172,7 @@
         },
         {
           "label": "before step 2 of event 3 (payment_intent.succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-d72d7e@customers.example",
+          "customer": "c1-9c1868@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -194,7 +194,7 @@
         },
         {
           "label": "after step 2 of event 3 (payment_intent.succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-772b94@customers.example",
+          "customer": "c1-dce6a6@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -216,7 +216,7 @@
         },
         {
           "label": "before step 1 of event 4 (invoice.paid): BEGIN",
-          "customer": "c1-21736b@customers.example",
+          "customer": "c1-574c0e@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -238,7 +238,7 @@
         },
         {
           "label": "after step 1 of event 4 (invoice.paid): BEGIN",
-          "customer": "c1-6b8ca1@customers.example",
+          "customer": "c1-736a6d@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -260,7 +260,7 @@
         },
         {
           "label": "before step 2 of event 4 (invoice.paid): INSERT INTO \"public\".\"ProcessedWebhookEvent\" (\"id\",\"createdAt\",\"paymentProcessorEventId\",\"",
-          "customer": "c1-808a74@customers.example",
+          "customer": "c1-f1ed1a@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -282,7 +282,7 @@
         },
         {
           "label": "after step 2 of event 4 (invoice.paid): INSERT INTO \"public\".\"ProcessedWebhookEvent\" (\"id\",\"createdAt\",\"paymentProcessorEventId\",\"",
-          "customer": "c1-0ec4f9@customers.example",
+          "customer": "c1-090f16@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -304,7 +304,7 @@
         },
         {
           "label": "before step 3 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"credits\" = (\"public\".\"User\".\"credits\" + $1), \"datePaid\" = $2 W",
-          "customer": "c1-e79e2e@customers.example",
+          "customer": "c1-702e64@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -326,7 +326,7 @@
         },
         {
           "label": "after step 3 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"credits\" = (\"public\".\"User\".\"credits\" + $1), \"datePaid\" = $2 W",
-          "customer": "c1-94b284@customers.example",
+          "customer": "c1-763bcd@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -348,7 +348,7 @@
         },
         {
           "label": "before step 4 of event 4 (invoice.paid): COMMIT",
-          "customer": "c1-6b462b@customers.example",
+          "customer": "c1-20d8e0@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -370,7 +370,7 @@
         },
         {
           "label": "after step 4 of event 4 (invoice.paid): COMMIT",
-          "customer": "c1-8d5d07@customers.example",
+          "customer": "c1-2d0a23@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -392,7 +392,7 @@
         },
         {
           "label": "before step 5 of event 4 (invoice.paid): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-95d677@customers.example",
+          "customer": "c1-3e1baa@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -414,7 +414,7 @@
         },
         {
           "label": "after step 5 of event 4 (invoice.paid): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-364d51@customers.example",
+          "customer": "c1-2447e9@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -436,7 +436,7 @@
         },
         {
           "label": "before step 6 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-c523ad@customers.example",
+          "customer": "c1-96f220@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -458,7 +458,7 @@
         },
         {
           "label": "after step 6 of event 4 (invoice.paid): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-0226ba@customers.example",
+          "customer": "c1-c85656@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -480,7 +480,7 @@
         },
         {
           "label": "before step 1 of event 5 (invoice.payment_succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-ed5c2c@customers.example",
+          "customer": "c1-2fb45a@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -502,7 +502,7 @@
         },
         {
           "label": "after step 1 of event 5 (invoice.payment_succeeded): SELECT \"public\".\"User\".\"id\", \"public\".\"User\".\"createdAt\", \"public\".\"User\".\"email\", \"public",
-          "customer": "c1-60fbb5@customers.example",
+          "customer": "c1-887b80@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -524,7 +524,7 @@
         },
         {
           "label": "before step 2 of event 5 (invoice.payment_succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-5ad205@customers.example",
+          "customer": "c1-c6c5b8@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -546,7 +546,7 @@
         },
         {
           "label": "after step 2 of event 5 (invoice.payment_succeeded): UPDATE \"public\".\"User\" SET \"subscriptionStatus\" = $1, \"subscriptionPlan\" = $2, \"currentPer",
-          "customer": "c1-ce02bf@customers.example",
+          "customer": "c1-b5f17b@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -598,28 +598,28 @@
     }
   ],
   "environment": [
-    "20:51:14 network parac5f4730_net internal=true gateway=10.231.35.1",
-    "20:52:02 app ready at 10.231.35.4:3001, 14 background statements excluded"
+    "23:49:21 network par05499904_net internal=true gateway=10.231.207.1",
+    "23:50:11 app ready at 10.231.207.4:3001, 14 background statements excluded"
   ],
   "background_statements": [
-    "BEGIN; SET LOCAL statement_timeout = '30s'; SELECT pg_advisory_xact_lock( ('x' || md5(current_database() || '.pgboss.pgboss'))::bit(64)::bigint ); CREATE SCHEMA IF NOT EXISTS pgboss ; CREATE TABLE pgboss.version ( version int primary key, maintained_on timestamp with time zone, cron_on timestamp with time zone ) ; CREATE TYPE pgboss.job_state AS ENUM ( 'created', 'retry', 'active', 'completed', 'expired', 'cancelled', 'failed' ) ; CREATE TABLE pgboss.job ( id uuid primary key not null default gen_random_uuid(), name text not null, priority integer not null default(0), data jsonb, state pgboss.job_state not null default('created'), retryLimit integer not null default(0), retryCount integer not null default(0), retryDelay integer not null default(0), retryBackoff boolean not null default false, startAfter timestamp with time zone not null default now(), startedOn timestamp with time zone, singletonKey text, singletonOn timestamp without time zone, expireIn interval not null default interval '15 minutes', createdOn timestamp with time zone not null default now(), completedOn timestamp with time zone, keepUntil timestamp with time zone NOT NULL default now() + interval '14 days', on_complete boolean not null default false, output jsonb ) ; CREATE TABLE pgboss.archive (LIKE pgboss.job); CREATE TABLE pgboss.schedule ( name text primary key, cron text not null, timezone text, data jsonb, options jsonb, created_on timestamp with time zone not null default now(), updated_on timestamp with time zone not null default now() ) ; CREATE TABLE pgboss.subscription ( event text not null, name text not null, created_on timestamp with time zone not null default now(), updated_on timestamp with time zone not null default now(), PRIMARY KEY(event, name) ) ; CREATE INDEX archive_id_idx ON pgboss.archive(id); ALTER TABLE pgboss.archive ADD archivedOn timestamptz NOT NULL DEFAULT now(); CREATE INDEX archive_archivedon_idx ON pgboss.archive(archivedon); CREATE INDEX job_name ON pgboss.job (name text_pattern_ops) ; CREATE INDEX job_fetch ON pgboss.job (name text_pattern_ops, startAfter) WHERE state < 'active' ; CREATE UNIQUE INDEX job_singletonOn ON pgboss.job (name, singletonOn) WHERE state < 'expired' AND singletonKey IS NULL ; CREATE UNIQUE INDEX job_singletonKeyOn ON pgboss.job (name, singletonOn, singletonKey) WHERE state < 'expired' ; CREATE UNIQUE INDEX job_singletonKey ON pgboss.job (name, singletonKey) WHERE state < 'completed' AND singletonOn IS NULL AND NOT singletonKey LIKE '\\_\\_pgboss\\_\\_singleton\\_queue%' ; CREATE UNIQUE INDEX job_singleton_queue ON pgboss.job (name, singletonKey) WHERE state < 'active' AND singletonOn IS NULL AND singletonKey LIKE '\\_\\_pgboss\\_\\_singleton\\_queue%' ; INSERT INTO pgboss.version(version) VALUES ('20'); COMMIT;",
-    "BEGIN; SET LOCAL statement_timeout = '30s'; SELECT pg_advisory_xact_lock( ('x' || md5(current_database() || '.pgboss.pgboss'))::bit(64)::bigint ); DELETE FROM pgboss.archive WHERE archivedOn < (now() - interval '7 days') ; COMMIT;",
-    "BEGIN; SET LOCAL statement_timeout = '30s'; SELECT pg_advisory_xact_lock( ('x' || md5(current_database() || '.pgboss.pgboss'))::bit(64)::bigint ); WITH archived_rows AS ( DELETE FROM pgboss.job WHERE ( state <> 'failed' AND completedOn < (now() - interval '43200 seconds') ) OR ( state = 'failed' AND completedOn < (now() - interval '43200 seconds') ) OR ( state < 'active' AND keepUntil < now() ) RETURNING * ) INSERT INTO pgboss.archive ( id, name, priority, data, state, retryLimit, retryCount, retryDelay, retryBackoff, startAfter, startedOn, singletonKey, singletonOn, expireIn, createdOn, completedOn, keepUntil, on_complete, output ) SELECT id, name, priority, data, state, retryLimit, retryCount, retryDelay, retryBackoff, startAfter, startedOn, singletonKey, singletonOn, expireIn, createdOn, completedOn, keepUntil, on_complete, output FROM archived_rows ; COMMIT;",
-    "BEGIN; SET LOCAL statement_timeout = '30s'; SELECT pg_advisory_xact_lock( ('x' || md5(current_database() || '.pgboss.pgboss'))::bit(64)::bigint ); WITH results AS ( UPDATE pgboss.job SET state = CASE WHEN retryCount < retryLimit THEN 'retry'::pgboss.job_state ELSE 'expired'::pgboss.job_state END, completedOn = CASE WHEN retryCount < retryLimit THEN NULL ELSE now() END, startAfter = CASE WHEN retryCount = retryLimit THEN startAfter WHEN NOT retryBackoff THEN now() + retryDelay * interval '1' ELSE now() + ( retryDelay * 2 ^ LEAST(16, retryCount + 1) / 2 + retryDelay * 2 ^ LEAST(16, retryCount + 1) / 2 * random() ) * interval '1' END WHERE state = 'active' AND (startedOn + expireIn) < now() RETURNING * ) INSERT INTO pgboss.job (name, data, keepUntil) SELECT '__state__completed__' || name, jsonb_build_object( 'request', jsonb_build_object('id', id, 'name', name, 'data', data), 'response', null, 'state', state, 'retryCount', retryCount, 'createdOn', createdOn, 'startedOn', startedOn, 'completedOn', completedOn, 'failed', CASE WHEN state = 'completed' THEN false ELSE true END ), keepUntil + (keepUntil - startAfter) FROM results WHERE state = 'expired' AND NOT name LIKE '__state__completed__%' AND on_complete ; COMMIT;",
-    "DELETE FROM pgboss.job WHERE name = $1 and state < 'active'",
-    "INSERT INTO pgboss.job ( id, name, priority, state, retryLimit, startAfter, expireIn, data, singletonKey, singletonOn, retryDelay, retryBackoff, keepUntil, on_complete ) SELECT id, name, priority, state, retryLimit, startAfter, expireIn, data, singletonKey, singletonOn, retryDelay, retryBackoff, keepUntil, on_complete FROM ( SELECT *, CASE WHEN right(keepUntilValue, 1) = 'Z' THEN CAST(keepUntilValue as timestamp with time zone) ELSE startAfter + CAST(COALESCE(keepUntilValue,'0') as interval) END as keepUntil FROM ( SELECT *, CASE WHEN right(startAfterValue, 1) = 'Z' THEN CAST(startAfterValue as timestamp with time zone) ELSE now() + CAST(COALESCE(startAfterValue,'0') as interval) END as startAfter FROM ( SELECT $1::uuid as id, $2::text as name, $3::int as priority, 'created'::pgboss.job_state as state, $4::int as retryLimit, $5::text as startAfterValue, CAST($6 as interval) as expireIn, $7::jsonb as data, $8::text as singletonKey, CASE WHEN $9::integer IS NOT NULL THEN 'epoch'::timestamp + '1 second'::interval * ($9 * floor((date_part('epoch', now()) + $10) / $9)) ELSE NULL END as singletonOn, $11::int as retryDelay, $12::bool as retryBackoff, $13::text as keepUntilValue, $14::boolean as on_complete ) j1 ) j2 ) j3 ON CONFLICT DO NOTHING RETURNING id",
+    "BEGIN; SET LOCAL statement_timeout = '?'; SELECT pg_advisory_xact_lock( ('?' || md5(current_database() || '?'))::bit(?)::bigint ); CREATE SCHEMA IF NOT EXISTS pgboss ; CREATE TABLE pgboss.version ( version int primary key, maintained_on timestamp with time zone, cron_on timestamp with time zone ) ; CREATE TYPE pgboss.job_state AS ENUM ( '?', '?', '?', '?', '?', '?', '?' ) ; CREATE TABLE pgboss.job ( id uuid primary key not null default gen_random_uuid(), name text not null, priority integer not null default(?), data jsonb, state pgboss.job_state not null default('?'), retryLimit integer not null default(?), retryCount integer not null default(?), retryDelay integer not null default(?), retryBackoff boolean not null default false, startAfter timestamp with time zone not null default now(), startedOn timestamp with time zone, singletonKey text, singletonOn timestamp without time zone, expireIn interval not null default interval '?', createdOn timestamp with time zone not null default now(), completedOn timestamp with time zone, keepUntil timestamp with time zone NOT NULL default now() + interval '?', on_complete boolean not null default false, output jsonb ) ; CREATE TABLE pgboss.archive (LIKE pgboss.job); CREATE TABLE pgboss.schedule ( name text primary key, cron text not null, timezone text, data jsonb, options jsonb, created_on timestamp with time zone not null default now(), updated_on timestamp with time zone not null default now() ) ; CREATE TABLE pgboss.subscription ( event text not null, name text not null, created_on timestamp with time zone not null default now(), updated_on timestamp with time zone not null default now(), PRIMARY KEY(event, name) ) ; CREATE INDEX archive_id_idx ON pgboss.archive(id); ALTER TABLE pgboss.archive ADD archivedOn timestamptz NOT NULL DEFAULT now(); CREATE INDEX archive_archivedon_idx ON pgboss.archive(archivedon); CREATE INDEX job_name ON pgboss.job (name text_pattern_ops) ; CREATE INDEX job_fetch ON pgboss.job (name text_pattern_ops, startAfter) WHERE state < '?' ; CREATE UNIQUE INDEX job_singletonOn ON pgboss.job (name, singletonOn) WHERE state < '?' AND singletonKey IS NULL ; CREATE UNIQUE INDEX job_singletonKeyOn ON pgboss.job (name, singletonOn, singletonKey) WHERE state < '?' ; CREATE UNIQUE INDEX job_singletonKey ON pgboss.job (name, singletonKey) WHERE state < '?' AND singletonOn IS NULL AND NOT singletonKey LIKE '?' ; CREATE UNIQUE INDEX job_singleton_queue ON pgboss.job (name, singletonKey) WHERE state < '?' AND singletonOn IS NULL AND singletonKey LIKE '?' ; INSERT INTO pgboss.version(version) VALUES ('?'); COMMIT;",
+    "BEGIN; SET LOCAL statement_timeout = '?'; SELECT pg_advisory_xact_lock( ('?' || md5(current_database() || '?'))::bit(?)::bigint ); DELETE FROM pgboss.archive WHERE archivedOn < (now() - interval '?') ; COMMIT;",
+    "BEGIN; SET LOCAL statement_timeout = '?'; SELECT pg_advisory_xact_lock( ('?' || md5(current_database() || '?'))::bit(?)::bigint ); WITH archived_rows AS ( DELETE FROM pgboss.job WHERE ( state <> '?' AND completedOn < (now() - interval '?') ) OR ( state = '?' AND completedOn < (now() - interval '?') ) OR ( state < '?' AND keepUntil < now() ) RETURNING * ) INSERT INTO pgboss.archive ( id, name, priority, data, state, retryLimit, retryCount, retryDelay, retryBackoff, startAfter, startedOn, singletonKey, singletonOn, expireIn, createdOn, completedOn, keepUntil, on_complete, output ) SELECT id, name, priority, data, state, retryLimit, retryCount, retryDelay, retryBackoff, startAfter, startedOn, singletonKey, singletonOn, expireIn, createdOn, completedOn, keepUntil, on_complete, output FROM archived_rows ; COMMIT;",
+    "BEGIN; SET LOCAL statement_timeout = '?'; SELECT pg_advisory_xact_lock( ('?' || md5(current_database() || '?'))::bit(?)::bigint ); WITH results AS ( UPDATE pgboss.job SET state = CASE WHEN retryCount < retryLimit THEN '?'::pgboss.job_state ELSE '?'::pgboss.job_state END, completedOn = CASE WHEN retryCount < retryLimit THEN NULL ELSE now() END, startAfter = CASE WHEN retryCount = retryLimit THEN startAfter WHEN NOT retryBackoff THEN now() + retryDelay * interval '?' ELSE now() + ( retryDelay * ? ^ LEAST(?, retryCount + ?) / ? + retryDelay * ? ^ LEAST(?, retryCount + ?) / ? * random() ) * interval '?' END WHERE state = '?' AND (startedOn + expireIn) < now() RETURNING * ) INSERT INTO pgboss.job (name, data, keepUntil) SELECT '?' || name, jsonb_build_object( '?', jsonb_build_object('?', id, '?', name, '?', data), '?', null, '?', state, '?', retryCount, '?', createdOn, '?', startedOn, '?', completedOn, '?', CASE WHEN state = '?' THEN false ELSE true END ), keepUntil + (keepUntil - startAfter) FROM results WHERE state = '?' AND NOT name LIKE '?' AND on_complete ; COMMIT;",
+    "DELETE FROM pgboss.job WHERE name = $1 and state < '?'",
+    "INSERT INTO pgboss.job ( id, name, priority, state, retryLimit, startAfter, expireIn, data, singletonKey, singletonOn, retryDelay, retryBackoff, keepUntil, on_complete ) SELECT id, name, priority, state, retryLimit, startAfter, expireIn, data, singletonKey, singletonOn, retryDelay, retryBackoff, keepUntil, on_complete FROM ( SELECT *, CASE WHEN right(keepUntilValue, ?) = '?' THEN CAST(keepUntilValue as timestamp with time zone) ELSE startAfter + CAST(COALESCE(keepUntilValue,'?') as interval) END as keepUntil FROM ( SELECT *, CASE WHEN right(startAfterValue, ?) = '?' THEN CAST(startAfterValue as timestamp with time zone) ELSE now() + CAST(COALESCE(startAfterValue,'?') as interval) END as startAfter FROM ( SELECT $1::uuid as id, $2::text as name, $3::int as priority, '?'::pgboss.job_state as state, $4::int as retryLimit, $5::text as startAfterValue, CAST($6 as interval) as expireIn, $7::jsonb as data, $8::text as singletonKey, CASE WHEN $9::integer IS NOT NULL THEN '?'::timestamp + '?'::interval * ($9 * floor((date_part('?', now()) + $10) / $9)) ELSE NULL END as singletonOn, $11::int as retryDelay, $12::bool as retryBackoff, $13::text as keepUntilValue, $14::boolean as on_complete ) j1 ) j2 ) j3 ON CONFLICT DO NOTHING RETURNING id",
     "INSERT INTO pgboss.schedule (name, cron, timezone, data, options) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (name) DO UPDATE SET cron = EXCLUDED.cron, timezone = EXCLUDED.timezone, data = EXCLUDED.data, options = EXCLUDED.options, updated_on = now()",
     "SELECT * FROM pgboss.schedule",
-    "SELECT round(date_part('epoch', now()) * 1000) as time",
-    "SELECT to_regclass('pgboss.version') as name",
+    "SELECT round(date_part('?', now()) * ?) as time",
+    "SELECT to_regclass('?') as name",
     "UPDATE pgboss.version SET cron_on = now()",
     "UPDATE pgboss.version SET maintained_on = now()",
-    "WITH nextJob as ( SELECT id FROM pgboss.job WHERE state < 'active' AND name LIKE $1 AND startAfter < now() ORDER BY priority desc, createdOn, id LIMIT $2 FOR UPDATE SKIP LOCKED ) UPDATE pgboss.job j SET state = 'active', startedOn = now(), retryCount = CASE WHEN state = 'retry' THEN retryCount + 1 ELSE retryCount END FROM nextJob WHERE j.id = nextJob.id RETURNING j.id, name, data, EXTRACT(epoch FROM expireIn) as expire_in_seconds",
-    "WITH results AS ( UPDATE pgboss.job SET completedOn = now(), state = 'completed', output = $2::jsonb WHERE id IN (SELECT UNNEST($1::uuid[])) AND state = 'active' RETURNING * ), completion_jobs as ( INSERT INTO pgboss.job (name, data, keepUntil) SELECT '__state__completed__' || name, jsonb_build_object( 'request', jsonb_build_object('id', id, 'name', name, 'data', data), 'response', $2::jsonb, 'state', state, 'retryCount', retryCount, 'createdOn', createdOn, 'startedOn', startedOn, 'completedOn', completedOn, 'failed', CASE WHEN state = 'completed' THEN false ELSE true END ), keepUntil + (keepUntil - startAfter) FROM results WHERE NOT name LIKE '__state__completed__%' AND on_complete ) SELECT COUNT(*) FROM results"
+    "WITH nextJob as ( SELECT id FROM pgboss.job WHERE state < '?' AND name LIKE $1 AND startAfter < now() ORDER BY priority desc, createdOn, id LIMIT $2 FOR UPDATE SKIP LOCKED ) UPDATE pgboss.job j SET state = '?', startedOn = now(), retryCount = CASE WHEN state = '?' THEN retryCount + ? ELSE retryCount END FROM nextJob WHERE j.id = nextJob.id RETURNING j.id, name, data, EXTRACT(epoch FROM expireIn) as expire_in_seconds",
+    "WITH results AS ( UPDATE pgboss.job SET completedOn = now(), state = '?', output = $2::jsonb WHERE id IN (SELECT UNNEST($1::uuid[])) AND state = '?' RETURNING * ), completion_jobs as ( INSERT INTO pgboss.job (name, data, keepUntil) SELECT '?' || name, jsonb_build_object( '?', jsonb_build_object('?', id, '?', name, '?', data), '?', $2::jsonb, '?', state, '?', retryCount, '?', createdOn, '?', startedOn, '?', completedOn, '?', CASE WHEN state = '?' THEN false ELSE true END ), keepUntil + (keepUntil - startAfter) FROM results WHERE NOT name LIKE '?' AND on_complete ) SELECT COUNT(*) FROM results"
   ],
   "stripe_api_requests": 120,
   "emails_sent": 0,
-  "finished": "2026-12-28T20:52:32+00:00",
+  "finished": "2026-12-28T23:50:38+00:00",
   "commit": "3ec98745d937a5208895df15c64c17563675169f",
   "build_changes": [
     "package.json: vite ^8.4.0 -> ^8.4.4"
