@@ -5,8 +5,9 @@ commit before the fix and three times on the commit after it. The gate passes
 for an issue only if every "before" run reports a bug in the matching case and
 every "after" run reports no bug there.
 
-    uv run python benchmarks/open-saas/gate.py run      # builds must exist
-    uv run python benchmarks/open-saas/gate.py summary  # re-derive gate.json
+    uv run python benchmarks/open-saas/gate.py run            # builds must exist
+    uv run python benchmarks/open-saas/gate.py run 88b221e    # one commit only
+    uv run python benchmarks/open-saas/gate.py summary        # re-derive gate.json
 
 Raw results: results/open-saas/<commit>/run-<n>.json
 """
@@ -118,7 +119,10 @@ if __name__ == "__main__":
         sys.exit(0)
     if cmd == "run":
         asyncio.run(run_all(sys.argv[2:]))
+        if sys.argv[2:]:
+            sys.exit(0)  # one side of a pair; `summary` compares them later
     s = summary()
     for r in s["issues"]:
         print(f"#{r['issue']}: tells apart = {r['tells_apart']}")
     print("gate passed" if s["gate_passed"] else "GATE NOT PASSED")
+    sys.exit(0 if s["gate_passed"] else 1)

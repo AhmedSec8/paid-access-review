@@ -1,64 +1,128 @@
 # Full check before a release, started by hand. It builds every pinned version
 # of the two apps, runs the before/after comparison and all cases, and uploads
-# the results the README tables are made from.
+# the results that the README tables are made from.
 name: full
 on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  PAR_WORK: ${{ github.workspace }}/.par-work
 jobs:
-  full:
+  packages:
+    name: Known vulnerabilities in the locked packages
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
-    env:
-      PAR_WORK: ${{ github.workspace }}/.par-work
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.32"
+      - run: |
+          uv export --frozen --no-emit-project --format requirements-txt > locked.txt
+          uvx pip-audit==2.10.1 -r locked.txt --disable-pip --require-hashes -s osv
+
+  before-after:
+    name: Three runs on ${{ matrix.commit }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        commit: [88b221e, 7a97e01, 5f5dd77, 1793ce9, 147f868, 3ec9874]
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
         with:
           version: "0.11.32"
       - run: uv sync --frozen
-      - name: Known vulnerabilities in the locked packages
+      - name: Build
+        run: benchmarks/open-saas/build.sh "$(uv run python benchmarks/open-saas/gate.py pins | grep '^${{ matrix.commit }}')"
+      - name: Run
         run: |
-          uv export --frozen --no-emit-project --format requirements-txt > locked.txt
-          uvx pip-audit==2.10.1 -r locked.txt --disable-pip --require-hashes -s osv
-      - name: Build Open SaaS and speedpy
+          rm -rf results
+          uv run python benchmarks/open-saas/gate.py run ${{ matrix.commit }}
+          mkdir out && cp -r --parents results/open-saas/${{ matrix.commit }} out/
+      - uses: actions/upload-artifact@v5
+        with:
+          name: results-${{ matrix.commit }}
+          path: out
+
+  # The next two jobs use the action itself. Faults are expected.
+  open-saas:
+    name: All cases on Open SaaS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.32"
+      - name: Build
         run: |
-          for c in $(uv run python benchmarks/open-saas/gate.py pins); do
-            benchmarks/open-saas/build.sh "$c"
-          done
-          benchmarks/speedpy/build.sh
-      - name: Before and after each public fix, three runs each
-        run: uv run python benchmarks/open-saas/gate.py run
-      - name: Paths for the next steps
-        run: echo "OPENSAAS_SCHEMA=$PAR_WORK/builds/os-754e3fb/schema.sql" >> "$GITHUB_ENV"
-      # The action itself, on the current Open SaaS version. Faults are expected.
-      - name: All cases on Open SaaS
-        uses: ./
+          benchmarks/open-saas/build.sh "$(uv run --frozen python benchmarks/open-saas/gate.py pins | grep '^754e3fb')"
+          echo "OPENSAAS_SCHEMA=$PAR_WORK/builds/os-754e3fb/schema.sql" >> "$GITHUB_ENV"
+      - uses: ./
         env:
           OPENSAAS_COMMIT: 754e3fb
         with:
           config: benchmarks/open-saas/paid-access-review.yaml
           label: Open SaaS 754e3fb
-          out: full-open-saas
           artifact-name: report-open-saas
           fail-on-bug: "false"
-      - name: All cases on speedpy
-        uses: ./
+      - run: |
+          rm -rf results
+          uv run --frozen python benchmarks/collect.py par-results open-saas "$PAR_WORK/builds/os-754e3fb"
+          mkdir out && cp -r --parents results out/
+      - uses: actions/upload-artifact@v5
+        with:
+          name: results-open-saas
+          path: out
+
+  speedpy:
+    name: All cases on speedpy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.32"
+      - run: benchmarks/speedpy/build.sh
+      - uses: ./
         with:
           config: benchmarks/speedpy/paid-access-review.yaml
           label: speedpy c3df646
-          out: full-speedpy
           artifact-name: report-speedpy
           fail-on-bug: "false"
-      - name: Collect
-        run: |
-          uv run python benchmarks/collect.py full-open-saas open-saas "$PAR_WORK/builds/os-754e3fb"
-          uv run python benchmarks/collect.py full-speedpy speedpy "$PAR_WORK/builds/speedpy-c3df646"
-          uv run python scripts/update_readme.py
+      - run: |
+          rm -rf results
+          uv run --frozen python benchmarks/collect.py par-results speedpy "$PAR_WORK/builds/speedpy-c3df646"
+          mkdir out && cp -r --parents results out/
       - uses: actions/upload-artifact@v5
         with:
-          name: results
+          name: results-speedpy
+          path: out
+
+  collect:
+    name: Compare and collect
+    needs: [packages, before-after, open-saas, speedpy]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.32"
+      - run: rm -rf results
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: results-*
+          merge-multiple: true
+      - name: Does every case tell before from after?
+        run: uv run --frozen python benchmarks/open-saas/gate.py summary
+      - run: uv run --frozen python scripts/update_readme.py
+      - uses: actions/upload-artifact@v5
+        with:
+          name: all-results
           path: |
             results
             README.md

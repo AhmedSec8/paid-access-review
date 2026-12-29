@@ -131,4 +131,6 @@ else
   docker build -q -t "par-opensaas:$COMMIT" "$STAGE" >/dev/null
 fi
 echo "$FULL" > "$OUT/commit.txt"
+# The image holds the app now; keep only what a run reads (saves about 2 GB).
+find "$OUT" -mindepth 1 -maxdepth 1 ! -name schema.sql ! -name commit.txt ! -name compat.log -exec rm -rf {} +
 echo "built par-opensaas:$COMMIT ($FULL), schema: $OUT/schema.sql"

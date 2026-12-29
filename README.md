@@ -20,7 +20,7 @@ cd paid-access-review
 ./scripts/demo.sh
 ```
 
-It builds [Open SaaS](https://github.com/wasp-lang/open-saas), a well-known starter app this project did not write, runs all 31 cases and writes `demo-results/report.en.html` and `report.ar.html`. Allow about ten minutes the first time and 10 GB of disk.
+It builds [Open SaaS](https://github.com/wasp-lang/open-saas), a well-known starter app this project did not write, runs all 31 cases and writes `demo-results/report.en.html` and `report.ar.html`. Allow about ten minutes the first time and 5 GB of disk.
 
 ## On your own app
 
