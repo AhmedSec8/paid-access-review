@@ -66,3 +66,22 @@ def test_technical_details_keep_their_own_direction():
     ar = build([DOC], "ar")
     assert '<td class="small" dir="ltr">' in ar  # English event logs
     assert '<td class="small" dir="rtl">' in ar  # the Arabic stop-point line of C1
+
+
+def test_every_case_has_its_own_explanation_in_both_languages():
+    from paid_access_review.cases import CASES
+    from paid_access_review.report import ADVICE, RESTORE
+    for c in CASES:
+        words = ADVICE["G" if c.id in RESTORE else c.id]
+        assert all(len(words[lang]) == 2 and all(words[lang]) for lang in ("ar", "en")), c.id
+
+
+def test_refund_after_restore_is_a_fault_of_the_app_not_a_general_problem():
+    doc = json.loads(json.dumps(DOC))
+    g2 = next(c for c in doc["cases"] if c["id"] == "G2")
+    g2["verdict"] = "bug"
+    for k in g2["checks"]:
+        k["verdict"], k["expected"]["credits"] = "bug", [3]
+    html = build([doc], "en")
+    own = html[html.index("<h2>Faults in this app</h2>"):html.index("<h2>General problems</h2>")]
+    assert "<h3>G2. " in own

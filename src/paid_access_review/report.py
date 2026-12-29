@@ -84,6 +84,95 @@ T = {
 
 # What happened and how to fix it, by case. Written per language, not translated word for word.
 ADVICE = {
+    "A1": {"ar": ("دفع العميل بشكل عادي ولم يطابق ما أخذه ما دفع مقابله.",
+                  "راجع معالج checkout.session.completed وinvoice.paid، وتأكد أن معرّف السعر في الإعدادات هو نفسه في التطبيق."),
+           "en": ("A normal payment went through and the customer does not have what it buys.",
+                  "Check the handlers for checkout.session.completed and invoice.paid, and that the price ids in the "
+                  "settings file are the ones the app knows.")},
+    "A2": {"ar": ("لم يدفع العميل، ومع ذلك أخذ ما لم يدفع ثمنه.",
+                  "امنح الوصول فقط عندما تكون payment_status في الجلسة paid."),
+           "en": ("The customer did not pay and still got access.",
+                  "Grant access only when the session's payment_status is paid.")},
+    "A3": {"ar": ("وصل جزء من المبلغ فقط، ومع ذلك أخذ العميل ما اشتراه كاملًا.",
+                  "امنح الوصول عندما يُدفع المبلغ كاملًا، وليس عند وصول أي مبلغ."),
+           "en": ("Only part of the amount arrived and the customer got the whole purchase.",
+                  "Grant access when the full amount is paid, not when any money arrives.")},
+    "A4": {"ar": ("قبل التطبيق حدثًا مزورًا، فأخذ عميل ما لم يدفع ثمنه.",
+                  "تحقق من توقيع Stripe-Signature على نص الطلب الأصلي قبل أي خطوة أخرى، وارفض الطلب إذا لم يكن صحيحًا."),
+           "en": ("The app accepted a forged event and gave access nobody paid for.",
+                  "Verify Stripe-Signature on the raw request body before anything else, and reject the request when "
+                  "it does not match.")},
+    "A5": {"ar": ("فتح العميل صفحة النجاح بدون أن يدفع، فأخذ الوصول.",
+                  "اقرأ الجلسة من Stripe عند فتح الصفحة، ولا تمنح شيئًا إلا إذا كانت مدفوعة."),
+           "en": ("Opening the success page without paying gave the customer access.",
+                  "Read the session from Stripe when the page opens, and grant nothing unless it is paid.")},
+    "A6": {"ar": ("غيّر دفع عميل ما يملكه عميل آخر.",
+                  "حدد صاحب الدفعة من معرّف العميل في Stripe، وليس من قيمة يرسلها المتصفح."),
+           "en": ("One customer's payment changed what another customer has.",
+                  "Find the payer by the Stripe customer id, never by a value the browser sends.")},
+    "B3": {"ar": ("يصف حدثان مختلفان الدفعة نفسها، فحُسبت مرتين.",
+                  "امنح الرصيد عند نوع واحد من الأحداث، أو اربط المنح برقم الفاتورة وليس برقم الحدث."),
+           "en": ("Two different events describe one payment, and it was counted twice.",
+                  "Grant on one event type only, or tie the grant to the invoice id instead of the event id.")},
+    "B4": {"ar": ("وصلت أحداث شراء قديم بعد شراء أحدث منه، فضاع أحدهما.",
+                  "لا تتجاهل حدثًا لأن حدثًا أحدث منه وصل قبله. اربط كل منح بدفعته."),
+           "en": ("The events of an earlier purchase arrived after a later one, and one of them was lost.",
+                  "Do not skip an event because a newer one came first; tie each grant to its own payment.")},
+    "D1": {"ar": ("الخصم البنكي لم يصل بعد، ووصول العميل لا يطابق سياستك المكتوبة.",
+                  "افحص payment_status عند checkout.session.completed: إذا كانت unpaid فطبّق سياستك، وانتظر حدث وصول المال."),
+           "en": ("The bank debit has not arrived yet, and the customer's access does not follow your written policy.",
+                  "Check payment_status on checkout.session.completed: while it is unpaid, apply your policy and wait "
+                  "for the event that says the money arrived.")},
+    "D2": {"ar": ("نجح الخصم البنكي بعد أيام، ولم يأخذ العميل ما دفع مقابله.",
+                  "عالج checkout.session.async_payment_succeeded كما تعالج أي دفعة ناجحة."),
+           "en": ("The bank debit succeeded days later and the customer does not have what they paid for.",
+                  "Handle checkout.session.async_payment_succeeded like any other successful payment.")},
+    "D3": {"ar": ("فشل الخصم البنكي بعد أيام، وبقي للعميل ما لم يصل ثمنه.",
+                  "عالج checkout.session.async_payment_failed واسحب ما أُعطي أثناء الانتظار."),
+           "en": ("The bank debit failed days later and the customer kept what was never paid for.",
+                  "Handle checkout.session.async_payment_failed and take back what was given while waiting.")},
+    "E1": {"ar": ("رجع المال للعميل، وما بقي عنده لا يطابق سياستك المكتوبة في الاسترجاع.",
+                  "عالج charge.refunded وطبّق سياستك. إذا كان التطبيق لا يستقبل هذا الحدث، فأضفه في إعدادات Stripe أيضًا."),
+           "en": ("The money went back to the customer, and what they still have does not follow your written refund policy.",
+                  "Handle charge.refunded and apply your policy. If the app does not receive that event, also enable "
+                  "it in your Stripe webhook settings.")},
+    "E3": {"ar": ("سحب البنك المال بسبب اعتراض، وما بقي عند العميل لا يطابق سياستك المكتوبة.",
+                  "عالج charge.dispute.created وcharge.dispute.closed وطبّق سياستك عند كل منهما."),
+           "en": ("The bank took the money back in a dispute, and what the customer has does not follow your written policy.",
+                  "Handle charge.dispute.created and charge.dispute.closed, and apply your policy at each.")},
+    "F1": {"ar": ("ألغى العميل اشتراكه بنهاية المدة، ولم يستمر وصوله حتى نهايتها، أو لم يتوقف بعدها.",
+                  "أبقِ الوصول ما دام الاشتراك active مع cancel_at_period_end، وأوقفه عند customer.subscription.deleted."),
+           "en": ("The customer canceled for the end of the period, and access did not last until then or did not stop after it.",
+                  "Keep access while the subscription is active with cancel_at_period_end, and end it on "
+                  "customer.subscription.deleted.")},
+    "F2": {"ar": ("أُلغي الاشتراك فورًا، ووصول العميل لا يطابق سياستك المكتوبة.",
+                  "عالج customer.subscription.deleted، وقرر من سياستك هل يتوقف الوصول الآن أم بنهاية المدة المدفوعة."),
+           "en": ("The subscription was canceled at once, and the customer's access does not follow your written policy.",
+                  "Handle customer.subscription.deleted, and let your policy decide whether access stops now or at "
+                  "the end of the paid period.")},
+    "F3": {"ar": ("فشل تجديد الاشتراك، ووصول العميل بعدها غير صحيح.",
+                  "طبّق سياستك عندما تصبح الحالة past_due، وأوقف الوصول عند customer.subscription.deleted."),
+           "en": ("The renewal failed, and the customer's access afterwards is wrong.",
+                  "Apply your policy when the status becomes past_due, and end access on customer.subscription.deleted.")},
+    "F4": {"ar": ("فشل التجديد ثم نجح الدفع، ولم يرجع الوصول للعميل.",
+                  "عند customer.subscription.updated وinvoice.paid اقرأ الاشتراك من Stripe، وأعد الوصول إذا رجع active."),
+           "en": ("The renewal failed, a later attempt was paid, and the customer did not get access back.",
+                  "On customer.subscription.updated and invoice.paid, read the subscription from Stripe and restore "
+                  "access when it is active again.")},
+    "F5": {"ar": ("غيّر العميل خطته، وبقي على الخطة القديمة أو فقد وصوله.",
+                  "عند customer.subscription.updated اقرأ السعر من عناصر الاشتراك، واحفظ الخطة التي يقابلها."),
+           "en": ("The customer changed plan and stayed on the old one or lost access.",
+                  "On customer.subscription.updated, read the price from the subscription's items and store the plan it maps to.")},
+    "G1": {"ar": ("رجعت نسخة احتياطية أقدم من دفعة، ولم تُرجع إعادة إرسال الأحداث حق العميل.",
+                  "احفظ أرقام الأحداث المعالجة في قاعدة البيانات نفسها مع الرصيد، حتى ترجع معه ولا تُتجاهل الأحداث المعادة."),
+           "en": ("A backup older than a payment was restored, and resending the events did not give the customer their due.",
+                  "Keep the ids of handled events in the same database as the credits, so both go back together and "
+                  "resent events are not skipped.")},
+    "G2": {"ar": ("رجعت نسخة احتياطية أقدم من استرجاع، فعاد للعميل ما استرد ثمنه، ولم تصلحه إعادة الإرسال.",
+                  "عالج charge.refunded (انظر E1)، ثم أعد إرسال كل الأحداث بعد وقت النسخة بترتيبها، وليس المدفوعات وحدها."),
+           "en": ("A backup older than a refund was restored: the customer got back what they were refunded for, and "
+                  "resending did not repair it.",
+                  "Handle charge.refunded (see E1), then resend every event since the backup in order, not only payments.")},
     "B1": {"ar": ("وصل الحدث نفسه مرتين فأخذ العميل الرصيد مرتين.",
                   "احفظ رقم الحدث (evt_...) قبل منح الرصيد، وتجاهل أي حدث رقمه محفوظ."),
            "en": ("The same event arrived twice and the customer was credited twice.",
@@ -127,12 +216,12 @@ ADVICE = {
                  "not know (credit usage, new accounts) in your own log outside the database, so you can apply "
                  "it again after a restore.")},
 }
+ADVICE["E2"], ADVICE["G5"] = ADVICE["E1"], ADVICE["G2"]
+
 # Faults that come from the way an app is built around webhooks, or from restoring
 # any backup. The report lists them apart from faults of the app itself.
+RESTORE = ("G3", "G4", "G6")  # usage and new accounts, which Stripe does not know
 GENERAL = {"B6", "G"}
-
-DEFAULT_ADVICE = {"ar": ("حالة العميل لا تطابق ما دفعه.", "راجع معالج الحدث المذكور في التفصيل."),
-                  "en": ("The customer's access does not match what they paid.", "Review the handler for the event named in the detail.")}
 
 @cache
 def _fonts() -> str:
@@ -307,8 +396,8 @@ def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
             stop_bug += c["points_bug"]
             stop_total += c["points_total"]
         if c["verdict"] == "bug":
-            key = "G" if c["group"] == "G" else c["id"]
-            what, fix = ADVICE.get(key, DEFAULT_ADVICE)[lang]
+            key = "G" if c["id"] in RESTORE else c["id"]
+            what, fix = ADVICE[key][lang]
             bad = [k for k in checks if k["verdict"] == "bug"]
             times = (t["stops"].format(bug=c["points_bug"], total=c["points_total"]) if c["points_total"]
                      else t["of"].format(a=len(bad), b=len(checks)))
