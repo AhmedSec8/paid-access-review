@@ -42,6 +42,11 @@ by other people, and ran the tool on the commit before each fix and the commit
 after it, three times each:
 
 <!-- par:gate -->
+| Issue | Before | Result (3 runs) | After | Result (3 runs) | Tells apart |
+|---|---|---|---|---|---|
+| [#735](https://github.com/wasp-lang/open-saas/issues/735) | `88b221e` | B1 Fault, B2 Fault ×3 | `7a97e01` | B1 OK, B2 OK ×3 | yes |
+| [#748](https://github.com/wasp-lang/open-saas/issues/748) | `5f5dd77` | B5 Fault ×3 | `1793ce9` | B5 OK ×3 | yes |
+| [#796](https://github.com/wasp-lang/open-saas/issues/796) | `147f868` | C1 Fault 2 of 20 ×3 | `3ec9874 (PR #802)` | C1 OK ×3 | yes |
 <!-- /par:gate -->
 
 For #796 the "after" commit is the open pull request #802, a proposed fix, not
@@ -55,6 +60,41 @@ changes made to its build.
 **Open SaaS `754e3fb`** (TypeScript, Wasp, Prisma):
 
 <!-- par:opensaas -->
+Fault: 5, Needs decision: 10, Not tested: 1, OK: 15. Source: `results/open-saas/754e3fb/full.json`, commit `754e3fb`.
+
+| Case | Result |
+|---|---|
+| A1 Paid, got it | OK |
+| A2 Did not pay, got nothing | OK |
+| A3 Paid only part | OK |
+| A4 Event without a valid signature | OK |
+| A5 Visiting the success page without paying | Not tested |
+| A6 One customer's payment does not give another customer anything | OK |
+| B1 The same event twice | OK |
+| B2 Two copies at the same instant | OK |
+| B3 Two different events for the same payment | OK |
+| B4 Late delivery | OK |
+| B5 Reverse order | OK |
+| B6 Never delivered | Fault |
+| C1 Stop before and after every database step, then redeliver | Fault (2 of 20 stop points) |
+| C2 Database unreachable while the app runs | OK |
+| D1 Bank debit pending | Needs decision |
+| D2 Bank debit succeeds days later | Needs decision |
+| D3 Bank debit fails days later | Needs decision |
+| E1 Full refund | Needs decision |
+| E2 Partial refund | Needs decision |
+| E3 Bank dispute (chargeback) | Needs decision |
+| F1 Cancel at the end of the period | OK |
+| F2 Immediate cancellation | Needs decision |
+| F3 Renewal fails | Needs decision |
+| F4 Payment succeeds after failing, access returns | OK |
+| F5 Plan change | OK |
+| G1 Backup restored after a new payment | OK |
+| G2 Backup restored after refunding an older payment | Needs decision |
+| G3 Backup restored after credits were used | Fault |
+| G4 Backup restored after a new customer signed up and paid | Fault |
+| G5 Same customer: old refund and new payment of the same amount | Needs decision |
+| G6 Repair: resend everything in order vs. resend payments only | Fault |
 <!-- /par:opensaas -->
 
 What the faults mean:
@@ -69,8 +109,9 @@ What the faults mean:
   grants access only from webhooks. G3, G4, G6: after restoring a database
   backup, credits used since the backup come back and customers who signed up
   since the backup are gone; resending Stripe events cannot repair either,
-  because Stripe does not know about usage or accounts. The same cases show
-  the same results on speedpy where they apply.
+  because Stripe does not know about usage or accounts. On speedpy, a
+  different app in another language, B6 and G4 give the same result; G3 and
+  G6 need credits, which speedpy does not sell, so they are not tested there.
 - "Needs decision" cases: Open SaaS has no handler for refunds or disputes,
   and the owner's policy for pending bank debits, past-due renewals and
   immediate cancellations is not written anywhere, so the tool asks instead of
@@ -80,6 +121,41 @@ What the faults mean:
 settings file only, no change to the tool's code:
 
 <!-- par:speedpy -->
+Fault: 2, Needs decision: 2, Not tested: 14, OK: 13. Source: `results/speedpy/c3df646/full.json`, commit `c3df646`.
+
+| Case | Result |
+|---|---|
+| A1 Paid, got it | OK |
+| A2 Did not pay, got nothing | Not tested |
+| A3 Paid only part | Not tested |
+| A4 Event without a valid signature | OK |
+| A5 Visiting the success page without paying | Not tested |
+| A6 One customer's payment does not give another customer anything | OK |
+| B1 The same event twice | OK |
+| B2 Two copies at the same instant | OK |
+| B3 Two different events for the same payment | OK |
+| B4 Late delivery | Not tested |
+| B5 Reverse order | OK |
+| B6 Never delivered | Fault |
+| C1 Stop before and after every database step, then redeliver | OK (0 of 60 stop points) |
+| C2 Database unreachable while the app runs | OK |
+| D1 Bank debit pending | Not tested |
+| D2 Bank debit succeeds days later | Not tested |
+| D3 Bank debit fails days later | Not tested |
+| E1 Full refund | Not tested |
+| E2 Partial refund | Not tested |
+| E3 Bank dispute (chargeback) | Not tested |
+| F1 Cancel at the end of the period | OK |
+| F2 Immediate cancellation | Needs decision |
+| F3 Renewal fails | Needs decision |
+| F4 Payment succeeds after failing, access returns | OK |
+| F5 Plan change | OK |
+| G1 Backup restored after a new payment | OK |
+| G2 Backup restored after refunding an older payment | Not tested |
+| G3 Backup restored after credits were used | Not tested |
+| G4 Backup restored after a new customer signed up and paid | Fault |
+| G5 Same customer: old refund and new payment of the same amount | Not tested |
+| G6 Repair: resend everything in order vs. resend payments only | Not tested |
 <!-- /par:speedpy -->
 
 Cases about credits, refunds and bank debits do not apply to an app that only

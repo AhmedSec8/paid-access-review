@@ -79,8 +79,10 @@ BLOCKS = {
 
 def render(text: str, lang: str) -> str:
     for name, fn in BLOCKS.items():
-        pattern = re.compile(rf"(<!-- par:{name} -->\n).*?(\n<!-- /par:{name} -->)", re.S)
-        text = pattern.sub(lambda m: m.group(1) + fn(lang) + m.group(2), text)
+        pattern = re.compile(rf"(<!-- par:{name} -->\n)(?:.*?\n)?(<!-- /par:{name} -->)", re.S)
+        if not pattern.search(text):
+            raise SystemExit(f"marker par:{name} not found")
+        text = pattern.sub(lambda m: m.group(1) + fn(lang) + "\n" + m.group(2), text)
     return text
 
 

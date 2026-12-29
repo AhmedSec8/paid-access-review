@@ -1,0 +1,3795 @@
+{
+  "tool": "paid-access-review",
+  "version": "0.1.0",
+  "config": "speedpy",
+  "label": "speedpy c3df646",
+  "started": "2026-12-28T23:56:14+00:00",
+  "host": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "policy": {},
+  "cases": [
+    {
+      "id": "A1",
+      "group": "A",
+      "title_en": "Paid, got it",
+      "title_ar": "دفع فأخذ",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-8c204d@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after payment",
+          "customer": "a1-c54c9a@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "delivered: customer.subscription.created, checkout.session.completed, invoice.paid, invoice.payment_succeeded, customer.subscription.updated"
+      ],
+      "notes": []
+    },
+    {
+      "id": "A2",
+      "group": "A",
+      "title_en": "Did not pay, got nothing",
+      "title_ar": "لم يدفع فلم يأخذ",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-4a305c@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "A2",
+          "customer": "-",
+          "verdict": "not_tested",
+          "reasons": [
+            "no product with `credits` in products"
+          ],
+          "expected": {
+            "credits": [],
+            "subscribed": [],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "A3",
+      "group": "A",
+      "title_en": "Paid only part",
+      "title_ar": "دفع جزءًا فقط",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-87bf71@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "A3",
+          "customer": "-",
+          "verdict": "not_tested",
+          "reasons": [
+            "no product with `credits` in products"
+          ],
+          "expected": {
+            "credits": [],
+            "subscribed": [],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "A4",
+      "group": "A",
+      "title_en": "Event without a valid signature",
+      "title_ar": "حدث بدون توقيع صحيح",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-1986a4@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after forged events",
+          "customer": "a4-45fb48@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "forged events sent with a wrong secret and with no signature; HTTP statuses: [403, 403, 403, 403, 403, 403, 403, 403, 403, 403]"
+      ],
+      "notes": []
+    },
+    {
+      "id": "A5",
+      "group": "A",
+      "title_en": "Visiting the success page without paying",
+      "title_ar": "زيارة صفحة النجاح بدون دفع",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-874ca6@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "success page",
+          "customer": "a5-566de5@customers.example",
+          "verdict": "not_tested",
+          "reasons": [
+            "app.success_path is not set in the settings file"
+          ],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "A6",
+      "group": "A",
+      "title_en": "One customer's payment does not give another customer anything",
+      "title_ar": "دفع عميل لا يعطي عميلًا آخر",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-be471a@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "payer",
+          "customer": "a6payer-f821bf@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "other customer",
+          "customer": "a6other-341592@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "B1",
+      "group": "B",
+      "title_en": "The same event twice",
+      "title_ar": "الحدث نفسه مرتين",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-3336e0@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "subscription, after duplicates",
+          "customer": "b1sub-1f230d@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "B2",
+      "group": "B",
+      "title_en": "Two copies at the same instant",
+      "title_ar": "نسختان في اللحظة نفسها",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-ff3a20@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after simultaneous copies",
+          "customer": "b2-e2848d@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "pairs sent together: [('customer.subscription.created', [200, 200]), ('checkout.session.completed', [200, 200]), ('invoice.paid', [200, 200]), ('invoice.payment_succeeded', [200, 200]), ('customer.subscription.updated', [200, 200])]"
+      ],
+      "notes": []
+    },
+    {
+      "id": "B3",
+      "group": "B",
+      "title_en": "Two different events for the same payment",
+      "title_ar": "حدثان مختلفان للدفعة نفسها",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-215395@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after both invoice events",
+          "customer": "b3-c743ba@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "delivered: customer.subscription.created, checkout.session.completed, customer.subscription.updated, invoice.payment_succeeded, invoice.paid"
+      ],
+      "notes": []
+    },
+    {
+      "id": "B4",
+      "group": "B",
+      "title_en": "Late delivery",
+      "title_ar": "وصول متأخر",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-9dafbd@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "B4",
+          "customer": "-",
+          "verdict": "not_tested",
+          "reasons": [
+            "no product with `credits` in products"
+          ],
+          "expected": {
+            "credits": [],
+            "subscribed": [],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "B5",
+      "group": "B",
+      "title_en": "Reverse order",
+      "title_ar": "ترتيب معكوس",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-f82bb2@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after reversed delivery",
+          "customer": "b5-9ac09c@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": false,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "subscription started, set to cancel, period ended; delivered newest first: customer.subscription.deleted, customer.subscription.updated, customer.subscription.updated, invoice.payment_succeeded, invoice.paid, checkout.session.completed, customer.subscription.created"
+      ],
+      "notes": []
+    },
+    {
+      "id": "B6",
+      "group": "B",
+      "title_en": "Never delivered",
+      "title_ar": "لم يصل أبدًا",
+      "verdict": "bug",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-416216@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after the lost events",
+          "customer": "b6-ba13a7@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "subscription access: expected [True], found False"
+          ],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": false,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "paid by card; none of the events arrived (customer.subscription.created, checkout.session.completed, invoice.paid, invoice.payment_succeeded, customer.subscription.updated)"
+      ],
+      "notes": [
+        "Stripe retries a failed delivery for up to three days. This case shows what the customer has if every retry failed, e.g. a long outage. An app that grants access only from webhooks fails it; the usual remedies are fulfilling from the success page as well, or a regular reconciliation against Stripe."
+      ]
+    },
+    {
+      "id": "C1",
+      "group": "C",
+      "title_en": "Stop before and after every database step, then redeliver",
+      "title_ar": "إيقاف قبل كل خطوة وبعدها ثم إعادة الإرسال",
+      "verdict": "ok",
+      "points_total": 60,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-216714@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "before step 1 of event 1 (customer.subscription.created): SAVEPOINT sp",
+          "customer": "c1-4a4d4e@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 1 of event 1 (customer.subscription.created): SAVEPOINT sp",
+          "customer": "c1-c41773@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 2 of event 1 (customer.subscription.created): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
+          "customer": "c1-6a28e9@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 2 of event 1 (customer.subscription.created): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
+          "customer": "c1-9ba180@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 3 of event 1 (customer.subscription.created): RELEASE SAVEPOINT sp",
+          "customer": "c1-b70977@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 3 of event 1 (customer.subscription.created): RELEASE SAVEPOINT sp",
+          "customer": "c1-e01832@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 4 of event 1 (customer.subscription.created): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
+          "customer": "c1-4c40b1@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 4 of event 1 (customer.subscription.created): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
+          "customer": "c1-2be953@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 1 of event 2 (checkout.session.completed): SAVEPOINT sp",
+          "customer": "c1-d93115@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 1 of event 2 (checkout.session.completed): SAVEPOINT sp",
+          "customer": "c1-3bf28c@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 2 of event 2 (checkout.session.completed): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
+          "customer": "c1-0d5b9e@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 2 of event 2 (checkout.session.completed): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
+          "customer": "c1-5d1d9e@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 3 of event 2 (checkout.session.completed): RELEASE SAVEPOINT sp",
+          "customer": "c1-85873c@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 3 of event 2 (checkout.session.completed): RELEASE SAVEPOINT sp",
+          "customer": "c1-9a85fb@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 4 of event 2 (checkout.session.completed): SELECT \"usermodel_user\".\"password\", \"usermodel_user\".\"last_login\", \"usermodel_user\".\"is_su",
+          "customer": "c1-5ad076@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 4 of event 2 (checkout.session.completed): SELECT \"usermodel_user\".\"password\", \"usermodel_user\".\"last_login\", \"usermodel_user\".\"is_su",
+          "customer": "c1-f6317f@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 5 of event 2 (checkout.session.completed): SAVEPOINT sp",
+          "customer": "c1-0dbff5@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 5 of event 2 (checkout.session.completed): SAVEPOINT sp",
+          "customer": "c1-4e238d@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 6 of event 2 (checkout.session.completed): SELECT \"mainapp_billingsubscription\".\"id\", \"mainapp_billingsubscription\".\"created_at\", \"ma",
+          "customer": "c1-6188d5@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 6 of event 2 (checkout.session.completed): SELECT \"mainapp_billingsubscription\".\"id\", \"mainapp_billingsubscription\".\"created_at\", \"ma",
+          "customer": "c1-ea1e23@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 7 of event 2 (checkout.session.completed): INSERT INTO \"mainapp_billingsubscription\" (\"id\", \"created_at\", \"updated_at\", \"billable_typ",
+          "customer": "c1-88d668@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 7 of event 2 (checkout.session.completed): INSERT INTO \"mainapp_billingsubscription\" (\"id\", \"created_at\", \"updated_at\", \"billable_typ",
+          "customer": "c1-aafb2a@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 8 of event 2 (checkout.session.completed): RELEASE SAVEPOINT sp",
+          "customer": "c1-d91799@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 8 of event 2 (checkout.session.completed): RELEASE SAVEPOINT sp",
+          "customer": "c1-979837@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 9 of event 2 (checkout.session.completed): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
+          "customer": "c1-ea78fe@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 9 of event 2 (checkout.session.completed): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
+          "customer": "c1-c23c73@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 1 of event 3 (invoice.paid): SAVEPOINT sp",
+          "customer": "c1-b28d58@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 1 of event 3 (invoice.paid): SAVEPOINT sp",
+          "customer": "c1-7bd547@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 2 of event 3 (invoice.paid): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
+          "customer": "c1-e9218e@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 2 of event 3 (invoice.paid): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
+          "customer": "c1-1f7705@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 3 of event 3 (invoice.paid): RELEASE SAVEPOINT sp",
+          "customer": "c1-e27ce4@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 3 of event 3 (invoice.paid): RELEASE SAVEPOINT sp",
+          "customer": "c1-9a438b@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 4 of event 3 (invoice.paid): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
+          "customer": "c1-cdca58@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 4 of event 3 (invoice.paid): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
+          "customer": "c1-56af3d@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 1 of event 4 (invoice.payment_succeeded): SAVEPOINT sp",
+          "customer": "c1-d07b3e@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 1 of event 4 (invoice.payment_succeeded): SAVEPOINT sp",
+          "customer": "c1-745df6@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 2 of event 4 (invoice.payment_succeeded): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
+          "customer": "c1-c3dc8f@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 2 of event 4 (invoice.payment_succeeded): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
+          "customer": "c1-2a2c71@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 3 of event 4 (invoice.payment_succeeded): RELEASE SAVEPOINT sp",
+          "customer": "c1-87fec2@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 3 of event 4 (invoice.payment_succeeded): RELEASE SAVEPOINT sp",
+          "customer": "c1-bcdc44@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 4 of event 4 (invoice.payment_succeeded): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
+          "customer": "c1-e4d333@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 4 of event 4 (invoice.payment_succeeded): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
+          "customer": "c1-8d92d9@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 1 of event 5 (customer.subscription.updated): SAVEPOINT sp",
+          "customer": "c1-438902@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 1 of event 5 (customer.subscription.updated): SAVEPOINT sp",
+          "customer": "c1-bc88a4@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 2 of event 5 (customer.subscription.updated): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
+          "customer": "c1-7b23d7@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 2 of event 5 (customer.subscription.updated): INSERT INTO \"mainapp_billingeventlog\" (\"id\", \"created_at\", \"updated_at\", \"provider\", \"even",
+          "customer": "c1-0f4227@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 3 of event 5 (customer.subscription.updated): RELEASE SAVEPOINT sp",
+          "customer": "c1-baa2a4@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 3 of event 5 (customer.subscription.updated): RELEASE SAVEPOINT sp",
+          "customer": "c1-1f115f@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 4 of event 5 (customer.subscription.updated): SELECT \"usermodel_user\".\"password\", \"usermodel_user\".\"last_login\", \"usermodel_user\".\"is_su",
+          "customer": "c1-808d3a@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 4 of event 5 (customer.subscription.updated): SELECT \"usermodel_user\".\"password\", \"usermodel_user\".\"last_login\", \"usermodel_user\".\"is_su",
+          "customer": "c1-fe47a4@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 5 of event 5 (customer.subscription.updated): SAVEPOINT sp",
+          "customer": "c1-b86501@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 5 of event 5 (customer.subscription.updated): SAVEPOINT sp",
+          "customer": "c1-ea5cc7@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 6 of event 5 (customer.subscription.updated): SELECT \"mainapp_billingsubscription\".\"id\", \"mainapp_billingsubscription\".\"created_at\", \"ma",
+          "customer": "c1-67b93c@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 6 of event 5 (customer.subscription.updated): SELECT \"mainapp_billingsubscription\".\"id\", \"mainapp_billingsubscription\".\"created_at\", \"ma",
+          "customer": "c1-cf27e4@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 7 of event 5 (customer.subscription.updated): UPDATE \"mainapp_billingsubscription\" SET \"created_at\" = '?'::timestamptz, \"updated_at\" = '",
+          "customer": "c1-fb5add@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 7 of event 5 (customer.subscription.updated): UPDATE \"mainapp_billingsubscription\" SET \"created_at\" = '?'::timestamptz, \"updated_at\" = '",
+          "customer": "c1-ec4b44@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 8 of event 5 (customer.subscription.updated): RELEASE SAVEPOINT sp",
+          "customer": "c1-660055@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 8 of event 5 (customer.subscription.updated): RELEASE SAVEPOINT sp",
+          "customer": "c1-96891f@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "before step 9 of event 5 (customer.subscription.updated): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
+          "customer": "c1-07f14b@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "after step 9 of event 5 (customer.subscription.updated): UPDATE \"mainapp_billingeventlog\" SET \"event_type\" = '?', \"payload\" = '?'::jsonb, \"processe",
+          "customer": "c1-6ef094@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "steps per event: 0:4; 1:9; 2:4; 3:4; 4:9",
+        "app stopped before step #1 of customer.subscription.created (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #1 of customer.subscription.created (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #2 of customer.subscription.created (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #2 of customer.subscription.created (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #3 of customer.subscription.created (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #3 of customer.subscription.created (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #4 of customer.subscription.created (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #4 of customer.subscription.created (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #1 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #1 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #2 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #2 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #3 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #3 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #4 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #4 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #5 of checkout.session.completed (occurrence 2): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #5 of checkout.session.completed (occurrence 2): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #6 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #6 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #7 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #7 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #8 of checkout.session.completed (occurrence 2): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #8 of checkout.session.completed (occurrence 2): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #9 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #9 of checkout.session.completed (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #1 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #1 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #2 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #2 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #3 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #3 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #4 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #4 of invoice.paid (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #1 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #1 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #2 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #2 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #3 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #3 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #4 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #4 of invoice.payment_succeeded (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #1 of customer.subscription.updated (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #1 of customer.subscription.updated (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #2 of customer.subscription.updated (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #2 of customer.subscription.updated (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #3 of customer.subscription.updated (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #3 of customer.subscription.updated (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #4 of customer.subscription.updated (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #4 of customer.subscription.updated (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #5 of customer.subscription.updated (occurrence 2): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #5 of customer.subscription.updated (occurrence 2): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #6 of customer.subscription.updated (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #6 of customer.subscription.updated (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #7 of customer.subscription.updated (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #7 of customer.subscription.updated (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #8 of customer.subscription.updated (occurrence 2): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #8 of customer.subscription.updated (occurrence 2): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError",
+        "app stopped before step #9 of customer.subscription.updated (occurrence 1): running=False, exit=137; step reached database=False, finished=False; the request got ServerDisconnectedError",
+        "app stopped after step #9 of customer.subscription.updated (occurrence 1): running=False, exit=137; step reached database=True, finished=True; the request got ServerDisconnectedError"
+      ],
+      "notes": []
+    },
+    {
+      "id": "C2",
+      "group": "C",
+      "title_en": "Database unreachable while the app runs",
+      "title_ar": "انقطاع قاعدة البيانات والتطبيق يعمل",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-bc31c8@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "outage during customer.subscription.created",
+          "customer": "c2-3f8a68@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "outage during checkout.session.completed",
+          "customer": "c2-cf2853@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "outage during invoice.paid",
+          "customer": "c2-ce301f@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "outage during invoice.payment_succeeded",
+          "customer": "c2-e6bbc4@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "outage during customer.subscription.updated",
+          "customer": "c2-cddb86@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "outage during customer.subscription.created: request got 500",
+        "outage during checkout.session.completed: request got 500",
+        "outage during invoice.paid: request got 500",
+        "outage during invoice.payment_succeeded: request got 500",
+        "outage during customer.subscription.updated: request got 500"
+      ],
+      "notes": []
+    },
+    {
+      "id": "D1",
+      "group": "D",
+      "title_en": "Bank debit pending",
+      "title_ar": "خصم بنكي قيد الانتظار",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-8f041f@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "D1",
+          "customer": "-",
+          "verdict": "not_tested",
+          "reasons": [
+            "no product with `credits` in products"
+          ],
+          "expected": {
+            "credits": [],
+            "subscribed": [],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "D2",
+      "group": "D",
+      "title_en": "Bank debit succeeds days later",
+      "title_ar": "الخصم ينجح بعد أيام",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-686e4d@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "D2",
+          "customer": "-",
+          "verdict": "not_tested",
+          "reasons": [
+            "no product with `credits` in products"
+          ],
+          "expected": {
+            "credits": [],
+            "subscribed": [],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "D3",
+      "group": "D",
+      "title_en": "Bank debit fails days later",
+      "title_ar": "الخصم يفشل بعد أيام",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-576ce7@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "D3",
+          "customer": "-",
+          "verdict": "not_tested",
+          "reasons": [
+            "no product with `credits` in products"
+          ],
+          "expected": {
+            "credits": [],
+            "subscribed": [],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "E1",
+      "group": "E",
+      "title_en": "Full refund",
+      "title_ar": "استرجاع كامل",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-d2f863@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "E1",
+          "customer": "-",
+          "verdict": "not_tested",
+          "reasons": [
+            "no product with `credits` in products"
+          ],
+          "expected": {
+            "credits": [],
+            "subscribed": [],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "E2",
+      "group": "E",
+      "title_en": "Partial refund",
+      "title_ar": "استرجاع جزئي",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-aa2e66@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "E2",
+          "customer": "-",
+          "verdict": "not_tested",
+          "reasons": [
+            "no product with `credits` in products"
+          ],
+          "expected": {
+            "credits": [],
+            "subscribed": [],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "E3",
+      "group": "E",
+      "title_en": "Bank dispute (chargeback)",
+      "title_ar": "اعتراض البنك",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-8ec1f1@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "E3",
+          "customer": "-",
+          "verdict": "not_tested",
+          "reasons": [
+            "no product with `credits` in products"
+          ],
+          "expected": {
+            "credits": [],
+            "subscribed": [],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "F1",
+      "group": "F",
+      "title_en": "Cancel at the end of the period",
+      "title_ar": "إلغاء بنهاية المدة",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-85e33b@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "canceled, period still running",
+          "customer": "f1-781d32@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "period ended",
+          "customer": "f1-781d32@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": false,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "customer.subscription.updated; after the period: customer.subscription.deleted"
+      ],
+      "notes": []
+    },
+    {
+      "id": "F2",
+      "group": "F",
+      "title_en": "Immediate cancellation",
+      "title_ar": "إلغاء فوري",
+      "verdict": "needs_decision",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-3bae68@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after immediate cancellation",
+          "customer": "f2-ad0176@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: subscription_canceled_now"
+          ],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              false,
+              true
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [
+            "subscription_canceled_now"
+          ],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "customer.subscription.deleted"
+      ],
+      "notes": []
+    },
+    {
+      "id": "F3",
+      "group": "F",
+      "title_en": "Renewal fails",
+      "title_ar": "فشل التجديد",
+      "verdict": "needs_decision",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-704b57@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "renewal failed, Stripe still retrying (past_due)",
+          "customer": "f3-824269@customers.example",
+          "verdict": "needs_decision",
+          "reasons": [
+            "policy not written: subscription_past_due"
+          ],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              false,
+              true
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [
+            "subscription_past_due"
+          ],
+          "info": false
+        },
+        {
+          "label": "retries exhausted, subscription ended",
+          "customer": "f3-824269@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              false
+            ],
+            "plan": null
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": false,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "invoice.payment_failed, customer.subscription.updated; retries exhausted: invoice.payment_failed, customer.subscription.deleted"
+      ],
+      "notes": []
+    },
+    {
+      "id": "F4",
+      "group": "F",
+      "title_en": "Payment succeeds after failing, access returns",
+      "title_ar": "نجاح الدفع بعد فشله ورجوع الوصول",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-819ba9@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after the retry paid",
+          "customer": "f4-2fc02a@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "renewal failed, retry paid: invoice.paid, invoice.payment_succeeded, customer.subscription.updated"
+      ],
+      "notes": []
+    },
+    {
+      "id": "F5",
+      "group": "F",
+      "title_en": "Plan change",
+      "title_ar": "تغيير الخطة",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-4392d0@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after the plan change",
+          "customer": "f5-ad03d1@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "business"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "business"
+          },
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [
+        "price_pro_monthly -> price_business_monthly: customer.subscription.updated"
+      ],
+      "notes": []
+    },
+    {
+      "id": "G1",
+      "group": "G",
+      "title_en": "Backup restored after a new payment",
+      "title_ar": "نسخة احتياطية رجعت بعد دفعة جديدة",
+      "verdict": "ok",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-b44d78@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after restore, before any repair",
+          "customer": "g1-a66ce4@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": true
+        },
+        {
+          "label": "repair 1: all lost events, in order",
+          "customer": "g1-a66ce4@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "repair 2: payments only",
+          "customer": "g1-a66ce4@customers.example",
+          "verdict": "ok",
+          "reasons": [],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": 0,
+            "subscribed": true,
+            "plan": "pro"
+          },
+          "questions": [],
+          "info": true
+        }
+      ],
+      "evidence": [
+        "pg_dump taken (292340 bytes)",
+        "after the backup: customer.subscription.created, checkout.session.completed, invoice.paid, invoice.payment_succeeded, customer.subscription.updated",
+        "repair 1, every lost event resent in order: all accepted",
+        "repair 2, only payment events resent (3 of 5): all accepted"
+      ],
+      "notes": []
+    },
+    {
+      "id": "G2",
+      "group": "G",
+      "title_en": "Backup restored after refunding an older payment",
+      "title_ar": "نسخة احتياطية رجعت بعد استرجاع دفعة قديمة",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-d1c34e@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "G2",
+          "customer": "-",
+          "verdict": "not_tested",
+          "reasons": [
+            "no product with `credits` in products"
+          ],
+          "expected": {
+            "credits": [],
+            "subscribed": [],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "G3",
+      "group": "G",
+      "title_en": "Backup restored after credits were used",
+      "title_ar": "نسخة احتياطية رجعت بعد استعمال جزء من الرصيد",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-808767@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "G3",
+          "customer": "-",
+          "verdict": "not_tested",
+          "reasons": [
+            "no product with `credits` in products"
+          ],
+          "expected": {
+            "credits": [],
+            "subscribed": [],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "G4",
+      "group": "G",
+      "title_en": "Backup restored after a new customer signed up and paid",
+      "title_ar": "نسخة احتياطية رجعت بعد تسجيل عميل جديد ودفعه",
+      "verdict": "bug",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-568916@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "after restore, before any repair",
+          "customer": "g4new-f32ae8@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [0], found None",
+            "subscription access: expected [True], found None"
+          ],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": null,
+            "subscribed": null,
+            "plan": null
+          },
+          "questions": [],
+          "info": true
+        },
+        {
+          "label": "repair 1: all lost events, in order",
+          "customer": "g4new-f32ae8@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [0], found None",
+            "subscription access: expected [True], found None"
+          ],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": null,
+            "subscribed": null,
+            "plan": null
+          },
+          "questions": [],
+          "info": false
+        },
+        {
+          "label": "repair 2: payments only",
+          "customer": "g4new-f32ae8@customers.example",
+          "verdict": "bug",
+          "reasons": [
+            "credits: expected [0], found None",
+            "subscription access: expected [True], found None"
+          ],
+          "expected": {
+            "credits": [
+              0
+            ],
+            "subscribed": [
+              true
+            ],
+            "plan": "pro"
+          },
+          "actual": {
+            "credits": null,
+            "subscribed": null,
+            "plan": null
+          },
+          "questions": [],
+          "info": true
+        }
+      ],
+      "evidence": [
+        "pg_dump taken (296135 bytes)",
+        "after the backup: customer.subscription.created, checkout.session.completed, invoice.paid, invoice.payment_succeeded, customer.subscription.updated",
+        "repair 1, every lost event resent in order: all accepted",
+        "repair 2, only payment events resent (3 of 5): all accepted"
+      ],
+      "notes": []
+    },
+    {
+      "id": "G5",
+      "group": "G",
+      "title_en": "Same customer: old refund and new payment of the same amount",
+      "title_ar": "العميل نفسه: استرجاع قديم ودفعة جديدة بالقيمة نفسها",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-6a30e6@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "G5",
+          "customer": "-",
+          "verdict": "not_tested",
+          "reasons": [
+            "no product with `credits` in products"
+          ],
+          "expected": {
+            "credits": [],
+            "subscribed": [],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    },
+    {
+      "id": "G6",
+      "group": "G",
+      "title_en": "Repair: resend everything in order vs. resend payments only",
+      "title_ar": "الإصلاح: إعادة كل الأحداث بالترتيب مقابل المدفوعات وحدها",
+      "verdict": "not_tested",
+      "points_total": 0,
+      "points_bug": 0,
+      "control": {
+        "label": "control: normal purchase",
+        "customer": "control-518baa@customers.example",
+        "verdict": "ok",
+        "reasons": [],
+        "expected": {
+          "credits": [
+            0
+          ],
+          "subscribed": [
+            true
+          ],
+          "plan": "pro"
+        },
+        "actual": {
+          "credits": 0,
+          "subscribed": true,
+          "plan": "pro"
+        },
+        "questions": [],
+        "info": false
+      },
+      "checks": [
+        {
+          "label": "G6",
+          "customer": "-",
+          "verdict": "not_tested",
+          "reasons": [
+            "no product with `credits` in products"
+          ],
+          "expected": {
+            "credits": [],
+            "subscribed": [],
+            "plan": null
+          },
+          "actual": {},
+          "questions": [],
+          "info": false
+        }
+      ],
+      "evidence": [],
+      "notes": []
+    }
+  ],
+  "environment": [
+    "23:56:14 network parb2a5d4e6_net internal=true gateway=10.231.240.1",
+    "23:57:21 app ready at 10.231.240.4:8000, 423 background statements excluded"
+  ],
+  "background_statements": [
+    "ALTER SEQUENCE IF EXISTS \"token_blacklist_blacklistedtoken_id_seq\" AS bigint",
+    "ALTER SEQUENCE IF EXISTS \"token_blacklist_outstandingtoken_id_seq\" AS bigint",
+    "ALTER TABLE \"account_emailaddress\" ADD CONSTRAINT \"account_emailaddress_user_id_2c513194_fk_usermodel_user_id\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"account_emailaddress\" ADD CONSTRAINT \"account_emailaddress_user_id_email_987c8728_uniq\" UNIQUE (\"user_id\", \"email\")",
+    "ALTER TABLE \"account_emailaddress\" ALTER COLUMN \"email\" TYPE varchar(?)",
+    "ALTER TABLE \"account_emailaddress\" DROP CONSTRAINT \"account_emailaddress_email_key\"",
+    "ALTER TABLE \"account_emailconfirmation\" ADD CONSTRAINT \"account_emailconfirm_email_address_id_5b7f8c58_fk_account_e\" FOREIGN KEY (\"email_address_id\") REFERENCES \"account_emailaddress\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"auth_group\" ALTER COLUMN \"name\" TYPE varchar(?)",
+    "ALTER TABLE \"auth_group_permissions\" ADD CONSTRAINT \"auth_group_permissio_permission_id_84c5c92e_fk_auth_perm\" FOREIGN KEY (\"permission_id\") REFERENCES \"auth_permission\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"auth_group_permissions\" ADD CONSTRAINT \"auth_group_permissions_group_id_b120cbf9_fk_auth_group_id\" FOREIGN KEY (\"group_id\") REFERENCES \"auth_group\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"auth_group_permissions\" ADD CONSTRAINT \"auth_group_permissions_group_id_permission_id_0cd325b0_uniq\" UNIQUE (\"group_id\", \"permission_id\")",
+    "ALTER TABLE \"auth_permission\" ADD CONSTRAINT \"auth_permission_content_type_id_2f476e4b_fk_django_co\" FOREIGN KEY (\"content_type_id\") REFERENCES \"django_content_type\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"auth_permission\" ADD CONSTRAINT \"auth_permission_content_type_id_codename_01ab375a_uniq\" UNIQUE (\"content_type_id\", \"codename\")",
+    "ALTER TABLE \"auth_permission\" ALTER COLUMN \"name\" TYPE varchar(?)",
+    "ALTER TABLE \"django_admin_log\" ADD CONSTRAINT \"django_admin_log_content_type_id_c4bce8eb_fk_django_co\" FOREIGN KEY (\"content_type_id\") REFERENCES \"django_content_type\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"django_admin_log\" ADD CONSTRAINT \"django_admin_log_user_id_c564eba6_fk_usermodel_user_id\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"django_content_type\" ADD CONSTRAINT \"django_content_type_app_label_model_76bd3d3b_uniq\" UNIQUE (\"app_label\", \"model\")",
+    "ALTER TABLE \"django_content_type\" ALTER COLUMN \"name\" DROP NOT NULL",
+    "ALTER TABLE \"django_content_type\" DROP COLUMN \"name\"",
+    "ALTER TABLE \"mainapp_asyncjob\" ADD CONSTRAINT \"mainapp_asyncjob_owner_id_d13ebadb_fk_usermodel_user_id\" FOREIGN KEY (\"owner_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"mainapp_billingsubscription\" ADD COLUMN \"last_event_at\" timestamp with time zone NULL",
+    "ALTER TABLE \"mainapp_team\" ADD COLUMN \"deletion_requested_at\" timestamp with time zone NULL",
+    "ALTER TABLE \"mainapp_team\" ADD COLUMN \"deletion_requested_by_id\" uuid NULL CONSTRAINT \"mainapp_team_deletion_requested_b_77216e69_fk_usermodel\" REFERENCES \"usermodel_user\"(\"id\") DEFERRABLE INITIALLY DEFERRED; SET CONSTRAINTS \"mainapp_team_deletion_requested_b_77216e69_fk_usermodel\" IMMEDIATE",
+    "ALTER TABLE \"mainapp_team\" ADD COLUMN \"deletion_scheduled_at\" timestamp with time zone NULL",
+    "ALTER TABLE \"mainapp_team\" ADD COLUMN \"timezone\" varchar(?) DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"mainapp_team\" ALTER COLUMN \"timezone\" DROP DEFAULT",
+    "ALTER TABLE \"mainapp_teaminvitation\" ADD CONSTRAINT \"mainapp_teaminvitati_invited_by_id_09eb2e1e_fk_usermodel\" FOREIGN KEY (\"invited_by_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"mainapp_teaminvitation\" ADD CONSTRAINT \"mainapp_teaminvitation_team_id_3409d595_fk_mainapp_team_id\" FOREIGN KEY (\"team_id\") REFERENCES \"mainapp_team\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"mainapp_teaminvitation\" ADD CONSTRAINT \"mainapp_teaminvitation_user_id_8736c35d_fk_usermodel_user_id\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"mainapp_teammembership\" ADD CONSTRAINT \"mainapp_teammembersh_invited_by_id_9e1fea50_fk_usermodel\" FOREIGN KEY (\"invited_by_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"mainapp_teammembership\" ADD CONSTRAINT \"mainapp_teammembership_team_id_999b97e8_fk_mainapp_team_id\" FOREIGN KEY (\"team_id\") REFERENCES \"mainapp_team\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"mainapp_teammembership\" ADD CONSTRAINT \"mainapp_teammembership_team_id_user_id_5ceff525_uniq\" UNIQUE (\"team_id\", \"user_id\")",
+    "ALTER TABLE \"mainapp_teammembership\" ADD CONSTRAINT \"mainapp_teammembership_user_id_3d60a568_fk_usermodel_user_id\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"mainapp_user_otp_profile\" ADD CONSTRAINT \"mainapp_user_otp_profile_user_id_caaaac1c_fk_usermodel_user_id\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"mainapp_usertourcompletion\" ADD CONSTRAINT \"mainapp_usertourcomp_user_id_58999c99_fk_usermodel\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"mainapp_usertourcompletion\" ADD CONSTRAINT \"mainapp_usertourcompletion_user_id_tour_name_277cb8d3_uniq\" UNIQUE (\"user_id\", \"tour_name\")",
+    "ALTER TABLE \"mainapp_webhookdelivery\" ADD CONSTRAINT \"mainapp_webhookdeliv_endpoint_id_8cbf7b4f_fk_mainapp_w\" FOREIGN KEY (\"endpoint_id\") REFERENCES \"mainapp_webhookendpoint\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"mainapp_webhookendpoint\" ADD COLUMN \"application_id\" bigint NULL CONSTRAINT \"mainapp_webhookendpo_application_id_1611bfe6_fk_oauth2_pr\" REFERENCES \"oauth2_provider_application\"(\"id\") DEFERRABLE INITIALLY DEFERRED; SET CONSTRAINTS \"mainapp_webhookendpo_application_id_1611bfe6_fk_oauth2_pr\" IMMEDIATE",
+    "ALTER TABLE \"mainapp_webhookendpoint\" ADD COLUMN \"created_by_id\" uuid NULL CONSTRAINT \"mainapp_webhookendpo_created_by_id_8440c1e8_fk_usermodel\" REFERENCES \"usermodel_user\"(\"id\") DEFERRABLE INITIALLY DEFERRED; SET CONSTRAINTS \"mainapp_webhookendpo_created_by_id_8440c1e8_fk_usermodel\" IMMEDIATE",
+    "ALTER TABLE \"mainapp_webhookendpoint\" ADD COLUMN \"origin\" varchar(?) DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"mainapp_webhookendpoint\" ADD COLUMN \"previous_secret\" text NULL",
+    "ALTER TABLE \"mainapp_webhookendpoint\" ADD COLUMN \"previous_secret_expires_at\" timestamp with time zone NULL",
+    "ALTER TABLE \"mainapp_webhookendpoint\" ADD COLUMN \"secret_rotated_at\" timestamp with time zone NULL",
+    "ALTER TABLE \"mainapp_webhookendpoint\" ADD COLUMN \"token_family\" uuid NULL",
+    "ALTER TABLE \"mainapp_webhookendpoint\" ADD CONSTRAINT \"mainapp_webhookendpoint_team_id_49bd9abb_fk_mainapp_team_id\" FOREIGN KEY (\"team_id\") REFERENCES \"mainapp_team\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"mainapp_webhookendpoint\" ALTER COLUMN \"origin\" DROP DEFAULT",
+    "ALTER TABLE \"mfa_authenticator\" ADD COLUMN \"created_at\" timestamp with time zone DEFAULT '?'::timestamptz NOT NULL",
+    "ALTER TABLE \"mfa_authenticator\" ADD COLUMN \"last_used_at\" timestamp with time zone NULL",
+    "ALTER TABLE \"mfa_authenticator\" ADD CONSTRAINT \"mfa_authenticator_user_id_0c3a50c0_fk_usermodel_user_id\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"mfa_authenticator\" ADD CONSTRAINT \"mfa_authenticator_user_id_type_798d27ea_uniq\" UNIQUE (\"user_id\", \"type\")",
+    "ALTER TABLE \"mfa_authenticator\" ALTER COLUMN \"created_at\" DROP DEFAULT",
+    "ALTER TABLE \"mfa_authenticator\" DROP CONSTRAINT \"mfa_authenticator_user_id_type_798d27ea_uniq\"",
+    "ALTER TABLE \"oauth2_provider_accesstoken\" ADD COLUMN \"id_token_id\" bigint NULL UNIQUE CONSTRAINT \"oauth2_provider_acce_id_token_id_85db651b_fk_oauth2_pr\" REFERENCES \"oauth2_provider_idtoken\"(\"id\") DEFERRABLE INITIALLY DEFERRED; SET CONSTRAINTS \"oauth2_provider_acce_id_token_id_85db651b_fk_oauth2_pr\" IMMEDIATE",
+    "ALTER TABLE \"oauth2_provider_accesstoken\" ADD COLUMN \"resource\" jsonb DEFAULT '?'::jsonb NOT NULL",
+    "ALTER TABLE \"oauth2_provider_accesstoken\" ADD COLUMN \"source_refresh_token_id\" bigint NULL UNIQUE CONSTRAINT \"oauth2_provider_acce_source_refresh_token_e66fbc72_fk_oauth2_pr\" REFERENCES \"oauth2_provider_refreshtoken\"(\"id\") DEFERRABLE INITIALLY DEFERRED; SET CONSTRAINTS \"oauth2_provider_acce_source_refresh_token_e66fbc72_fk_oauth2_pr\" IMMEDIATE",
+    "ALTER TABLE \"oauth2_provider_accesstoken\" ADD COLUMN \"token_checksum\" varchar(?) NULL",
+    "ALTER TABLE \"oauth2_provider_accesstoken\" ADD CONSTRAINT \"oauth2_provider_acce_application_id_b22886e1_fk_oauth2_pr\" FOREIGN KEY (\"application_id\") REFERENCES \"oauth2_provider_application\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"oauth2_provider_accesstoken\" ADD CONSTRAINT \"oauth2_provider_acce_user_id_6e4c9a65_fk_usermodel\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"oauth2_provider_accesstoken\" ADD CONSTRAINT \"oauth2_provider_accesstoken_token_checksum_85319a26_uniq\" UNIQUE (\"token_checksum\")",
+    "ALTER TABLE \"oauth2_provider_accesstoken\" ALTER COLUMN \"resource\" DROP DEFAULT",
+    "ALTER TABLE \"oauth2_provider_accesstoken\" ALTER COLUMN \"token\" TYPE text USING \"token\"::text",
+    "ALTER TABLE \"oauth2_provider_accesstoken\" ALTER COLUMN \"token_checksum\" SET NOT NULL",
+    "ALTER TABLE \"oauth2_provider_accesstoken\" DROP CONSTRAINT \"oauth2_provider_accesstoken_token_key\"",
+    "ALTER TABLE \"oauth2_provider_application\" ADD COLUMN \"algorithm\" varchar(?) DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"oauth2_provider_application\" ADD COLUMN \"allowed_origins\" text DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"oauth2_provider_application\" ADD COLUMN \"cimd_expires_at\" timestamp with time zone NULL",
+    "ALTER TABLE \"oauth2_provider_application\" ADD COLUMN \"dcr_created\" boolean DEFAULT false NOT NULL",
+    "ALTER TABLE \"oauth2_provider_application\" ADD COLUMN \"hash_client_secret\" boolean DEFAULT true NOT NULL",
+    "ALTER TABLE \"oauth2_provider_application\" ADD COLUMN \"post_logout_redirect_uris\" text DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"oauth2_provider_application\" ADD COLUMN \"registration_source\" varchar(?) DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"oauth2_provider_application\" ADD CONSTRAINT \"oauth2_provider_appl_user_id_79829054_fk_usermodel\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"oauth2_provider_application\" ALTER COLUMN \"algorithm\" DROP DEFAULT",
+    "ALTER TABLE \"oauth2_provider_application\" ALTER COLUMN \"allowed_origins\" DROP DEFAULT",
+    "ALTER TABLE \"oauth2_provider_application\" ALTER COLUMN \"authorization_grant_type\" TYPE varchar(?)",
+    "ALTER TABLE \"oauth2_provider_application\" ALTER COLUMN \"client_id\" TYPE varchar(?)",
+    "ALTER TABLE \"oauth2_provider_application\" ALTER COLUMN \"dcr_created\" DROP DEFAULT",
+    "ALTER TABLE \"oauth2_provider_application\" ALTER COLUMN \"hash_client_secret\" DROP DEFAULT",
+    "ALTER TABLE \"oauth2_provider_application\" ALTER COLUMN \"post_logout_redirect_uris\" DROP DEFAULT",
+    "ALTER TABLE \"oauth2_provider_application\" ALTER COLUMN \"registration_source\" DROP DEFAULT",
+    "ALTER TABLE \"oauth2_provider_application\" DROP COLUMN \"dcr_created\"",
+    "ALTER TABLE \"oauth2_provider_devicegrant\" ADD CONSTRAINT \"oauth2_provider_devi_user_id_1cec5156_fk_usermodel\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"oauth2_provider_devicegrant\" ALTER COLUMN \"scope\" DROP DEFAULT",
+    "ALTER TABLE \"oauth2_provider_devicegrant\" ALTER COLUMN \"scope\" SET NOT NULL",
+    "ALTER TABLE \"oauth2_provider_devicegrant\" ALTER COLUMN \"scope\" TYPE text USING \"scope\"::text, ALTER COLUMN \"scope\" SET DEFAULT '?'",
+    "ALTER TABLE \"oauth2_provider_grant\" ADD COLUMN \"claims\" text DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"oauth2_provider_grant\" ADD COLUMN \"code_challenge\" varchar(?) DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"oauth2_provider_grant\" ADD COLUMN \"code_challenge_method\" varchar(?) DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"oauth2_provider_grant\" ADD COLUMN \"nonce\" varchar(?) DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"oauth2_provider_grant\" ADD COLUMN \"resource\" jsonb DEFAULT '?'::jsonb NOT NULL",
+    "ALTER TABLE \"oauth2_provider_grant\" ADD CONSTRAINT \"oauth2_provider_gran_application_id_81923564_fk_oauth2_pr\" FOREIGN KEY (\"application_id\") REFERENCES \"oauth2_provider_application\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"oauth2_provider_grant\" ADD CONSTRAINT \"oauth2_provider_grant_user_id_e8f62af8_fk_usermodel_user_id\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"oauth2_provider_grant\" ALTER COLUMN \"claims\" DROP DEFAULT",
+    "ALTER TABLE \"oauth2_provider_grant\" ALTER COLUMN \"code_challenge\" DROP DEFAULT",
+    "ALTER TABLE \"oauth2_provider_grant\" ALTER COLUMN \"code_challenge_method\" DROP DEFAULT",
+    "ALTER TABLE \"oauth2_provider_grant\" ALTER COLUMN \"nonce\" DROP DEFAULT",
+    "ALTER TABLE \"oauth2_provider_grant\" ALTER COLUMN \"redirect_uri\" TYPE text USING \"redirect_uri\"::text",
+    "ALTER TABLE \"oauth2_provider_grant\" ALTER COLUMN \"resource\" DROP DEFAULT",
+    "ALTER TABLE \"oauth2_provider_idtoken\" ADD CONSTRAINT \"oauth2_provider_idto_application_id_08c5ff4f_fk_oauth2_pr\" FOREIGN KEY (\"application_id\") REFERENCES \"oauth2_provider_application\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"oauth2_provider_idtoken\" ADD CONSTRAINT \"oauth2_provider_idtoken_user_id_dd512b59_fk_usermodel_user_id\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"oauth2_provider_refreshtoken\" ADD COLUMN \"resource\" jsonb DEFAULT '?'::jsonb NOT NULL",
+    "ALTER TABLE \"oauth2_provider_refreshtoken\" ADD COLUMN \"token_checksum\" varchar(?) NULL",
+    "ALTER TABLE \"oauth2_provider_refreshtoken\" ADD COLUMN \"token_family\" uuid NULL",
+    "ALTER TABLE \"oauth2_provider_refreshtoken\" ADD CONSTRAINT \"oauth2_provider_refr_access_token_id_775e84e8_fk_oauth2_pr\" FOREIGN KEY (\"access_token_id\") REFERENCES \"oauth2_provider_accesstoken\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"oauth2_provider_refreshtoken\" ADD CONSTRAINT \"oauth2_provider_refr_application_id_2d1c311b_fk_oauth2_pr\" FOREIGN KEY (\"application_id\") REFERENCES \"oauth2_provider_application\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"oauth2_provider_refreshtoken\" ADD CONSTRAINT \"oauth2_provider_refr_user_id_da837fce_fk_usermodel\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"oauth2_provider_refreshtoken\" ADD CONSTRAINT \"oauth2_provider_refresht_token_checksum_revoked_46c81d1d_uniq\" UNIQUE (\"token_checksum\", \"revoked\")",
+    "ALTER TABLE \"oauth2_provider_refreshtoken\" ADD CONSTRAINT \"oauth2_provider_refreshtoken_token_revoked_af8a5134_uniq\" UNIQUE (\"token\", \"revoked\")",
+    "ALTER TABLE \"oauth2_provider_refreshtoken\" ALTER COLUMN \"resource\" DROP DEFAULT",
+    "ALTER TABLE \"oauth2_provider_refreshtoken\" ALTER COLUMN \"token\" TYPE text USING \"token\"::text",
+    "ALTER TABLE \"oauth2_provider_refreshtoken\" ALTER COLUMN \"token_checksum\" SET NOT NULL",
+    "ALTER TABLE \"oauth2_provider_refreshtoken\" DROP CONSTRAINT \"oauth2_provider_refreshtoken_token_revoked_af8a5134_uniq\"",
+    "ALTER TABLE \"post_office_attachment\" ADD COLUMN \"headers\" jsonb NULL",
+    "ALTER TABLE \"post_office_attachment\" ADD COLUMN \"mimetype\" varchar(?) DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"post_office_attachment\" ALTER COLUMN \"mimetype\" DROP DEFAULT",
+    "ALTER TABLE \"post_office_attachment_emails\" ADD CONSTRAINT \"post_office_attachme_attachment_id_6136fd9a_fk_post_offi\" FOREIGN KEY (\"attachment_id\") REFERENCES \"post_office_attachment\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"post_office_attachment_emails\" ADD CONSTRAINT \"post_office_attachme_email_id_96875fd9_fk_post_offi\" FOREIGN KEY (\"email_id\") REFERENCES \"post_office_email\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"post_office_attachment_emails\" ADD CONSTRAINT \"post_office_attachment_e_attachment_id_email_id_8e046917_uniq\" UNIQUE (\"attachment_id\", \"email_id\")",
+    "ALTER TABLE \"post_office_email\" ADD COLUMN \"backend_alias\" varchar(?) DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"post_office_email\" ADD COLUMN \"expires_at\" timestamp with time zone NULL",
+    "ALTER TABLE \"post_office_email\" ADD COLUMN \"message_id\" varchar(?) NULL",
+    "ALTER TABLE \"post_office_email\" ADD COLUMN \"number_of_retries\" integer NULL CHECK (\"number_of_retries\" >= ?)",
+    "ALTER TABLE \"post_office_email\" ADD COLUMN \"recipient_delivery_status\" smallint NULL CHECK (\"recipient_delivery_status\" >= ?)",
+    "ALTER TABLE \"post_office_email\" ADD COLUMN \"template_id\" integer NULL CONSTRAINT \"post_office_email_template_id_417da7da_fk_post_offi\" REFERENCES \"post_office_emailtemplate\"(\"id\") DEFERRABLE INITIALLY DEFERRED; SET CONSTRAINTS \"post_office_email_template_id_417da7da_fk_post_offi\" IMMEDIATE",
+    "ALTER TABLE \"post_office_email\" ALTER COLUMN \"backend_alias\" DROP DEFAULT",
+    "ALTER TABLE \"post_office_email\" ALTER COLUMN \"subject\" TYPE varchar(?)",
+    "ALTER TABLE \"post_office_emailtemplate\" ADD COLUMN \"default_template_id\" integer NULL CONSTRAINT \"post_office_emailtem_default_template_id_2ac2f889_fk_post_offi\" REFERENCES \"post_office_emailtemplate\"(\"id\") DEFERRABLE INITIALLY DEFERRED; SET CONSTRAINTS \"post_office_emailtem_default_template_id_2ac2f889_fk_post_offi\" IMMEDIATE",
+    "ALTER TABLE \"post_office_emailtemplate\" ADD COLUMN \"language\" varchar(?) DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"post_office_emailtemplate\" ADD CONSTRAINT \"post_office_emailtemplat_language_default_templat_ed7b1d39_uniq\" UNIQUE (\"language\", \"default_template_id\")",
+    "ALTER TABLE \"post_office_emailtemplate\" ADD CONSTRAINT \"post_office_emailtemplat_name_language_default_te_4023e3e4_uniq\" UNIQUE (\"name\", \"language\", \"default_template_id\")",
+    "ALTER TABLE \"post_office_emailtemplate\" ALTER COLUMN \"language\" DROP DEFAULT",
+    "ALTER TABLE \"post_office_emailtemplate\" DROP CONSTRAINT \"post_office_emailtemplat_language_default_templat_ed7b1d39_uniq\"",
+    "ALTER TABLE \"post_office_log\" ADD CONSTRAINT \"post_office_log_email_id_d42c8808_fk_post_office_email_id\" FOREIGN KEY (\"email_id\") REFERENCES \"post_office_email\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"socialaccount_socialaccount\" ADD CONSTRAINT \"socialaccount_social_user_id_8146e70c_fk_usermodel\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"socialaccount_socialaccount\" ADD CONSTRAINT \"socialaccount_socialaccount_provider_uid_fc810c6e_uniq\" UNIQUE (\"provider\", \"uid\")",
+    "ALTER TABLE \"socialaccount_socialaccount\" ALTER COLUMN \"extra_data\" TYPE jsonb USING \"extra_data\"::jsonb",
+    "ALTER TABLE \"socialaccount_socialaccount\" ALTER COLUMN \"provider\" TYPE varchar(?)",
+    "ALTER TABLE \"socialaccount_socialapp\" ADD COLUMN \"provider_id\" varchar(?) DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"socialaccount_socialapp\" ADD COLUMN \"settings\" jsonb DEFAULT '?'::jsonb NOT NULL",
+    "ALTER TABLE \"socialaccount_socialapp\" ALTER COLUMN \"client_id\" TYPE varchar(?)",
+    "ALTER TABLE \"socialaccount_socialapp\" ALTER COLUMN \"key\" TYPE varchar(?)",
+    "ALTER TABLE \"socialaccount_socialapp\" ALTER COLUMN \"provider_id\" DROP DEFAULT",
+    "ALTER TABLE \"socialaccount_socialapp\" ALTER COLUMN \"secret\" TYPE varchar(?)",
+    "ALTER TABLE \"socialaccount_socialapp\" ALTER COLUMN \"settings\" DROP DEFAULT",
+    "ALTER TABLE \"socialaccount_socialtoken\" ADD CONSTRAINT \"socialaccount_social_account_id_951f210e_fk_socialacc\" FOREIGN KEY (\"account_id\") REFERENCES \"socialaccount_socialaccount\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"socialaccount_socialtoken\" ADD CONSTRAINT \"socialaccount_social_app_id_636a42d7_fk_socialacc\" FOREIGN KEY (\"app_id\") REFERENCES \"socialaccount_socialapp\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"socialaccount_socialtoken\" ADD CONSTRAINT \"socialaccount_socialtoken_app_id_account_id_fca4e0ac_uniq\" UNIQUE (\"app_id\", \"account_id\")",
+    "ALTER TABLE \"socialaccount_socialtoken\" ALTER COLUMN \"app_id\" DROP NOT NULL",
+    "ALTER TABLE \"speedpycom_emailevent\" ADD CONSTRAINT \"speedpycom_emailevent_team_id_e7502709_fk_mainapp_team_id\" FOREIGN KEY (\"team_id\") REFERENCES \"mainapp_team\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"speedpycom_idempotencyrecord\" ADD COLUMN \"state\" varchar(?) DEFAULT '?' NOT NULL",
+    "ALTER TABLE \"speedpycom_idempotencyrecord\" ADD CONSTRAINT \"speedpycom_idempoten_user_id_9166aecc_fk_usermodel\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"speedpycom_idempotencyrecord\" ALTER COLUMN \"response_body\" DROP NOT NULL",
+    "ALTER TABLE \"speedpycom_idempotencyrecord\" ALTER COLUMN \"response_status\" DROP NOT NULL",
+    "ALTER TABLE \"speedpycom_idempotencyrecord\" ALTER COLUMN \"state\" DROP DEFAULT",
+    "ALTER TABLE \"token_blacklist_blacklistedtoken\" ADD COLUMN \"token_id\" integer NOT NULL UNIQUE CONSTRAINT \"token_blacklist_blac_token_id_3cc7fe56_fk_token_bla\" REFERENCES \"token_blacklist_outstandingtoken\"(\"id\") DEFERRABLE INITIALLY DEFERRED; SET CONSTRAINTS \"token_blacklist_blac_token_id_3cc7fe56_fk_token_bla\" IMMEDIATE",
+    "ALTER TABLE \"token_blacklist_blacklistedtoken\" ADD CONSTRAINT \"token_blacklist_blacklistedtoken_token_id_3cc7fe56_fk\" FOREIGN KEY (\"token_id\") REFERENCES \"token_blacklist_outstandingtoken\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"token_blacklist_blacklistedtoken\" ALTER COLUMN \"id\" TYPE bigint USING \"id\"::bigint",
+    "ALTER TABLE \"token_blacklist_blacklistedtoken\" ALTER COLUMN \"token_id\" TYPE bigint USING \"token_id\"::bigint",
+    "ALTER TABLE \"token_blacklist_outstandingtoken\" ADD COLUMN \"jti_hex\" varchar(?) NULL",
+    "ALTER TABLE \"token_blacklist_outstandingtoken\" ADD CONSTRAINT \"token_blacklist_outs_user_id_83bc629a_fk_usermodel\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"token_blacklist_outstandingtoken\" ADD CONSTRAINT \"token_blacklist_outstandingtoken_jti_hex_d9bdf6f7_uniq\" UNIQUE (\"jti_hex\")",
+    "ALTER TABLE \"token_blacklist_outstandingtoken\" ALTER COLUMN \"created_at\" DROP NOT NULL",
+    "ALTER TABLE \"token_blacklist_outstandingtoken\" ALTER COLUMN \"id\" TYPE bigint USING \"id\"::bigint",
+    "ALTER TABLE \"token_blacklist_outstandingtoken\" ALTER COLUMN \"jti_hex\" SET NOT NULL",
+    "ALTER TABLE \"token_blacklist_outstandingtoken\" ALTER COLUMN \"user_id\" DROP NOT NULL",
+    "ALTER TABLE \"token_blacklist_outstandingtoken\" DROP COLUMN \"jti\"",
+    "ALTER TABLE \"token_blacklist_outstandingtoken\" RENAME COLUMN \"jti_hex\" TO \"jti\"",
+    "ALTER TABLE \"usermodel_apiaccesslog\" ADD CONSTRAINT \"usermodel_apiaccesslog_user_id_b09de4da_fk_usermodel_user_id\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"usermodel_personalaccesstoken\" ADD CONSTRAINT \"usermodel_personalac_user_id_d99dd8c1_fk_usermodel\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"usermodel_user\" ADD COLUMN \"profile_picture\" varchar(?) NULL",
+    "ALTER TABLE \"usermodel_user\" ADD COLUMN \"profile_picture_thumbnail\" varchar(?) NULL",
+    "ALTER TABLE \"usermodel_user_groups\" ADD CONSTRAINT \"usermodel_user_groups_group_id_67bc728b_fk_auth_group_id\" FOREIGN KEY (\"group_id\") REFERENCES \"auth_group\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"usermodel_user_groups\" ADD CONSTRAINT \"usermodel_user_groups_user_id_038bb39a_fk_usermodel_user_id\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"usermodel_user_groups\" ADD CONSTRAINT \"usermodel_user_groups_user_id_group_id_9ee6f8a2_uniq\" UNIQUE (\"user_id\", \"group_id\")",
+    "ALTER TABLE \"usermodel_user_user_permissions\" ADD CONSTRAINT \"usermodel_user_user__permission_id_af2f9002_fk_auth_perm\" FOREIGN KEY (\"permission_id\") REFERENCES \"auth_permission\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"usermodel_user_user_permissions\" ADD CONSTRAINT \"usermodel_user_user__user_id_30cd14f7_fk_usermodel\" FOREIGN KEY (\"user_id\") REFERENCES \"usermodel_user\" (\"id\") DEFERRABLE INITIALLY DEFERRED",
+    "ALTER TABLE \"usermodel_user_user_permissions\" ADD CONSTRAINT \"usermodel_user_user_perm_user_id_permission_id_11059677_uniq\" UNIQUE (\"user_id\", \"permission_id\")",
+    "BEGIN",
+    "CLOSE \"_django_curs_139994675364736_sync_1\"",
+    "CLOSE \"_django_curs_139994675364736_sync_2\"",
+    "CLOSE \"_django_curs_139994675364736_sync_3\"",
+    "COMMIT",
+    "CREATE INDEX \"accesslog_user_ts\" ON \"usermodel_apiaccesslog\" (\"user_id\", \"timestamp\" DESC)",
+    "CREATE INDEX \"account_emailaddress_email_03be32b2\" ON \"account_emailaddress\" (\"email\")",
+    "CREATE INDEX \"account_emailaddress_email_03be32b2_like\" ON \"account_emailaddress\" (\"email\" varchar_pattern_ops)",
+    "CREATE INDEX \"account_emailaddress_upper\" ON \"account_emailaddress\" ((UPPER(\"email\")))",
+    "CREATE INDEX \"account_emailaddress_user_id_2c513194\" ON \"account_emailaddress\" (\"user_id\")",
+    "CREATE INDEX \"account_emailconfirmation_email_address_id_5b7f8c58\" ON \"account_emailconfirmation\" (\"email_address_id\")",
+    "CREATE INDEX \"account_emailconfirmation_key_f43612bd_like\" ON \"account_emailconfirmation\" (\"key\" varchar_pattern_ops)",
+    "CREATE INDEX \"auth_group_name_a6ea08ec_like\" ON \"auth_group\" (\"name\" varchar_pattern_ops)",
+    "CREATE INDEX \"auth_group_permissions_group_id_b120cbf9\" ON \"auth_group_permissions\" (\"group_id\")",
+    "CREATE INDEX \"auth_group_permissions_permission_id_84c5c92e\" ON \"auth_group_permissions\" (\"permission_id\")",
+    "CREATE INDEX \"auth_permission_content_type_id_2f476e4b\" ON \"auth_permission\" (\"content_type_id\")",
+    "CREATE INDEX \"demoapp_product_sku_e124fe82_like\" ON \"demoapp_product\" (\"sku\" varchar_pattern_ops)",
+    "CREATE INDEX \"django_admin_log_content_type_id_c4bce8eb\" ON \"django_admin_log\" (\"content_type_id\")",
+    "CREATE INDEX \"django_admin_log_user_id_c564eba6\" ON \"django_admin_log\" (\"user_id\")",
+    "CREATE INDEX \"django_session_expire_date_a5c62663\" ON \"django_session\" (\"expire_date\")",
+    "CREATE INDEX \"django_session_session_key_c0390e0f_like\" ON \"django_session\" (\"session_key\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_asy_job_typ_cc9756_idx\" ON \"mainapp_asyncjob\" (\"job_type\")",
+    "CREATE INDEX \"mainapp_asy_owner_i_b4bbbe_idx\" ON \"mainapp_asyncjob\" (\"owner_id\", \"status\")",
+    "CREATE INDEX \"mainapp_asyncjob_job_type_27e19f66\" ON \"mainapp_asyncjob\" (\"job_type\")",
+    "CREATE INDEX \"mainapp_asyncjob_job_type_27e19f66_like\" ON \"mainapp_asyncjob\" (\"job_type\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_asyncjob_owner_id_d13ebadb\" ON \"mainapp_asyncjob\" (\"owner_id\")",
+    "CREATE INDEX \"mainapp_asyncjob_status_5e787246\" ON \"mainapp_asyncjob\" (\"status\")",
+    "CREATE INDEX \"mainapp_asyncjob_status_5e787246_like\" ON \"mainapp_asyncjob\" (\"status\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_bil_billabl_61eb64_idx\" ON \"mainapp_billingsubscription\" (\"billable_type\", \"billable_id\")",
+    "CREATE INDEX \"mainapp_bil_billabl_e0c418_idx\" ON \"mainapp_billingcustomer\" (\"billable_type\", \"billable_id\")",
+    "CREATE INDEX \"mainapp_billingcustomer_billable_id_cc6855fd\" ON \"mainapp_billingcustomer\" (\"billable_id\")",
+    "CREATE INDEX \"mainapp_billingcustomer_billable_id_cc6855fd_like\" ON \"mainapp_billingcustomer\" (\"billable_id\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_billingcustomer_billable_type_2a9f1a20\" ON \"mainapp_billingcustomer\" (\"billable_type\")",
+    "CREATE INDEX \"mainapp_billingcustomer_billable_type_2a9f1a20_like\" ON \"mainapp_billingcustomer\" (\"billable_type\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_billingcustomer_provider_customer_id_b80ebb0a\" ON \"mainapp_billingcustomer\" (\"provider_customer_id\")",
+    "CREATE INDEX \"mainapp_billingcustomer_provider_customer_id_b80ebb0a_like\" ON \"mainapp_billingcustomer\" (\"provider_customer_id\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_billingcustomer_provider_efefbf7c\" ON \"mainapp_billingcustomer\" (\"provider\")",
+    "CREATE INDEX \"mainapp_billingcustomer_provider_efefbf7c_like\" ON \"mainapp_billingcustomer\" (\"provider\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_billingeventlog_event_id_cc77d7de\" ON \"mainapp_billingeventlog\" (\"event_id\")",
+    "CREATE INDEX \"mainapp_billingeventlog_event_id_cc77d7de_like\" ON \"mainapp_billingeventlog\" (\"event_id\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_billingeventlog_provider_dfc49b0d\" ON \"mainapp_billingeventlog\" (\"provider\")",
+    "CREATE INDEX \"mainapp_billingeventlog_provider_dfc49b0d_like\" ON \"mainapp_billingeventlog\" (\"provider\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_billingsubscript_provider_subscription_id_6262105f_like\" ON \"mainapp_billingsubscription\" (\"provider_subscription_id\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_billingsubscription_billable_id_686c8fff\" ON \"mainapp_billingsubscription\" (\"billable_id\")",
+    "CREATE INDEX \"mainapp_billingsubscription_billable_id_686c8fff_like\" ON \"mainapp_billingsubscription\" (\"billable_id\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_billingsubscription_billable_type_02dddd2c\" ON \"mainapp_billingsubscription\" (\"billable_type\")",
+    "CREATE INDEX \"mainapp_billingsubscription_billable_type_02dddd2c_like\" ON \"mainapp_billingsubscription\" (\"billable_type\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_billingsubscription_plan_key_4989117e\" ON \"mainapp_billingsubscription\" (\"plan_key\")",
+    "CREATE INDEX \"mainapp_billingsubscription_plan_key_4989117e_like\" ON \"mainapp_billingsubscription\" (\"plan_key\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_billingsubscription_provider_c0c10070\" ON \"mainapp_billingsubscription\" (\"provider\")",
+    "CREATE INDEX \"mainapp_billingsubscription_provider_c0c10070_like\" ON \"mainapp_billingsubscription\" (\"provider\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_billingsubscription_provider_customer_id_89c60746\" ON \"mainapp_billingsubscription\" (\"provider_customer_id\")",
+    "CREATE INDEX \"mainapp_billingsubscription_provider_customer_id_89c60746_like\" ON \"mainapp_billingsubscription\" (\"provider_customer_id\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_billingsubscription_provider_subscription_id_6262105f\" ON \"mainapp_billingsubscription\" (\"provider_subscription_id\")",
+    "CREATE INDEX \"mainapp_billingsubscription_status_b2a0ffd0\" ON \"mainapp_billingsubscription\" (\"status\")",
+    "CREATE INDEX \"mainapp_billingsubscription_status_b2a0ffd0_like\" ON \"mainapp_billingsubscription\" (\"status\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_team_deletion_requested_by_id_77216e69\" ON \"mainapp_team\" (\"deletion_requested_by_id\")",
+    "CREATE INDEX \"mainapp_team_deletion_scheduled_at_869cdb43\" ON \"mainapp_team\" (\"deletion_scheduled_at\")",
+    "CREATE INDEX \"mainapp_team_name_d7197770\" ON \"mainapp_team\" (\"name\")",
+    "CREATE INDEX \"mainapp_team_name_d7197770_like\" ON \"mainapp_team\" (\"name\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_team_plan_76ec4723\" ON \"mainapp_team\" (\"plan\")",
+    "CREATE INDEX \"mainapp_team_plan_76ec4723_like\" ON \"mainapp_team\" (\"plan\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_team_slug_10cb389c_like\" ON \"mainapp_team\" (\"slug\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_teaminvitation_email_e1243fb0\" ON \"mainapp_teaminvitation\" (\"email\")",
+    "CREATE INDEX \"mainapp_teaminvitation_email_e1243fb0_like\" ON \"mainapp_teaminvitation\" (\"email\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_teaminvitation_expires_at_54f5d23b\" ON \"mainapp_teaminvitation\" (\"expires_at\")",
+    "CREATE INDEX \"mainapp_teaminvitation_invited_by_id_09eb2e1e\" ON \"mainapp_teaminvitation\" (\"invited_by_id\")",
+    "CREATE INDEX \"mainapp_teaminvitation_status_1d58608f\" ON \"mainapp_teaminvitation\" (\"status\")",
+    "CREATE INDEX \"mainapp_teaminvitation_status_1d58608f_like\" ON \"mainapp_teaminvitation\" (\"status\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_teaminvitation_team_id_3409d595\" ON \"mainapp_teaminvitation\" (\"team_id\")",
+    "CREATE INDEX \"mainapp_teaminvitation_token_ea4b4dba_like\" ON \"mainapp_teaminvitation\" (\"token\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_teaminvitation_user_id_8736c35d\" ON \"mainapp_teaminvitation\" (\"user_id\")",
+    "CREATE INDEX \"mainapp_teammembership_invited_by_id_9e1fea50\" ON \"mainapp_teammembership\" (\"invited_by_id\")",
+    "CREATE INDEX \"mainapp_teammembership_role_4303f130\" ON \"mainapp_teammembership\" (\"role\")",
+    "CREATE INDEX \"mainapp_teammembership_role_4303f130_like\" ON \"mainapp_teammembership\" (\"role\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_teammembership_team_id_999b97e8\" ON \"mainapp_teammembership\" (\"team_id\")",
+    "CREATE INDEX \"mainapp_teammembership_user_id_3d60a568\" ON \"mainapp_teammembership\" (\"user_id\")",
+    "CREATE INDEX \"mainapp_usertourcompletion_user_id_58999c99\" ON \"mainapp_usertourcompletion\" (\"user_id\")",
+    "CREATE INDEX \"mainapp_web_endpoin_ee28ad_idx\" ON \"mainapp_webhookdelivery\" (\"endpoint_id\", \"status\")",
+    "CREATE INDEX \"mainapp_web_event_i_cd7fcc_idx\" ON \"mainapp_webhookdelivery\" (\"event_id\")",
+    "CREATE INDEX \"mainapp_webhookdelivery_endpoint_id_8cbf7b4f\" ON \"mainapp_webhookdelivery\" (\"endpoint_id\")",
+    "CREATE INDEX \"mainapp_webhookdelivery_event_id_8d63c0ef\" ON \"mainapp_webhookdelivery\" (\"event_id\")",
+    "CREATE INDEX \"mainapp_webhookdelivery_event_id_8d63c0ef_like\" ON \"mainapp_webhookdelivery\" (\"event_id\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_webhookdelivery_event_type_6abe60b9\" ON \"mainapp_webhookdelivery\" (\"event_type\")",
+    "CREATE INDEX \"mainapp_webhookdelivery_event_type_6abe60b9_like\" ON \"mainapp_webhookdelivery\" (\"event_type\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_webhookdelivery_status_557a528a\" ON \"mainapp_webhookdelivery\" (\"status\")",
+    "CREATE INDEX \"mainapp_webhookdelivery_status_557a528a_like\" ON \"mainapp_webhookdelivery\" (\"status\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_webhookendpoint_application_id_1611bfe6\" ON \"mainapp_webhookendpoint\" (\"application_id\")",
+    "CREATE INDEX \"mainapp_webhookendpoint_created_by_id_8440c1e8\" ON \"mainapp_webhookendpoint\" (\"created_by_id\")",
+    "CREATE INDEX \"mainapp_webhookendpoint_is_active_37300ec0\" ON \"mainapp_webhookendpoint\" (\"is_active\")",
+    "CREATE INDEX \"mainapp_webhookendpoint_origin_55d32723\" ON \"mainapp_webhookendpoint\" (\"origin\")",
+    "CREATE INDEX \"mainapp_webhookendpoint_origin_55d32723_like\" ON \"mainapp_webhookendpoint\" (\"origin\" varchar_pattern_ops)",
+    "CREATE INDEX \"mainapp_webhookendpoint_team_id_49bd9abb\" ON \"mainapp_webhookendpoint\" (\"team_id\")",
+    "CREATE INDEX \"mainapp_webhookendpoint_token_family_ded7ecfb\" ON \"mainapp_webhookendpoint\" (\"token_family\")",
+    "CREATE INDEX \"mfa_authenticator_user_id_0c3a50c0\" ON \"mfa_authenticator\" (\"user_id\")",
+    "CREATE INDEX \"oauth2_prov_token_f_996e8a_idx\" ON \"oauth2_provider_refreshtoken\" (\"token_family\")",
+    "CREATE INDEX \"oauth2_provider_accesstoken_application_id_b22886e1\" ON \"oauth2_provider_accesstoken\" (\"application_id\")",
+    "CREATE INDEX \"oauth2_provider_accesstoken_token_8af090f8_like\" ON \"oauth2_provider_accesstoken\" (\"token\" varchar_pattern_ops)",
+    "CREATE INDEX \"oauth2_provider_accesstoken_token_checksum_85319a26_like\" ON \"oauth2_provider_accesstoken\" (\"token_checksum\" varchar_pattern_ops)",
+    "CREATE INDEX \"oauth2_provider_accesstoken_user_id_6e4c9a65\" ON \"oauth2_provider_accesstoken\" (\"user_id\")",
+    "CREATE INDEX \"oauth2_provider_application_client_id_03f0cc84_like\" ON \"oauth2_provider_application\" (\"client_id\" varchar_pattern_ops)",
+    "CREATE INDEX \"oauth2_provider_application_client_secret_53133678\" ON \"oauth2_provider_application\" (\"client_secret\")",
+    "CREATE INDEX \"oauth2_provider_application_client_secret_53133678_like\" ON \"oauth2_provider_application\" (\"client_secret\" varchar_pattern_ops)",
+    "CREATE INDEX \"oauth2_provider_application_user_id_79829054\" ON \"oauth2_provider_application\" (\"user_id\")",
+    "CREATE INDEX \"oauth2_provider_devicegrant_client_id_229dd06d\" ON \"oauth2_provider_devicegrant\" (\"client_id\")",
+    "CREATE INDEX \"oauth2_provider_devicegrant_client_id_229dd06d_like\" ON \"oauth2_provider_devicegrant\" (\"client_id\" varchar_pattern_ops)",
+    "CREATE INDEX \"oauth2_provider_devicegrant_user_id_1cec5156\" ON \"oauth2_provider_devicegrant\" (\"user_id\")",
+    "CREATE INDEX \"oauth2_provider_grant_application_id_81923564\" ON \"oauth2_provider_grant\" (\"application_id\")",
+    "CREATE INDEX \"oauth2_provider_grant_code_49ab4ddf_like\" ON \"oauth2_provider_grant\" (\"code\" varchar_pattern_ops)",
+    "CREATE INDEX \"oauth2_provider_grant_user_id_e8f62af8\" ON \"oauth2_provider_grant\" (\"user_id\")",
+    "CREATE INDEX \"oauth2_provider_idtoken_application_id_08c5ff4f\" ON \"oauth2_provider_idtoken\" (\"application_id\")",
+    "CREATE INDEX \"oauth2_provider_idtoken_user_id_dd512b59\" ON \"oauth2_provider_idtoken\" (\"user_id\")",
+    "CREATE INDEX \"oauth2_provider_refreshtoken_application_id_2d1c311b\" ON \"oauth2_provider_refreshtoken\" (\"application_id\")",
+    "CREATE INDEX \"oauth2_provider_refreshtoken_user_id_da837fce\" ON \"oauth2_provider_refreshtoken\" (\"user_id\")",
+    "CREATE INDEX \"post_office_attachment_emails_attachment_id_6136fd9a\" ON \"post_office_attachment_emails\" (\"attachment_id\")",
+    "CREATE INDEX \"post_office_attachment_emails_email_id_96875fd9\" ON \"post_office_attachment_emails\" (\"email_id\")",
+    "CREATE INDEX \"post_office_email_created_1306952f\" ON \"post_office_email\" (\"created\")",
+    "CREATE INDEX \"post_office_email_last_updated_0ffcec35\" ON \"post_office_email\" (\"last_updated\")",
+    "CREATE INDEX \"post_office_email_scheduled_time_3869ebec\" ON \"post_office_email\" (\"scheduled_time\")",
+    "CREATE INDEX \"post_office_email_status_013a896c\" ON \"post_office_email\" (\"status\")",
+    "CREATE INDEX \"post_office_email_template_id_417da7da\" ON \"post_office_email\" (\"template_id\")",
+    "CREATE INDEX \"post_office_emailtemplate_default_template_id_2ac2f889\" ON \"post_office_emailtemplate\" (\"default_template_id\")",
+    "CREATE INDEX \"post_office_log_email_id_d42c8808\" ON \"post_office_log\" (\"email_id\")",
+    "CREATE INDEX \"socialaccount_socialaccount_user_id_8146e70c\" ON \"socialaccount_socialaccount\" (\"user_id\")",
+    "CREATE INDEX \"socialaccount_socialtoken_account_id_951f210e\" ON \"socialaccount_socialtoken\" (\"account_id\")",
+    "CREATE INDEX \"socialaccount_socialtoken_app_id_636a42d7\" ON \"socialaccount_socialtoken\" (\"app_id\")",
+    "CREATE INDEX \"speedpycom__event_t_7370cf_idx\" ON \"speedpycom_emailevent\" (\"event_type\", \"created_at\")",
+    "CREATE INDEX \"speedpycom__recipie_f9afb4_idx\" ON \"speedpycom_emailevent\" (\"recipient\", \"event_type\")",
+    "CREATE INDEX \"speedpycom_emailevent_event_type_2bb4a53c\" ON \"speedpycom_emailevent\" (\"event_type\")",
+    "CREATE INDEX \"speedpycom_emailevent_event_type_2bb4a53c_like\" ON \"speedpycom_emailevent\" (\"event_type\" varchar_pattern_ops)",
+    "CREATE INDEX \"speedpycom_emailevent_message_id_4e7c3633\" ON \"speedpycom_emailevent\" (\"message_id\")",
+    "CREATE INDEX \"speedpycom_emailevent_message_id_4e7c3633_like\" ON \"speedpycom_emailevent\" (\"message_id\" varchar_pattern_ops)",
+    "CREATE INDEX \"speedpycom_emailevent_provider_message_id_fe9f28e1_like\" ON \"speedpycom_emailevent\" (\"provider_message_id\" varchar_pattern_ops)",
+    "CREATE INDEX \"speedpycom_emailevent_recipient_8cdbf256\" ON \"speedpycom_emailevent\" (\"recipient\")",
+    "CREATE INDEX \"speedpycom_emailevent_recipient_8cdbf256_like\" ON \"speedpycom_emailevent\" (\"recipient\" varchar_pattern_ops)",
+    "CREATE INDEX \"speedpycom_emailevent_team_id_e7502709\" ON \"speedpycom_emailevent\" (\"team_id\")",
+    "CREATE INDEX \"speedpycom_idempotencyrecord_expires_at_22f4bc99\" ON \"speedpycom_idempotencyrecord\" (\"expires_at\")",
+    "CREATE INDEX \"speedpycom_idempotencyrecord_user_id_9166aecc\" ON \"speedpycom_idempotencyrecord\" (\"user_id\")",
+    "CREATE INDEX \"speedpycom_suppressedemail_email_d495a23b_like\" ON \"speedpycom_suppressedemail\" (\"email\" varchar_pattern_ops)",
+    "CREATE INDEX \"token_blacklist_outstandingtoken_jti_hex_d9bdf6f7_like\" ON \"token_blacklist_outstandingtoken\" (\"jti_hex\" varchar_pattern_ops)",
+    "CREATE INDEX \"token_blacklist_outstandingtoken_user_id_83bc629a\" ON \"token_blacklist_outstandingtoken\" (\"user_id\")",
+    "CREATE INDEX \"usermodel_apiaccesslog_request_id_bc2c6549\" ON \"usermodel_apiaccesslog\" (\"request_id\")",
+    "CREATE INDEX \"usermodel_apiaccesslog_request_id_bc2c6549_like\" ON \"usermodel_apiaccesslog\" (\"request_id\" varchar_pattern_ops)",
+    "CREATE INDEX \"usermodel_apiaccesslog_timestamp_908db8a6\" ON \"usermodel_apiaccesslog\" (\"timestamp\")",
+    "CREATE INDEX \"usermodel_apiaccesslog_user_id_b09de4da\" ON \"usermodel_apiaccesslog\" (\"user_id\")",
+    "CREATE INDEX \"usermodel_personalaccesstoken_token_hash_1b4b5ecf_like\" ON \"usermodel_personalaccesstoken\" (\"token_hash\" varchar_pattern_ops)",
+    "CREATE INDEX \"usermodel_personalaccesstoken_user_id_d99dd8c1\" ON \"usermodel_personalaccesstoken\" (\"user_id\")",
+    "CREATE INDEX \"usermodel_user_email_c8f6b045_like\" ON \"usermodel_user\" (\"email\" varchar_pattern_ops)",
+    "CREATE INDEX \"usermodel_user_groups_group_id_67bc728b\" ON \"usermodel_user_groups\" (\"group_id\")",
+    "CREATE INDEX \"usermodel_user_groups_user_id_038bb39a\" ON \"usermodel_user_groups\" (\"user_id\")",
+    "CREATE INDEX \"usermodel_user_user_permissions_permission_id_af2f9002\" ON \"usermodel_user_user_permissions\" (\"permission_id\")",
+    "CREATE INDEX \"usermodel_user_user_permissions_user_id_30cd14f7\" ON \"usermodel_user_user_permissions\" (\"user_id\")",
+    "CREATE TABLE \"account_emailaddress\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"email\" varchar(?) NOT NULL UNIQUE, \"verified\" boolean NOT NULL, \"primary\" boolean NOT NULL, \"user_id\" uuid NOT NULL)",
+    "CREATE TABLE \"account_emailconfirmation\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"created\" timestamp with time zone NOT NULL, \"sent\" timestamp with time zone NULL, \"key\" varchar(?) NOT NULL UNIQUE, \"email_address_id\" integer NOT NULL)",
+    "CREATE TABLE \"auth_group\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"name\" varchar(?) NOT NULL UNIQUE)",
+    "CREATE TABLE \"auth_group_permissions\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"group_id\" integer NOT NULL, \"permission_id\" integer NOT NULL)",
+    "CREATE TABLE \"auth_permission\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"name\" varchar(?) NOT NULL, \"content_type_id\" integer NOT NULL, \"codename\" varchar(?) NOT NULL)",
+    "CREATE TABLE \"demoapp_product\" (\"id\" uuid NOT NULL PRIMARY KEY, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"name\" varchar(?) NOT NULL, \"sku\" varchar(?) NOT NULL UNIQUE, \"category\" varchar(?) NOT NULL, \"status\" varchar(?) NOT NULL, \"price\" numeric(?, ?) NOT NULL, \"inventory\" integer NOT NULL CHECK (\"inventory\" >= ?), \"description\" text NOT NULL)",
+    "CREATE TABLE \"django_admin_log\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"action_time\" timestamp with time zone NOT NULL, \"object_id\" text NULL, \"object_repr\" varchar(?) NOT NULL, \"action_flag\" smallint NOT NULL CHECK (\"action_flag\" >= ?), \"change_message\" text NOT NULL, \"content_type_id\" integer NULL, \"user_id\" uuid NOT NULL)",
+    "CREATE TABLE \"django_content_type\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"name\" varchar(?) NOT NULL, \"app_label\" varchar(?) NOT NULL, \"model\" varchar(?) NOT NULL)",
+    "CREATE TABLE \"django_migrations\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"app\" varchar(?) NOT NULL, \"name\" varchar(?) NOT NULL, \"applied\" timestamp with time zone NOT NULL)",
+    "CREATE TABLE \"django_session\" (\"session_key\" varchar(?) NOT NULL PRIMARY KEY, \"session_data\" text NOT NULL, \"expire_date\" timestamp with time zone NOT NULL)",
+    "CREATE TABLE \"mainapp_asyncjob\" (\"id\" uuid NOT NULL PRIMARY KEY, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"job_type\" varchar(?) NOT NULL, \"status\" varchar(?) NOT NULL, \"progress_current\" integer NOT NULL CHECK (\"progress_current\" >= ?), \"progress_total\" integer NOT NULL CHECK (\"progress_total\" >= ?), \"message\" varchar(?) NOT NULL, \"result\" jsonb NULL, \"error\" text NOT NULL, \"started_at\" timestamp with time zone NULL, \"finished_at\" timestamp with time zone NULL, \"owner_id\" uuid NOT NULL)",
+    "CREATE TABLE \"mainapp_billingcustomer\" (\"id\" uuid NOT NULL PRIMARY KEY, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"billable_type\" varchar(?) NOT NULL, \"billable_id\" varchar(?) NOT NULL, \"provider\" varchar(?) NOT NULL, \"provider_customer_id\" varchar(?) NOT NULL, \"email\" varchar(?) NOT NULL, \"raw_data\" jsonb NOT NULL, CONSTRAINT \"uniq_billing_customer_provider_customer\" UNIQUE (\"provider\", \"provider_customer_id\"))",
+    "CREATE TABLE \"mainapp_billingeventlog\" (\"id\" uuid NOT NULL PRIMARY KEY, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"provider\" varchar(?) NOT NULL, \"event_id\" varchar(?) NOT NULL, \"event_type\" varchar(?) NOT NULL, \"payload\" jsonb NOT NULL, \"processed_at\" timestamp with time zone NULL, CONSTRAINT \"uniq_billing_event_provider_event\" UNIQUE (\"provider\", \"event_id\"))",
+    "CREATE TABLE \"mainapp_billingsubscription\" (\"id\" uuid NOT NULL PRIMARY KEY, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"billable_type\" varchar(?) NOT NULL, \"billable_id\" varchar(?) NOT NULL, \"provider\" varchar(?) NOT NULL, \"provider_customer_id\" varchar(?) NOT NULL, \"provider_subscription_id\" varchar(?) NOT NULL, \"provider_price_id\" varchar(?) NOT NULL, \"provider_product_id\" varchar(?) NOT NULL, \"plan_key\" varchar(?) NOT NULL, \"billing_interval\" varchar(?) NOT NULL, \"status\" varchar(?) NOT NULL, \"raw_provider_status\" varchar(?) NOT NULL, \"current_period_starts_at\" timestamp with time zone NULL, \"current_period_ends_at\" timestamp with time zone NULL, \"trial_starts_at\" timestamp with time zone NULL, \"trial_ends_at\" timestamp with time zone NULL, \"canceled_at\" timestamp with time zone NULL, \"cancellation_effective_at\" timestamp with time zone NULL, \"past_due_started_at\" timestamp with time zone NULL, \"grace_period_ends_at\" timestamp with time zone NULL, \"raw_payload\" jsonb NOT NULL, \"grace_started_email_sent\" boolean NOT NULL, \"billing_disabled_email_sent\" boolean NOT NULL)",
+    "CREATE TABLE \"mainapp_contactsubmission\" (\"id\" uuid NOT NULL PRIMARY KEY, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"name\" varchar(?) NOT NULL, \"company\" varchar(?) NOT NULL, \"email\" varchar(?) NOT NULL, \"phone\" varchar(?) NOT NULL, \"company_size\" varchar(?) NOT NULL, \"team\" varchar(?) NOT NULL, \"project_budget\" varchar(?) NOT NULL, \"message\" text NOT NULL)",
+    "CREATE TABLE \"mainapp_team\" (\"id\" uuid NOT NULL PRIMARY KEY, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"name\" varchar(?) NOT NULL, \"slug\" varchar(?) NOT NULL UNIQUE, \"logo\" varchar(?) NULL, \"plan\" varchar(?) NOT NULL, \"is_active\" boolean NOT NULL, \"limits_max_team_members\" integer NULL CHECK (\"limits_max_team_members\" >= ?))",
+    "CREATE TABLE \"mainapp_teaminvitation\" (\"id\" uuid NOT NULL PRIMARY KEY, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"email\" varchar(?) NULL, \"role\" varchar(?) NOT NULL, \"token\" varchar(?) NOT NULL UNIQUE, \"status\" varchar(?) NOT NULL, \"message\" text NOT NULL, \"expires_at\" timestamp with time zone NULL, \"invited_by_id\" uuid NOT NULL, \"team_id\" uuid NOT NULL, \"user_id\" uuid NULL)",
+    "CREATE TABLE \"mainapp_teammembership\" (\"id\" uuid NOT NULL PRIMARY KEY, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"role\" varchar(?) NOT NULL, \"invite_accepted_at\" timestamp with time zone NULL, \"access_expires_at\" timestamp with time zone NULL, \"invited_by_id\" uuid NULL, \"team_id\" uuid NOT NULL, \"user_id\" uuid NOT NULL)",
+    "CREATE TABLE \"mainapp_user_otp_profile\" (\"id\" uuid NOT NULL PRIMARY KEY, \"otp_enabled\" boolean NOT NULL, \"backup_codes_generated\" boolean NOT NULL, \"enabled_at\" timestamp with time zone NULL, \"disabled_at\" timestamp with time zone NULL, \"last_used_at\" timestamp with time zone NULL, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"user_id\" uuid NOT NULL UNIQUE)",
+    "CREATE TABLE \"mainapp_usertourcompletion\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"tour_name\" varchar(?) NOT NULL, \"completed_at\" timestamp with time zone NOT NULL, \"user_id\" uuid NOT NULL)",
+    "CREATE TABLE \"mainapp_webhookdelivery\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"event_id\" varchar(?) NOT NULL, \"event_type\" varchar(?) NOT NULL, \"payload\" jsonb NOT NULL, \"status\" varchar(?) NOT NULL, \"attempts\" integer NOT NULL CHECK (\"attempts\" >= ?), \"scheduled_at\" timestamp with time zone NULL, \"delivered_at\" timestamp with time zone NULL, \"http_status_code\" smallint NULL CHECK (\"http_status_code\" >= ?), \"response_body\" text NOT NULL, \"error_message\" text NOT NULL, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"endpoint_id\" uuid NOT NULL)",
+    "CREATE TABLE \"mainapp_webhookendpoint\" (\"id\" uuid NOT NULL PRIMARY KEY, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"name\" varchar(?) NOT NULL, \"url\" varchar(?) NOT NULL, \"events\" jsonb NOT NULL, \"secret\" text NOT NULL, \"is_active\" boolean NOT NULL, \"team_id\" uuid NOT NULL)",
+    "CREATE TABLE \"mfa_authenticator\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"type\" varchar(?) NOT NULL, \"data\" jsonb NOT NULL, \"user_id\" uuid NOT NULL)",
+    "CREATE TABLE \"oauth2_provider_accesstoken\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"token\" varchar(?) NOT NULL UNIQUE, \"expires\" timestamp with time zone NOT NULL, \"scope\" text NOT NULL, \"application_id\" bigint NULL, \"user_id\" uuid NULL, \"created\" timestamp with time zone NOT NULL, \"updated\" timestamp with time zone NOT NULL)",
+    "CREATE TABLE \"oauth2_provider_application\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"client_id\" varchar(?) NOT NULL UNIQUE, \"redirect_uris\" text NOT NULL, \"client_type\" varchar(?) NOT NULL, \"authorization_grant_type\" varchar(?) NOT NULL, \"client_secret\" varchar(?) NOT NULL, \"name\" varchar(?) NOT NULL, \"user_id\" uuid NULL, \"skip_authorization\" boolean NOT NULL, \"created\" timestamp with time zone NOT NULL, \"updated\" timestamp with time zone NOT NULL)",
+    "CREATE TABLE \"oauth2_provider_devicegrant\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"device_code\" varchar(?) NOT NULL, \"user_code\" varchar(?) NOT NULL, \"scope\" varchar(?) NULL, \"interval\" integer NOT NULL, \"expires\" timestamp with time zone NOT NULL, \"status\" varchar(?) NOT NULL, \"client_id\" varchar(?) NOT NULL, \"last_checked\" timestamp with time zone NOT NULL, \"user_id\" uuid NULL, CONSTRAINT \"oauth2_provider_devicegrant_unique_device_code\" UNIQUE (\"device_code\"))",
+    "CREATE TABLE \"oauth2_provider_grant\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"code\" varchar(?) NOT NULL UNIQUE, \"expires\" timestamp with time zone NOT NULL, \"redirect_uri\" varchar(?) NOT NULL, \"scope\" text NOT NULL, \"application_id\" bigint NOT NULL, \"user_id\" uuid NOT NULL, \"created\" timestamp with time zone NOT NULL, \"updated\" timestamp with time zone NOT NULL)",
+    "CREATE TABLE \"oauth2_provider_idtoken\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"jti\" uuid NOT NULL UNIQUE, \"expires\" timestamp with time zone NOT NULL, \"scope\" text NOT NULL, \"created\" timestamp with time zone NOT NULL, \"updated\" timestamp with time zone NOT NULL, \"application_id\" bigint NULL, \"user_id\" uuid NULL)",
+    "CREATE TABLE \"oauth2_provider_refreshtoken\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"token\" varchar(?) NOT NULL, \"access_token_id\" bigint NULL UNIQUE, \"application_id\" bigint NOT NULL, \"user_id\" uuid NOT NULL, \"created\" timestamp with time zone NOT NULL, \"updated\" timestamp with time zone NOT NULL, \"revoked\" timestamp with time zone NULL)",
+    "CREATE TABLE \"post_office_attachment\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"file\" varchar(?) NOT NULL, \"name\" varchar(?) NOT NULL)",
+    "CREATE TABLE \"post_office_attachment_emails\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"attachment_id\" integer NOT NULL, \"email_id\" integer NOT NULL)",
+    "CREATE TABLE \"post_office_email\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"from_email\" varchar(?) NOT NULL, \"to\" text NOT NULL, \"cc\" text NOT NULL, \"bcc\" text NOT NULL, \"subject\" varchar(?) NOT NULL, \"message\" text NOT NULL, \"html_message\" text NOT NULL, \"status\" smallint NULL CHECK (\"status\" >= ?), \"priority\" smallint NULL CHECK (\"priority\" >= ?), \"created\" timestamp with time zone NOT NULL, \"last_updated\" timestamp with time zone NOT NULL, \"scheduled_time\" timestamp with time zone NULL, \"headers\" jsonb NULL, \"context\" jsonb NULL)",
+    "CREATE TABLE \"post_office_emailtemplate\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"name\" varchar(?) NOT NULL, \"description\" text NOT NULL, \"subject\" varchar(?) NOT NULL, \"content\" text NOT NULL, \"html_content\" text NOT NULL, \"created\" timestamp with time zone NOT NULL, \"last_updated\" timestamp with time zone NOT NULL)",
+    "CREATE TABLE \"post_office_log\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"date\" timestamp with time zone NOT NULL, \"status\" smallint NOT NULL CHECK (\"status\" >= ?), \"exception_type\" varchar(?) NOT NULL, \"message\" text NOT NULL, \"email_id\" integer NOT NULL)",
+    "CREATE TABLE \"socialaccount_socialaccount\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"provider\" varchar(?) NOT NULL, \"uid\" varchar(?) NOT NULL, \"last_login\" timestamp with time zone NOT NULL, \"date_joined\" timestamp with time zone NOT NULL, \"extra_data\" text NOT NULL, \"user_id\" uuid NOT NULL)",
+    "CREATE TABLE \"socialaccount_socialapp\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"provider\" varchar(?) NOT NULL, \"name\" varchar(?) NOT NULL, \"client_id\" varchar(?) NOT NULL, \"secret\" varchar(?) NOT NULL, \"key\" varchar(?) NOT NULL)",
+    "CREATE TABLE \"socialaccount_socialtoken\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"token\" text NOT NULL, \"token_secret\" text NOT NULL, \"expires_at\" timestamp with time zone NULL, \"account_id\" integer NOT NULL, \"app_id\" integer NOT NULL)",
+    "CREATE TABLE \"speedpycom_emailevent\" (\"id\" uuid NOT NULL PRIMARY KEY, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"provider_message_id\" varchar(?) NOT NULL UNIQUE, \"message_id\" varchar(?) NOT NULL, \"event_type\" varchar(?) NOT NULL, \"recipient\" varchar(?) NOT NULL, \"bounce_type\" varchar(?) NOT NULL, \"bounce_subtype\" varchar(?) NOT NULL, \"diagnostic\" text NOT NULL, \"occurred_at\" timestamp with time zone NULL, \"payload\" jsonb NOT NULL, \"team_id\" uuid NULL)",
+    "CREATE TABLE \"speedpycom_idempotencyrecord\" (\"id\" uuid NOT NULL PRIMARY KEY, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"key\" varchar(?) NOT NULL, \"method\" varchar(?) NOT NULL, \"path\" varchar(?) NOT NULL, \"request_body_hash\" varchar(?) NOT NULL, \"response_status\" smallint NOT NULL CHECK (\"response_status\" >= ?), \"response_body\" jsonb NOT NULL, \"expires_at\" timestamp with time zone NOT NULL, \"user_id\" uuid NOT NULL, CONSTRAINT \"unique_idempotency_key\" UNIQUE (\"key\", \"user_id\", \"method\", \"path\"))",
+    "CREATE TABLE \"speedpycom_suppressedemail\" (\"id\" uuid NOT NULL PRIMARY KEY, \"created_at\" timestamp with time zone NOT NULL, \"updated_at\" timestamp with time zone NOT NULL, \"email\" varchar(?) NOT NULL UNIQUE, \"reason\" varchar(?) NOT NULL, \"detail\" text NOT NULL, \"released_at\" timestamp with time zone NULL)",
+    "CREATE TABLE \"token_blacklist_blacklistedtoken\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"blacklisted_at\" timestamp with time zone NOT NULL)",
+    "CREATE TABLE \"token_blacklist_outstandingtoken\" (\"id\" integer NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"jti\" uuid NOT NULL UNIQUE, \"token\" text NOT NULL, \"created_at\" timestamp with time zone NOT NULL, \"expires_at\" timestamp with time zone NOT NULL, \"user_id\" uuid NOT NULL)",
+    "CREATE TABLE \"usermodel_apiaccesslog\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"timestamp\" timestamp with time zone NOT NULL, \"token_type\" varchar(?) NOT NULL, \"token_id\" varchar(?) NOT NULL, \"scopes\" jsonb NOT NULL, \"method\" varchar(?) NOT NULL, \"path\" varchar(?) NOT NULL, \"status_code\" smallint NULL CHECK (\"status_code\" >= ?), \"ip_truncated\" varchar(?) NOT NULL, \"request_id\" varchar(?) NOT NULL, \"user_agent\" varchar(?) NOT NULL, \"user_id\" uuid NULL)",
+    "CREATE TABLE \"usermodel_personalaccesstoken\" (\"id\" uuid NOT NULL PRIMARY KEY, \"name\" varchar(?) NOT NULL, \"token_hash\" varchar(?) NOT NULL UNIQUE, \"scopes\" jsonb NOT NULL, \"created_at\" timestamp with time zone NOT NULL, \"last_used_at\" timestamp with time zone NULL, \"expires_at\" timestamp with time zone NULL, \"is_revoked\" boolean NOT NULL, \"user_id\" uuid NOT NULL)",
+    "CREATE TABLE \"usermodel_user\" (\"password\" varchar(?) NOT NULL, \"last_login\" timestamp with time zone NULL, \"is_superuser\" boolean NOT NULL, \"id\" uuid NOT NULL PRIMARY KEY, \"email\" varchar(?) COLLATE \"und-x-icu\" NOT NULL UNIQUE, \"first_name\" varchar(?) NOT NULL, \"last_name\" varchar(?) NOT NULL, \"is_staff\" boolean NOT NULL, \"is_active\" boolean NOT NULL, \"is_email_confirmed\" boolean NOT NULL, \"date_joined\" timestamp with time zone NOT NULL)",
+    "CREATE TABLE \"usermodel_user_groups\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"user_id\" uuid NOT NULL, \"group_id\" integer NOT NULL)",
+    "CREATE TABLE \"usermodel_user_user_permissions\" (\"id\" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY, \"user_id\" uuid NOT NULL, \"permission_id\" integer NOT NULL)",
+    "CREATE UNIQUE INDEX \"uniq_billing_subscription_provider_sub\" ON \"mainapp_billingsubscription\" (\"provider\", \"provider_subscription_id\") WHERE NOT (\"provider_subscription_id\" = '?')",
+    "CREATE UNIQUE INDEX \"unique_authenticator_type\" ON \"mfa_authenticator\" (\"user_id\", \"type\") WHERE \"type\" IN ('?', '?')",
+    "CREATE UNIQUE INDEX \"unique_primary_email\" ON \"account_emailaddress\" (\"user_id\", \"primary\") WHERE \"primary\"",
+    "CREATE UNIQUE INDEX \"unique_verified_email\" ON \"account_emailaddress\" (\"email\") WHERE \"verified\"",
+    "DECLARE \"_django_curs_139994675364736_sync_1\" NO SCROLL CURSOR FOR SELECT \"oauth2_provider_application\".\"id\", \"oauth2_provider_application\".\"client_id\", \"oauth2_provider_application\".\"redirect_uris\", \"oauth2_provider_application\".\"client_type\", \"oauth2_provider_application\".\"authorization_grant_type\", \"oauth2_provider_application\".\"client_secret\", \"oauth2_provider_application\".\"name\", \"oauth2_provider_application\".\"user_id\", \"oauth2_provider_application\".\"skip_authorization\", \"oauth2_provider_application\".\"created\", \"oauth2_provider_application\".\"updated\", \"oauth2_provider_application\".\"algorithm\" FROM \"oauth2_provider_application\"",
+    "DECLARE \"_django_curs_139994675364736_sync_2\" NO SCROLL CURSOR FOR SELECT \"oauth2_provider_accesstoken\".\"id\", \"oauth2_provider_accesstoken\".\"token\" FROM \"oauth2_provider_accesstoken\"",
+    "DECLARE \"_django_curs_139994675364736_sync_3\" NO SCROLL CURSOR FOR SELECT \"oauth2_provider_refreshtoken\".\"id\", \"oauth2_provider_refreshtoken\".\"token\" FROM \"oauth2_provider_refreshtoken\"",
+    "DROP INDEX IF EXISTS \"account_emailaddress_email_03be32b2_like\"",
+    "DROP INDEX IF EXISTS \"account_emailaddress_upper\"",
+    "DROP INDEX IF EXISTS \"oauth2_provider_accesstoken_token_8af090f8_like\"",
+    "FETCH FORWARD ? FROM \"_django_curs_139994675364736_sync_1\"",
+    "FETCH FORWARD ? FROM \"_django_curs_139994675364736_sync_2\"",
+    "FETCH FORWARD ? FROM \"_django_curs_139994675364736_sync_3\"",
+    "INSERT INTO \"auth_permission\" (\"name\", \"content_type_id\", \"codename\") SELECT * FROM UNNEST(('?')::varchar[], ('?'::int2[])::integer[], ('?')::varchar[]) RETURNING \"auth_permission\".\"id\"",
+    "INSERT INTO \"django_content_type\" (\"app_label\", \"model\") SELECT * FROM UNNEST(('?')::varchar[], ('?')::varchar[]) RETURNING \"django_content_type\".\"id\"",
+    "INSERT INTO \"django_content_type\" (\"app_label\", \"model\") VALUES ('?', '?') RETURNING \"django_content_type\".\"id\"",
+    "INSERT INTO \"django_migrations\" (\"app\", \"name\", \"applied\") VALUES ('?', '?', '?'::timestamptz) RETURNING \"django_migrations\".\"id\"",
+    "SELECT \"account_emailaddress\".\"user_id\" AS \"user\", COUNT(\"account_emailaddress\".\"user_id\") AS \"user__count\" FROM \"account_emailaddress\" WHERE \"account_emailaddress\".\"primary\" GROUP BY ? HAVING COUNT(\"account_emailaddress\".\"user_id\") > ?",
+    "SELECT \"auth_permission\".\"content_type_id\" AS \"content_type\", \"auth_permission\".\"codename\" AS \"codename\" FROM \"auth_permission\" INNER JOIN \"django_content_type\" ON (\"auth_permission\".\"content_type_id\" = \"django_content_type\".\"id\") WHERE \"auth_permission\".\"content_type_id\" IN (?) ORDER BY \"django_content_type\".\"app_label\" ASC, \"django_content_type\".\"model\" ASC, ? ASC",
+    "SELECT \"auth_permission\".\"content_type_id\" AS \"content_type\", \"auth_permission\".\"codename\" AS \"codename\" FROM \"auth_permission\" INNER JOIN \"django_content_type\" ON (\"auth_permission\".\"content_type_id\" = \"django_content_type\".\"id\") WHERE \"auth_permission\".\"content_type_id\" IN (?, ?) ORDER BY \"django_content_type\".\"app_label\" ASC, \"django_content_type\".\"model\" ASC, ? ASC",
+    "SELECT \"auth_permission\".\"content_type_id\" AS \"content_type\", \"auth_permission\".\"codename\" AS \"codename\" FROM \"auth_permission\" INNER JOIN \"django_content_type\" ON (\"auth_permission\".\"content_type_id\" = \"django_content_type\".\"id\") WHERE \"auth_permission\".\"content_type_id\" IN (?, ?, ?) ORDER BY \"django_content_type\".\"app_label\" ASC, \"django_content_type\".\"model\" ASC, ? ASC",
+    "SELECT \"auth_permission\".\"content_type_id\" AS \"content_type\", \"auth_permission\".\"codename\" AS \"codename\" FROM \"auth_permission\" INNER JOIN \"django_content_type\" ON (\"auth_permission\".\"content_type_id\" = \"django_content_type\".\"id\") WHERE \"auth_permission\".\"content_type_id\" IN (?, ?, ?, ?) ORDER BY \"django_content_type\".\"app_label\" ASC, \"django_content_type\".\"model\" ASC, ? ASC",
+    "SELECT \"auth_permission\".\"content_type_id\" AS \"content_type\", \"auth_permission\".\"codename\" AS \"codename\" FROM \"auth_permission\" INNER JOIN \"django_content_type\" ON (\"auth_permission\".\"content_type_id\" = \"django_content_type\".\"id\") WHERE \"auth_permission\".\"content_type_id\" IN (?, ?, ?, ?, ?, ?) ORDER BY \"django_content_type\".\"app_label\" ASC, \"django_content_type\".\"model\" ASC, ? ASC",
+    "SELECT \"auth_permission\".\"content_type_id\" AS \"content_type\", \"auth_permission\".\"codename\" AS \"codename\" FROM \"auth_permission\" INNER JOIN \"django_content_type\" ON (\"auth_permission\".\"content_type_id\" = \"django_content_type\".\"id\") WHERE \"auth_permission\".\"content_type_id\" IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ORDER BY \"django_content_type\".\"app_label\" ASC, \"django_content_type\".\"model\" ASC, ? ASC",
+    "SELECT \"django_content_type\".\"id\", \"django_content_type\".\"app_label\", \"django_content_type\".\"model\" FROM \"django_content_type\" WHERE (\"django_content_type\".\"app_label\" = '?' AND \"django_content_type\".\"model\" IN ('?'))",
+    "SELECT \"django_content_type\".\"id\", \"django_content_type\".\"app_label\", \"django_content_type\".\"model\" FROM \"django_content_type\" WHERE (\"django_content_type\".\"app_label\" = '?' AND \"django_content_type\".\"model\" IN ('?', '?'))",
+    "SELECT \"django_content_type\".\"id\", \"django_content_type\".\"app_label\", \"django_content_type\".\"model\" FROM \"django_content_type\" WHERE (\"django_content_type\".\"app_label\" = '?' AND \"django_content_type\".\"model\" IN ('?', '?', '?'))",
+    "SELECT \"django_content_type\".\"id\", \"django_content_type\".\"app_label\", \"django_content_type\".\"model\" FROM \"django_content_type\" WHERE (\"django_content_type\".\"app_label\" = '?' AND \"django_content_type\".\"model\" IN ('?', '?', '?', '?'))",
+    "SELECT \"django_content_type\".\"id\", \"django_content_type\".\"app_label\", \"django_content_type\".\"model\" FROM \"django_content_type\" WHERE (\"django_content_type\".\"app_label\" = '?' AND \"django_content_type\".\"model\" IN ('?', '?', '?', '?', '?', '?'))",
+    "SELECT \"django_content_type\".\"id\", \"django_content_type\".\"app_label\", \"django_content_type\".\"model\" FROM \"django_content_type\" WHERE (\"django_content_type\".\"app_label\" = '?' AND \"django_content_type\".\"model\" IN ('?', '?', '?', '?', '?', '?', '?', '?', '?', '?', '?', '?'))",
+    "SELECT \"django_content_type\".\"model\" AS \"model\" FROM \"django_content_type\" WHERE \"django_content_type\".\"app_label\" = '?'",
+    "SELECT \"django_migrations\".\"id\", \"django_migrations\".\"app\", \"django_migrations\".\"name\", \"django_migrations\".\"applied\" FROM \"django_migrations\"",
+    "SELECT \"token_blacklist_outstandingtoken\".\"id\", \"token_blacklist_outstandingtoken\".\"jti\", \"token_blacklist_outstandingtoken\".\"token\", \"token_blacklist_outstandingtoken\".\"created_at\", \"token_blacklist_outstandingtoken\".\"expires_at\", \"token_blacklist_outstandingtoken\".\"user_id\", \"token_blacklist_outstandingtoken\".\"jti_hex\" FROM \"token_blacklist_outstandingtoken\" ORDER BY \"token_blacklist_outstandingtoken\".\"user_id\" ASC",
+    "SELECT c.conname, array( SELECT attname FROM unnest(c.conkey) WITH ORDINALITY cols(colid, arridx) JOIN pg_attribute AS ca ON cols.colid = ca.attnum WHERE ca.attrelid = c.conrelid ORDER BY cols.arridx ), c.contype, (SELECT fkc.relname || '?' || fka.attname FROM pg_attribute AS fka JOIN pg_class AS fkc ON fka.attrelid = fkc.oid WHERE fka.attrelid = c.confrelid AND fka.attnum = c.confkey[?]), cl.reloptions FROM pg_constraint AS c JOIN pg_class AS cl ON c.conrelid = cl.oid WHERE cl.relname = '?' AND pg_catalog.pg_table_is_visible(cl.oid) AND c.contype != '?'",
+    "SELECT c.relname, CASE WHEN c.relispartition THEN '?' WHEN c.relkind IN ('?', '?') THEN '?' ELSE '?' END, obj_description(c.oid, '?') FROM pg_catalog.pg_class c LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace WHERE c.relkind IN ('?', '?', '?', '?', '?') AND n.nspname NOT IN ('?', '?') AND pg_catalog.pg_table_is_visible(c.oid)",
+    "SELECT collisdeterministic FROM pg_collation WHERE collname = '?'",
+    "SELECT indexname, array_agg(attname ORDER BY arridx), indisunique, indisprimary, array_agg(ordering ORDER BY arridx), amname, exprdef, s2.attoptions FROM ( SELECT c2.relname as indexname, idx.*, attr.attname, am.amname, CASE WHEN idx.indexprs IS NOT NULL THEN pg_get_indexdef(idx.indexrelid) END AS exprdef, CASE am.amname WHEN '?' THEN CASE (option & ?) WHEN ? THEN '?' ELSE '?' END END as ordering, c2.reloptions as attoptions FROM ( SELECT * FROM pg_index i, unnest(i.indkey, i.indoption) WITH ORDINALITY koi(key, option, arridx) ) idx LEFT JOIN pg_class c ON idx.indrelid = c.oid LEFT JOIN pg_class c2 ON idx.indexrelid = c2.oid LEFT JOIN pg_am am ON c2.relam = am.oid LEFT JOIN pg_attribute attr ON attr.attrelid = c.oid AND attr.attnum = idx.key WHERE c.relname = '?' AND pg_catalog.pg_table_is_visible(c.oid) ) s2 GROUP BY indexname, indisunique, indisprimary, amname, exprdef, attoptions;",
+    "SELECT s.relname AS sequence_name, a.attname AS colname FROM pg_class s JOIN pg_depend d ON d.objid = s.oid AND d.classid = '?'::regclass AND d.refclassid = '?'::regclass JOIN pg_attribute a ON d.refobjid = a.attrelid AND d.refobjsubid = a.attnum JOIN pg_class tbl ON tbl.oid = d.refobjid AND tbl.relname = '?' AND pg_catalog.pg_table_is_visible(tbl.oid) WHERE s.relkind = '?';",
+    "SELECT set_config('?', '?', false)",
+    "SET CONSTRAINTS \"socialaccount_social_app_id_636a42d7_fk_socialacc\" IMMEDIATE; ALTER TABLE \"socialaccount_socialtoken\" DROP CONSTRAINT \"socialaccount_social_app_id_636a42d7_fk_socialacc\"",
+    "SET CONSTRAINTS \"token_blacklist_blac_token_id_3cc7fe56_fk_token_bla\" IMMEDIATE; ALTER TABLE \"token_blacklist_blacklistedtoken\" DROP CONSTRAINT \"token_blacklist_blac_token_id_3cc7fe56_fk_token_bla\"",
+    "SET CONSTRAINTS \"token_blacklist_outs_user_id_83bc629a_fk_usermodel\" IMMEDIATE; ALTER TABLE \"token_blacklist_outstandingtoken\" DROP CONSTRAINT \"token_blacklist_outs_user_id_83bc629a_fk_usermodel\"",
+    "UPDATE \"account_emailaddress\" SET \"email\" = LOWER(\"account_emailaddress\".\"email\") WHERE NOT (\"account_emailaddress\".\"email\" = (LOWER(\"account_emailaddress\".\"email\")))",
+    "UPDATE \"mainapp_webhookendpoint\" SET \"origin\" = '?' WHERE \"mainapp_webhookendpoint\".\"origin\" = '?'",
+    "UPDATE \"oauth2_provider_application\" SET \"registration_source\" = '?' WHERE \"oauth2_provider_application\".\"dcr_created\"",
+    "UPDATE \"oauth2_provider_devicegrant\" SET \"scope\" = '?' WHERE \"scope\" IS NULL; SET CONSTRAINTS ALL IMMEDIATE",
+    "UPDATE \"speedpycom_idempotencyrecord\" SET \"state\" = '?'",
+    "UPDATE \"usermodel_user\" SET \"email\" = LOWER(\"usermodel_user\".\"email\") WHERE NOT (\"usermodel_user\".\"email\" = (LOWER(\"usermodel_user\".\"email\")))"
+  ],
+  "stripe_api_requests": 127,
+  "emails_sent": 0,
+  "finished": "2026-12-29T00:11:38+00:00",
+  "commit": "c3df64663f545f1667a29d1c5c340f27b2864037",
+  "build_changes": []
+}
