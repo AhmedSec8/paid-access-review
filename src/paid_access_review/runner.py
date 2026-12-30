@@ -8,6 +8,7 @@ import json
 import platform
 import signal
 import traceback
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -32,8 +33,10 @@ def select(ids: list[str] | None) -> list:
 
 async def run_cases(cfg: Config, out_dir: Path, ids: list[str] | None = None,
                     compose_env: dict[str, str] | None = None, label: str = "",
-                    keep: bool = False, only_check: bool = False) -> dict[str, Any]:
-    """only_check: start everything and make one normal purchase, without any case (`par check`)."""
+                    keep: bool = False, only_check: bool = False,
+                    tell: Callable[[str], None] = lambda text: None) -> dict[str, Any]:
+    """only_check: start everything and make one normal purchase, without any case (`par check`).
+    tell: gets a line whenever a step is done, because a whole run takes many minutes."""
     safety_scan(cfg)
     cases = select(ids)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -45,8 +48,15 @@ async def run_cases(cfg: Config, out_dir: Path, ids: list[str] | None = None,
         "started": started.isoformat(timespec="seconds"), "host": platform.platform(),
         "policy": cfg.policy, "accepted": cfg.accepted, "cases": [], "environment": [],
     }
+    # Ctrl+C already ends the run through `finally`. What a pipeline or `timeout` sends has to do the same, or the
+    # containers would stay behind.
+    loop, me = asyncio.get_running_loop(), asyncio.current_task()
+    assert me
+    loop.add_signal_handler(signal.SIGTERM, me.cancel)
     try:
+        tell("starting the app")
         await env.start()
+        tell("making one normal purchase, to see that the settings fit")
         session = Session(env)
         try:
             await session.preflight()
@@ -83,6 +93,7 @@ async def run_cases(cfg: Config, out_dir: Path, ids: list[str] | None = None,
             results.append(r)
             doc["cases"] = [x.to_json() for x in results]
             _write(out_dir, doc)
+            tell(f"{len(results)} of {len(cases)}: {r.id} {r.verdict.value}")
     finally:
         doc["environment"] = env.log
         doc["background_statements"] = sorted(env.background)
@@ -95,7 +106,11 @@ async def run_cases(cfg: Config, out_dir: Path, ids: list[str] | None = None,
         _write(out_dir, doc)
         if keep and env.web_ips:
             await _hold(env)
+        for sig in (signal.SIGINT, signal.SIGTERM):  # an impatient second Ctrl+C must not leave half of it running
+            loop.add_signal_handler(sig, tell, "removing the containers, one moment")
         await env.stop()
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            loop.remove_signal_handler(sig)
     return doc
 
 

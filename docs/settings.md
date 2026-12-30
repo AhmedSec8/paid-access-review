@@ -166,6 +166,10 @@ par cases                                       # list the cases
 | 4 | the app or something it needs did not start |
 | 5 | an error in the tool |
 | 6 | no fault, but a case could not run; the report says why |
+| 130, 143 | stopped by Ctrl+C, or from outside; the containers have been removed |
+
+A whole run takes from a few minutes to half an hour. A line for each finished
+case shows how far it is.
 
 `--keep` keeps the app running after the cases, until Ctrl+C, so you can look
 at it and at its database. If a result surprises you, run that case again on

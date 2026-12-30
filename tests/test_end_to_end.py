@@ -6,7 +6,9 @@ Needs Docker, and PAR_END_TO_END=1, because it takes several minutes."""
 import json
 import os
 import shutil
+import signal
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -63,6 +65,18 @@ def test_no_fault_in_a_correct_app_with_copies_and_a_worker(shop, capsys):
     stops = next(c for c in doc["cases"] if c["id"] == "C1")
     assert stops["points_total"] >= 20
     assert any("done = true" in e["label"] for e in stops["checks"])                        # also stopped in the worker's own steps
+
+
+@pytest.mark.parametrize(("sent", "code"), [(signal.SIGTERM, 143), (signal.SIGINT, 130)])
+def test_a_run_that_is_stopped_from_outside_leaves_nothing_behind(shop, sent, code):
+    """As when a pipeline runs out of time. The fixture looks for containers that are left."""
+    run = subprocess.Popen([sys.executable, "-m", "paid_access_review.cli", "run", str(shop / "paid-access-review.yaml"), "--cases", "A1", "B2",
+                            "--out", str(shop / "out")], stderr=subprocess.PIPE, stdout=subprocess.DEVNULL, text=True)
+    seen = [next(line for line in run.stderr if "1 of 2: A1 ok" in line)]
+    run.send_signal(sent)
+    seen += run.stderr.read().splitlines()
+    assert run.wait(timeout=60) == code
+    assert seen[-1] == "stopped before the end; the containers have been removed"
 
 
 def test_what_the_owner_accepts_does_not_fail_the_run(shop):

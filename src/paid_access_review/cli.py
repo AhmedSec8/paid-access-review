@@ -4,7 +4,8 @@ Exit codes of `par run`: 0 every case ran and found no fault, 1 at least one
 fault that is not listed under `accepted`, 2 wrong settings or arguments, or
 settings that do not fit the app, 3 refused for safety, 4 the test environment
 did not start, 5 unexpected error in the tool, 6 no fault, but a case could not
-run. `par check` uses 0 and 2 to 5.
+run. `par check` uses 0 and 2 to 5. Stopped from outside: 130 by Ctrl+C, 143 by
+SIGTERM, and the containers are removed first.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import argparse
 import asyncio
 import json
 import sys
+import time
 import traceback
 from pathlib import Path
 
@@ -65,11 +67,16 @@ def main(argv: list[str] | None = None) -> int:
             print(f"--env needs KEY=VALUE, got: {', '.join(bad)}", file=sys.stderr)
             return 2
         env = dict(kv.split("=", 1) for kv in args.env)
+        began = time.monotonic()
+
+        def tell(text: str):
+            passed = int(time.monotonic() - began)
+            print(f"[{passed // 60}:{passed % 60:02}] {text}", file=sys.stderr, flush=True)
         try:
             if args.cmd == "check":
-                doc = asyncio.run(run_cases(cfg, Path(args.out), compose_env=env, only_check=True))
+                doc = asyncio.run(run_cases(cfg, Path(args.out), compose_env=env, only_check=True, tell=tell))
             else:
-                doc = asyncio.run(run_cases(cfg, Path(args.out), args.cases, env, args.label, args.keep))
+                doc = asyncio.run(run_cases(cfg, Path(args.out), args.cases, env, args.label, args.keep, tell=tell))
         except SafetyError as e:
             print(f"refused: {e}", file=sys.stderr)
             return 3
@@ -79,6 +86,9 @@ def main(argv: list[str] | None = None) -> int:
         except EnvError as e:
             print(f"could not start the test environment: {e}", file=sys.stderr)
             return 4
+        except (KeyboardInterrupt, asyncio.CancelledError) as e:
+            print("stopped before the end; the containers have been removed", file=sys.stderr)
+            return 130 if isinstance(e, KeyboardInterrupt) else 143
         except Exception:  # an uncaught error would exit with 1, which means "fault found"
             traceback.print_exc()
             return 5
