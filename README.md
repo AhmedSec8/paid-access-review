@@ -175,7 +175,7 @@ Fault: 2, Needs decision: 2, Not tested: 14, OK: 13. Source: `results/speedpy/c3
 
 Bank debits, partial payments and credit usage are tested on credit purchases only, so an app that sells only subscriptions shows those cases as not tested. In such an app up to 24 of the 32 cases run.
 
-**More than these two.** A third open-source app, which sells only subscriptions, was reviewed on 30 December 2026 with a settings file alone; 22 cases ran in two minutes. It is not named here, because one of its results is not public yet. And on every push GitHub runs the tool against [a small shop](tests/shop) that is built like a real one, with two copies, a worker and an encrypted database connection, and that keeps its promises: the tool has to find no fault in it, also when it is stopped inside the worker.
+**More than these two.** A third open-source app, which sells only subscriptions, was reviewed on 30 December 2026 with a settings file alone; 24 cases ran in two minutes. It is not named here, because one of its results is not public yet. And on every push GitHub runs the tool against [a small shop](tests/shop) that is built like a real one, with two copies, a worker and an encrypted database connection, and that keeps its promises: the tool has to find no fault in it, also when it is stopped inside the worker.
 
 ## How it works
 
