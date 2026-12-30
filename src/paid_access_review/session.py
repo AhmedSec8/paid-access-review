@@ -9,9 +9,11 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
+import aiohttp
 import psycopg
+from yarl import URL
 
-from .config import Config
+from .config import Config, fill
 from .env import Env
 from .judge import Actual, Judgement, Verdict, expect, judge
 from .reasons import say
@@ -99,31 +101,33 @@ class Session:
         c = self.world.add_customer(email)
         params = {"id": str(uuid.uuid4()), "customer": email, "stripe_customer": c.id}
         self.env.sql(self.cfg.customers["create"], **params)
-        # Values the app expects in checkout/subscription metadata, e.g. a signed
-        # account reference. Each is an SQL query (first column of the first row)
-        # or {exec: <command>} run inside the app container (stdout, stripped).
+        # Values the app expects in checkout/subscription metadata or in client_reference_id, e.g. a
+        # signed account reference. Each is an SQL query (first column of the first row) or
+        # {exec: <command>} run inside the app container (stdout, stripped).
         for key, spec in (self.cfg.customers.get("metadata") or {}).items():
-            c.metadata[key] = self._metadata_value(key, spec, params)
+            c.metadata[key] = self._value(f"metadata.{key}", spec, params)
+        if spec := self.cfg.customers.get("client_reference_id"):
+            c.client_reference_id = self._value("client_reference_id", spec, params)
         actual = self.read(email)
         if actual is None or actual.credits is None:
             raise RuntimeError(say("no_row"))
         return Cust(email=email, stripe_id=c.id, baseline_credits=actual.credits)
 
-    def _metadata_value(self, key: str, spec, params: dict) -> str:
+    def _value(self, key: str, spec, params: dict) -> str:
         if isinstance(spec, dict) and "exec" in spec:
             import shlex
             import subprocess
-            cmd = spec["exec"].format(**{k: shlex.quote(v) for k, v in params.items()})
+            cmd = fill(spec["exec"], {k: shlex.quote(v) for k, v in params.items()})
             cid = subprocess.run(self.env._compose("ps", "-q", self.cfg.app["service"]), check=True,
                                  capture_output=True, text=True, env=self.env.compose_env).stdout.split()[0]
             out = subprocess.run(["docker", "exec", cid, "sh", "-c", cmd], capture_output=True, text=True,
                                  timeout=120)
             if out.returncode != 0 or not out.stdout.strip():
-                raise RuntimeError(f"customers.metadata.{key}: command failed: {out.stderr[-500:]}")
+                raise RuntimeError(f"customers.{key}: command failed: {out.stderr[-500:]}")
             return out.stdout.strip().splitlines()[-1]
         rows = self.env.sql(spec, **params)
         if not rows:
-            raise RuntimeError(f"customers.metadata.{key} returned no row")
+            raise RuntimeError(f"customers.{key} returned no row")
         return str(next(iter(rows[0].values())))
 
     def read(self, email: str) -> Actual | None:
@@ -131,7 +135,8 @@ class Session:
         if not rows:
             return Actual(credits=None, subscribed=None)
         row = rows[0]
-        credits = row.get(self.cfg.access["credits"])
+        column = self.cfg.access.get("credits")
+        credits = row.get(column) if column else 0            # an app that sells none
         sub_cfg = self.cfg.access.get("subscription")
         subscribed = None
         if sub_cfg:
@@ -226,6 +231,29 @@ class Session:
             raise NotConfigured(say("no_subscriptions"))
         return prices[n], int(self.cfg.products[prices[n]]["amount"])
 
+    async def visit_success_page(self, checkout_session: str) -> tuple[int | None, str]:
+        """The customer comes back from Checkout, in a browser without a sign-in. Returns the last status and the way in words."""
+        port = int(self.cfg.app["port"])
+        own = {self.env.web_ips[0], "localhost", "127.0.0.1", "0.0.0.0", self.cfg.app["service"]}
+        path = fill(self.cfg.app["success_path"], {"session_id": checkout_session, "CHECKOUT_SESSION_ID": checkout_session})
+        url, way = URL(f"http://{self.env.web_ips[0]}:{port}{path}"), []
+        async with aiohttp.ClientSession(cookie_jar=aiohttp.CookieJar(unsafe=True)) as http:
+            for _ in range(5):
+                try:
+                    async with http.get(url, allow_redirects=False, timeout=aiohttp.ClientTimeout(total=60)) as r:
+                        await r.read()
+                        status, to = r.status, r.headers.get("Location")
+                except (aiohttp.ClientError, asyncio.TimeoutError) as e:
+                    return None, ", then ".join([*way, f"GET {url.path} -> {type(e).__name__}"])
+                way.append(f"GET {url.path} -> {status}")
+                if status not in (301, 302, 303, 307, 308) or not to:
+                    break
+                url = url.join(URL(to))
+                if url.host not in own:                       # a page outside the app
+                    break
+                url = url.with_scheme("http").with_host(self.env.web_ips[0]).with_port(port)
+        return status, ", then ".join(way)
+
     async def control(self, result: CaseResult) -> str | None:
         """A normal paid purchase before the case, to show the environment works. Returns why it did not."""
         c = self.new_customer("control")
@@ -247,7 +275,7 @@ class Session:
             have = self.env.columns(access["query"], customer="nobody@customers.example")
         except psycopg.Error as e:
             raise NothingChecked(say("query", error=_first_line(e))) from None
-        wanted = [access["credits"], (access.get("subscription") or {}).get("column"), access.get("plan")]
+        wanted = [access.get("credits"), (access.get("subscription") or {}).get("column"), access.get("plan")]
         missing = [c for c in wanted if c and c not in have]
         if missing:
             raise NothingChecked(say("columns", missing=", ".join(missing), have=", ".join(have) or "-"))
@@ -258,7 +286,8 @@ class Session:
             raise NothingChecked(text if text == say("no_row") else say("create", error=text)) from None
         except (TypeError, ValueError):
             raise NothingChecked(say("not_a_number", column=access["credits"], value="text")) from None
-        for event in self.buy(c)[1]:
+        bought, events = self.buy_refundable(c)
+        for event in events:
             got = await self.sender.deliver(event, max_attempts=3)
             if Sender.ok(got):
                 continue
@@ -277,6 +306,10 @@ class Session:
         if j.verdict != Verdict.OK:
             words = "\n".join([await self.env.logs(s) for s in self.env.plan.app])
             raise NothingChecked(say("nothing_given", why="; ".join(j.reasons)), words)
+        if path := self.cfg.app.get("success_path"):
+            status, way = await self.visit_success_page(bought.checkout_session)
+            if status is None or status >= 400:
+                raise NothingChecked(say("success_page", path=path, way=way), await self.env.logs(self.cfg.app["service"]))
 
 
 def _first_line(e: Exception) -> str:

@@ -79,7 +79,29 @@ def test_a_run_that_is_stopped_from_outside_leaves_nothing_behind(shop, sent, co
     assert seen[-1] == "stopped before the end; the containers have been removed"
 
 
+def test_the_success_page_counts_when_no_event_arrives(shop):
+    """B6 names this remedy, so an app that has it must pass. The page gives nothing to who did not pay (A5)."""
+    code, doc = par(shop, "run", "--cases", "A5", "B6")
+    unpaid, lost = doc["cases"]
+    assert (code, unpaid["verdict"], lost["verdict"]) == (0, "ok", "ok")
+    before, after = lost["checks"]
+    assert (before["verdict"], before["info"], after["verdict"]) == ("bug", True, "ok")
+    assert "GET /thanks -> 303, then GET /health -> 200" in unpaid["evidence"][0]
+    code, doc = par(shop, "run", "--cases", "A1")
+    assert [c["verdict"] for c in doc["cases"][0]["checks"]] == ["ok", "ok"]            # event and page: counted once
+
+
+def test_a_database_address_in_parts(shop):
+    text = (shop / "compose.yaml").read_text()
+    (shop / "compose.yaml").write_text(text.replace('DATABASE_URL: "postgresql://shop:local-only@db/shop"', "DB_HOST: db, DB_PORT: 5432"))
+    change(shop, "  url_env: DATABASE_URL\n", "")
+    change(shop, "  ready: /health\n", '  ready: /health\n  env: { DB_HOST: "{db_host}", DB_PORT: "{db_port}" }\n')
+    code, doc = par(shop, "run", "--cases", "A1", "B2")
+    assert (code, [c["verdict"] for c in doc["cases"]]) == (0, ["ok", "ok"])
+
+
 def test_what_the_owner_accepts_does_not_fail_the_run(shop):
+    change(shop, "  success_path: /thanks?session_id={session_id}\n", "")
     assert par(shop, "run", "--cases", "B6")[0] == 1
     change(shop, "name: test-shop", "name: test-shop\naccepted: { B6: compared with Stripe every night }")
     code, doc = par(shop, "run", "--cases", "B6")
@@ -88,6 +110,7 @@ def test_what_the_owner_accepts_does_not_fail_the_run(shop):
 
 @pytest.mark.parametrize(("old", "new", "says"), [
     ("webhook: /stripe", "webhook: /stripes", "the app answers 404 at /stripes"),
+    ("success_path: /thanks?", "success_path: /thank-you?", "does not open: GET /thank-you -> 404"),
     ("webhook_secret_env: STRIPE_SECRET", "webhook_secret_env: STRIPE_SECRETS", "refuses a correctly signed event with 400"),
     ("  credits: credits\n", "  credits: balance\n", "does not return the column balance; it returns: credits"),
     ("select credits from customers", "select credit from customers", "access.query does not work: column \"credit\" does not exist"),

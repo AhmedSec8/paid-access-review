@@ -44,6 +44,8 @@ SAY: dict[str, tuple[str, str]] = {
              "يجيب التطبيق بالرمز {code} على {path}، فالأرجح أن app.webhook ليس مسار الـ webhook"),
     "signature": ("the app refuses a correctly signed event with {code}; check stripe.webhook_secret_env, and the app's log",
                   "يرفض التطبيق حدثًا توقيعه صحيح بالرمز {code}. راجع stripe.webhook_secret_env وسجل التطبيق"),
+    "success_page": ("the page after a normal payment, app.success_path {path}, does not open: {way}",
+                     "الصفحة التي بعد عملية دفع عادية لا تفتح، وهي {path} في app.success_path: {way}"),
     "fails": ("the app fails with {code} on {type} of a normal purchase; see the app's log",
               "يفشل التطبيق بالرمز {code} عند الحدث {type} في عملية شراء عادية. انظر سجل التطبيق"),
     "no_answer": ("the app does not answer {type} of a normal purchase ({code}); see the app's log",

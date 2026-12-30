@@ -72,6 +72,7 @@ class Customer:
     id: str
     email: str
     metadata: dict[str, str] = field(default_factory=dict)  # copied onto checkout and subscriptions
+    client_reference_id: str | None = None                  # what the app hands to Checkout to know its customer again
 
 
 @dataclass
@@ -85,6 +86,7 @@ class World:
     invoices: dict[str, dict[str, Any]] = field(default_factory=dict)
     prices: dict[str, int] = field(default_factory=dict)
     sessions: dict[str, dict[str, Any]] = field(default_factory=dict)  # checkout sessions of subscriptions
+    session_prices: dict[str, str] = field(default_factory=dict)
     events: list[dict[str, Any]] = field(default_factory=list)
     _seq: itertools.count = field(default_factory=itertools.count)
 
@@ -179,6 +181,7 @@ class World:
             "status": status,
             "payment_method_types": [p.method],
             "metadata": dict(self.customers[p.customer].metadata),
+            "client_reference_id": self.customers[p.customer].client_reference_id,
             "livemode": False,
             "created": self.clock,
         }
@@ -366,6 +369,18 @@ class World:
                 "status": p.dispute, "reason": "fraudulent", "created": self.tick()}
 
     # ---------------------------------------------------------- subscriptions
+    def open_checkout(self, customer: str, price: str, amount: int, currency: str = "eur") -> dict[str, Any]:
+        """The checkout session of a subscription, opened and not paid yet."""
+        self.prices[price] = amount
+        cus = self.customers[customer]
+        cs = {"id": _id("cs"), "object": "checkout.session", "mode": "subscription", "customer": customer,
+              "customer_email": cus.email, "subscription": None, "invoice": None, "payment_intent": None,
+              "payment_status": "unpaid", "status": "open", "amount_total": amount, "currency": currency,
+              "metadata": dict(cus.metadata), "client_reference_id": cus.client_reference_id,
+              "livemode": False, "created": self.clock}
+        self.sessions[cs["id"]], self.session_prices[cs["id"]] = cs, price
+        return cs
+
     def subscribe(self, customer: str, price: str, amount: int, currency: str = "eur") -> tuple[Subscription, list[dict]]:
         self.prices[price] = amount
         now = self.tick()
@@ -378,12 +393,8 @@ class World:
                                 billing_reason="subscription_create")
         inv.update(status="paid", amount_paid=amount, amount_remaining=0)
         inv["status_transitions"]["paid_at"] = now
-        cs = {"id": _id("cs"), "object": "checkout.session", "mode": "subscription", "customer": customer,
-              "customer_email": self.customers[customer].email, "subscription": s.id, "invoice": inv["id"],
-              "payment_status": "paid", "status": "complete", "amount_total": amount,
-              "currency": currency, "metadata": dict(self.customers[customer].metadata),
-              "livemode": False, "created": now}
-        self.sessions[cs["id"]] = cs
+        cs = self.open_checkout(customer, price, amount, currency)
+        cs.update(subscription=s.id, invoice=inv["id"], payment_status="paid", status="complete")
         pay = Purchase(id=_id("pur"), customer=customer, price=price, amount=amount, currency=currency, invoice=inv["id"],
                        payment_intent=_id("pi"), charge=_id("ch"), checkout_session=cs["id"], state="paid", amount_paid=amount,
                        paid_at=now, subscription=s.id)
@@ -571,7 +582,7 @@ class World:
                          "price": {"id": p.price, "object": "price", "product": f"prod_{p.price}", "unit_amount": p.amount}}]
         if session_id in self.sessions:
             s = self.sessions[session_id]
-            price = self.subscriptions[s["subscription"]].price
+            price = self.session_prices[session_id]
             return [{"id": _id("li"), "object": "item", "amount_total": s["amount_total"], "currency": s["currency"], "quantity": 1,
                      "price": {"id": price, "object": "price", "product": f"prod_{price}", "unit_amount": s["amount_total"],
                                "recurring": {"interval": "month", "interval_count": 1}}}]

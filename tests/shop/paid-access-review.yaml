@@ -6,6 +6,7 @@ app:
   port: 8000
   webhook: /stripe
   ready: /health
+  success_path: /thanks?session_id={session_id}
 stripe: { api_key_env: STRIPE_KEY, webhook_secret_env: STRIPE_SECRET }
 database:
   service: db

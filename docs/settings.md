@@ -54,11 +54,14 @@ policy:
 3. **The link to Stripe:** how your app stores a customer's Stripe id. Write
    `customers.create` as one INSERT. If the app expects a value in Checkout or
    subscription metadata, such as an account reference, add it under
-   `customers.metadata`.
+   `customers.metadata`, or under `customers.client_reference_id` if it uses
+   Stripe's field of that name.
 4. **The access:** copy the check your app itself makes. `access.query` returns
    one row per customer, and `access.subscription.active` lists the values that
    mean "has access".
 5. **The products:** each Stripe price id, with its credits or its subscription.
+   A subscription that brings credits with every payment cannot be checked yet:
+   leave its credits out, and its access is checked alone.
 6. **The policy:** write down only what you have decided. What is missing
    becomes a question in the report.
 7. **Workers:** if webhooks go into a queue and another service does the work,
@@ -73,26 +76,28 @@ policy:
 | `app.compose`, `app.service`, `app.port` | where the app runs |
 | `app.webhook`, `app.ready` | the webhook path, and a path that shows the app is up |
 | `stripe.api_key_env`, `stripe.webhook_secret_env` | names of the app's variables; the tool fills them with its own test values |
-| `database.service`, `user`, `password`, `name`, `url_env` | the database, and the variable holding its URL |
+| `database.service`, `user`, `password`, `name`, `url_env` | the database, and the variable holding its URL. An app that takes the address in parts leaves `url_env` out and has `{db_host}` and `{db_port}` in `app.env`, for example `DB_HOST: "{db_host}"` |
 | `customers.create` | one SQL statement that adds a customer already linked to Stripe: `:id` (a UUID), `:customer` (email), `:stripe_customer` |
-| `access.query`, `access.credits` | one SQL query that returns what `:customer` has, and the credits column in it (`select 0 as credits, ...` if you sell none) |
+| `access.query` | one SQL query that returns what `:customer` has |
+| `access.credits` | the credits column in it, if you sell credits |
+| `access.subscription` | the column, and the values in it that mean "has access", if you sell subscriptions; without it B5 and group F are not tested |
 | `products` | each Stripe price id, with `credits` or `subscription`; `amount` is in cents |
 
 ## Optional
 
 | Key | Meaning |
 |---|---|
-| `app.env` | extra variables for the app; `{gateway}` and `{smtp_port}` point to a local mail sink |
+| `app.env` | extra variables for the app; `{gateway}` and `{smtp_port}` point to a local mail sink, `{db_host}` and `{db_port}` to the database |
 | `app.workers` | services that run the app's code beside it, such as a queue worker; they get the same variables, and are stopped and started together with the app |
 | `app.settle_within` | seconds to wait for work done after the answer; 45 with workers, else 0. The wait ends as soon as the app's database traffic is quiet and the result is right |
 | `app.start_within` | seconds the app has to start; 120 if left out. An app that stops on its own ends the wait at once |
-| `app.success_path` | the page after checkout, e.g. `/success?session_id={session_id}`; without it, case A5 is not tested |
+| `app.success_path` | the page after checkout, if your server gives access there, e.g. `/success?session_id={session_id}`. A1 opens it after the events, B6 without them, and A5 without a payment; always without a sign-in. Without it A5 is not tested, and B6 looks at webhooks alone |
 | `app.ca_env` | variables that make the app trust a local certificate (four common ones by default) |
 | `app.ca_files` | certificate files a Stripe library ships and reads on its own, e.g. in stripe-python |
 | `database.url` | the URL format, if yours differs from `postgresql://{user}:{password}@{host}:{port}/{name}?sslmode=disable` |
 | `customers.use_credits` | one SQL statement that spends `:amount` credits of `:customer`; needed by G3 and G6 |
 | `customers.metadata` | values your app expects in Stripe metadata, each an SQL query or `{exec: <command in the app container>}` |
-| `access.subscription` | the column, and the values in it that mean "has access"; needed by B5 and group F |
+| `customers.client_reference_id` | the value your app hands to Checkout under this name, given in the same two ways |
 | `access.plan` | the column with the plan name; needed to judge a plan change |
 
 ## What is started

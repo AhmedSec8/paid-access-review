@@ -25,11 +25,12 @@ import tempfile
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote as _quote
 
 import aiohttp
 import psycopg
 
-from .config import Config, ConfigError, refuse_live, sql_params
+from .config import Config, ConfigError, fill, refuse_live, sql_params
 from .pgproxy import PgProxy
 from .reasons import say
 from .services import Plan, dump, make_plan, override
@@ -41,6 +42,10 @@ FORWARDER_IMAGE = "alpine/socat:1.8.0.3@sha256:beb4a68d9e4fe6b0f21ea774a0fde6c31
 
 class EnvError(Exception):
     pass
+
+
+def quote(text: str) -> str:
+    return _quote(text, safe="")
 
 
 async def run(*args: str, check: bool = True, input: bytes | None = None,
@@ -186,11 +191,13 @@ class Env:
     def _write_override(self, proxy_port: int):
         assert self.plan
         db = self.cfg.database
-        url = db["url"].format(user=db["user"], password=db["password"], host=self.gateway,
-                               port=proxy_port or 1, name=db["name"])
-        fmt = {"gateway": self.gateway, "smtp_port": self.smtp.port if self.smtp else 0}
-        env = {k: str(v).format(**fmt) for k, v in self.cfg.app["env"].items()}
-        env[db["url_env"]] = url
+        inside = quote if "://" in db["url"] else str         # a password with an @ would end the address too early
+        port = proxy_port or 1
+        env = {k: fill(v, {"gateway": self.gateway, "smtp_port": self.smtp.port if self.smtp else 0, "db_host": self.gateway, "db_port": port})
+               for k, v in self.cfg.app["env"].items()}
+        if db.get("url_env"):
+            env[db["url_env"]] = fill(db["url"], {"user": inside(str(db["user"])), "password": inside(str(db["password"])),
+                                                  "host": self.gateway, "port": port, "name": db["name"]})
         env[self.cfg.stripe["api_key_env"]] = self.api_key
         env[self.cfg.stripe["webhook_secret_env"]] = self.webhook_secret
         for name in self.cfg.app["ca_env"]:

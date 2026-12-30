@@ -95,22 +95,31 @@ def load(path: str | Path) -> Config:
     for k in ("api_key_env", "webhook_secret_env"):
         _need(stripe, k, "stripe")
     db = raw.get("database") or {}
-    for k in ("service", "user", "password", "name", "url_env"):
+    for k in ("service", "user", "password", "name"):
         _need(db, k, "database")
+    if not db.get("url_env") and not any("{db_port}" in str(v) for v in app["env"].values()):
+        raise ConfigError("missing `database.url_env`; an app that takes the address in parts can have "
+                          "`{db_host}` and `{db_port}` in `app.env` instead")
     db.setdefault("url", "postgresql://{user}:{password}@{host}:{port}/{name}?sslmode=disable")
     db.setdefault("port", 5432)
     customers = raw.get("customers") or {}
     _need(customers, "create", "customers")
     access = raw.get("access") or {}
     _need(access, "query", "access")
-    _need(access, "credits", "access")
     products = raw.get("products") or {}
     if not products:
         raise ConfigError("`products` is empty")
     for price, p in products.items():
+        if p.get("credits") and p.get("subscription"):
+            raise ConfigError(f"product {price} has `credits` and `subscription`. A subscription that brings credits with every "
+                              "payment cannot be checked yet; leave `credits` out to check its access alone")
         if not (p.get("credits") or p.get("subscription")):
             raise ConfigError(f"product {price}: give `credits` or `subscription`")
         p.setdefault("amount", 1000)
+    if any(p.get("credits") for p in products.values()):
+        _need(access, "credits", "access")
+    elif not access.get("subscription"):
+        raise ConfigError("missing `access.subscription`: every product is a subscription, and nothing says who has access")
     policy = raw.get("policy") or {}
     from .judge import POLICY_KEYS
     for k, v in policy.items():
@@ -158,6 +167,14 @@ def refuse_live(resolved: str) -> None:
     if LIVE_KEY.search(resolved):
         raise SafetyError("a live Stripe key (sk_live_/rk_live_) appears in what Docker Compose makes of the file, "
                           "for example from a variable of this shell. paid-access-review only runs with test data.")
+
+
+def fill(text: Any, values: dict[str, Any]) -> str:
+    """Puts values in place of `{name}`. Every other brace stays, for example the ones of a JSON value."""
+    out = str(text).lower() if isinstance(text, bool) else str(text)
+    for name, value in values.items():
+        out = out.replace("{" + name + "}", str(value))
+    return out
 
 
 def sql_params(sql: str) -> str:

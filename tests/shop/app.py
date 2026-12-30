@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psycopg
 
-DB = os.environ["DATABASE_URL"]
+DB = os.environ.get("DATABASE_URL") or "host={DB_HOST} port={DB_PORT} user=shop password=local-only dbname=shop".format(**os.environ)
 PRICES = {"price_ten": 10}
 SCHEMA = """
 create table customers (stripe_id text primary key, email text unique not null, credits int not null default 0);
@@ -35,6 +35,16 @@ class Web(BaseHTTPRequestHandler):
         self.wfile.write(text.encode())
 
     def do_GET(self):
+        page, _, query = self.path.partition("?session_id=")
+        if page == "/thanks":                                   # back from Checkout; the event may still be on its way
+            session = stripe(f"/v1/checkout/sessions/{query}")
+            if session["payment_status"] == "paid":
+                invoice = stripe(f"/v1/invoices/{session['invoice']}")
+                with psycopg.connect(DB) as c:
+                    give(c, invoice)
+            self.send_response(303)
+            self.send_header("Location", "http://localhost:8000/health")
+            return self.end_headers()
         self._say(200 if self.path == "/health" else 404, "ok")
 
     def do_POST(self):
@@ -57,10 +67,18 @@ class Web(BaseHTTPRequestHandler):
         pass
 
 
+def give(c: psycopg.Connection, invoice: dict):
+    """Once for each invoice, whoever asks first."""
+    price = invoice["lines"]["data"][0]["pricing"]["price_details"]["price"]
+    new = c.execute("insert into payments values (%s, %s, %s) on conflict do nothing returning invoice",
+                    (invoice["id"], invoice["customer"], PRICES[price])).fetchone()
+    if new:
+        c.execute("update customers set credits = credits + %s where stripe_id = %s", (PRICES[price], invoice["customer"]))
+
+
 def handle(c: psycopg.Connection, event: dict):
     obj = event["data"]["object"]
     if event["type"] == "invoice.paid":
-        price = obj["lines"]["data"][0]["pricing"]["price_details"]["price"]
         invoice = stripe(f"/v1/invoices/{obj['id']}?expand[]=customer")          # what Stripe says now, not what was sent
         if os.environ.get("ASK_FOR_MORE"):
             try:
@@ -68,10 +86,7 @@ def handle(c: psycopg.Connection, event: dict):
             except OSError:
                 pass
         if invoice["status"] == "paid" and invoice["customer"]["id"] == obj["customer"]:
-            new = c.execute("insert into payments values (%s, %s, %s) on conflict do nothing returning invoice",
-                            (obj["id"], obj["customer"], PRICES[price])).fetchone()
-            if new:
-                c.execute("update customers set credits = credits + %s where stripe_id = %s", (PRICES[price], obj["customer"]))
+            give(c, invoice | {"customer": obj["customer"]})
     if event["type"] == "charge.refunded" and obj["refunded"]:
         paid = stripe(f"/v1/invoices?customer={obj['customer']}")["data"]
         for i in paid:

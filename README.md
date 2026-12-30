@@ -198,6 +198,7 @@ Reasons and evidence for each choice: [docs/decisions.md](docs/decisions.md).
 
 - Payment providers other than Stripe, and databases other than PostgreSQL.
 - Real Stripe traffic. Events follow Stripe's documentation for API version 2025-04-30; they are not recordings. The local Stripe API knows [what apps usually ask for](docs/settings.md#what-the-stripe-stand-in-knows); a fault in a case that asked for more is reported as not tested.
+- Subscriptions that bring credits with every payment. Their access can be checked, their credits not yet.
 - Full tenant isolation: it checks only that one customer's payment gives nothing to another.
 - A wrong history behind a correct total, when the app stores only the total ([D-013](docs/decisions.md)).
 - macOS, Windows and rootless Docker: [not tried](docs/environment.md).

@@ -94,11 +94,20 @@ customer paid and no event arrived at all (a delivery outage longer than
 Stripe's three days of retries). The report says that any app relying only on
 webhooks fails this case, and names the usual remedies.
 
+One of them is to give access on the success page as well. Until 0.2 the case
+never opened that page, so an app that had the remedy failed all the same.
+With `app.success_path` the customer now comes back to it after paying, and
+what they have then is the result. What they have if they closed the browser is
+shown beside it and does not count.
+
 ## D-010 Case A5 (success page) on Open SaaS
 
 The Open SaaS success page is a client-side route; the server never sees the
 visit, so there is nothing to test on the server. `app.success_path` is left
 out of the Open SaaS settings and A5 reports "not tested" with that reason.
+
+The first check opens the page once after a normal payment. A path that does
+not exist used to look like a page that gives nothing away, so A5 passed.
 
 ## D-011 What "Stripe-like" means here
 
@@ -278,3 +287,17 @@ B6, G3, G4 and G6 are true for most apps, so 0.1.1 failed nearly every GitHub
 job or, with `fail-on-bug: false`, none. The owner can now name a case under
 `accepted` with a reason. It needs the reason, it is shown in the report, and
 the run says when the fault is gone.
+
+## D-027 Settings that shut apps out for no reason (0.2)
+
+- `access.credits` was required, so an app without credits needed a made-up
+  column.
+- `database.url_env` was required, so an app that reads `DB_HOST` and `DB_PORT`
+  could not run.
+- An app that knows its customer by Checkout's `client_reference_id` had no way
+  to say so.
+- Braces in `app.env`, as in a JSON value, ended the run with an error.
+
+A product with both `credits` and `subscription` is the opposite: it was
+accepted and then judged as a one-time purchase. It is refused now, with the
+way around it, until the rules for renewals and plan changes are worked out.

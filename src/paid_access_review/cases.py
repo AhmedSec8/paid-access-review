@@ -48,10 +48,14 @@ def ev_summary(events: list[dict]) -> str:
 @case("A1", "Paid, got it", "دفع فأخذ")
 async def a1(s: Session, r: CaseResult):
     c = s.new_customer("a1")
-    _, evts = s.buy(c)
+    paid, evts = s.buy_refundable(c)
     await s.deliver(evts)
     r.evidence.append(f"delivered: {ev_summary(evts)}")
     r.checks.append(await s.check(c, "after payment"))
+    if s.cfg.app.get("success_path"):                       # as every customer does; it must not count twice
+        _, way = await s.visit_success_page(paid.checkout_session)
+        r.evidence.append(way)
+        r.checks.append(await s.check(c, "after coming back to the success page as well"))
 
 
 @case("A2", "Did not pay, got nothing", "لم يدفع فلم يأخذ")
@@ -109,13 +113,13 @@ async def a5(s: Session, r: CaseResult):
     if not path:
         r.checks.append(s.not_tested(c, "success page", say("not_set", key="app.success_path")))
         return
-    import aiohttp
-    price, amount = s.credits_price()
-    p = s.world.start_purchase(c.stripe_id, price, amount)  # opened, never paid
-    url = f"http://{s.env.web_ips[0]}:{s.cfg.app['port']}" + path.format(session_id=p.checkout_session)
-    async with aiohttp.ClientSession() as http:
-        async with http.get(url) as resp:
-            r.evidence.append(f"GET {path} -> {resp.status}")
+    if s.cfg.credit_price():                                # opened, never paid
+        opened = s.world.start_purchase(c.stripe_id, *s.credits_price()).checkout_session
+    else:
+        opened = s.world.open_checkout(c.stripe_id, *s.subscription_price())["id"]
+    _, way = await s.visit_success_page(opened)
+    r.evidence.append(f"checkout opened and not paid; {way}")
+    r.notes.append("the page was opened without a sign-in")
     r.checks.append(await s.check(c, "after visiting the success page"))
 
 
@@ -208,13 +212,19 @@ async def b5(s: Session, r: CaseResult):
 @case("B6", "Never delivered", "لم يصل أبدًا")
 async def b6(s: Session, r: CaseResult):
     c = s.new_customer("b6")
-    _, evts = s.buy(c)
+    paid, evts = s.buy_refundable(c)
     r.evidence.append(f"paid by card; none of the events arrived ({ev_summary(evts)})")
     r.notes.append("Stripe retries a failed delivery for up to three days. This case shows what the "
                    "customer has if every retry failed, e.g. a long outage. An app that grants access "
                    "only from webhooks fails it; the usual remedies are fulfilling from the success "
                    "page as well, or a regular reconciliation against Stripe.")
-    r.checks.append(await s.check(c, "after the lost events"))
+    if not s.cfg.app.get("success_path"):
+        r.checks.append(await s.check(c, "after the lost events"))
+        return
+    r.checks.append(_info(await s.check(c, "customer closed the page and never came back")))
+    _, way = await s.visit_success_page(paid.checkout_session)
+    r.evidence.append(f"the customer comes back from Checkout, without a sign-in: {way}")
+    r.checks.append(await s.check(c, "customer came back to the success page"))
 
 
 # ------------------------------------------------------------------ group C
