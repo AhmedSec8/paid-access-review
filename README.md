@@ -20,7 +20,7 @@ cd paid-access-review
 ./scripts/demo.sh
 ```
 
-It builds [Open SaaS](https://github.com/wasp-lang/open-saas), a well-known starter app this project did not write, runs all 31 cases and writes `demo-results/report.en.html` and `report.ar.html`. Allow about ten minutes the first time and 5 GB of disk.
+It builds [Open SaaS](https://github.com/wasp-lang/open-saas), a well-known starter app this project did not write, runs all 32 cases and writes `demo-results/report.en.html` and `report.ar.html`. Allow about ten minutes the first time and 5 GB of disk.
 
 ## On your own app
 
@@ -173,7 +173,7 @@ Fault: 2, Needs decision: 2, Not tested: 14, OK: 13. Source: `results/speedpy/c3
 </details>
 <!-- /par:speedpy -->
 
-Bank debits, partial payments and credit usage are tested on credit purchases only, so an app that sells only subscriptions shows those cases as not tested. In such an app 22 of the 31 cases run.
+Bank debits, partial payments and credit usage are tested on credit purchases only, so an app that sells only subscriptions shows those cases as not tested. In such an app up to 24 of the 32 cases run.
 
 **More than these two.** A third open-source app, which sells only subscriptions, was reviewed on 30 December 2026 with a settings file alone; 22 cases ran in two minutes. It is not named here, because one of its results is not public yet. And on every push GitHub runs the tool against [a small shop](tests/shop) that is built like a real one, with two copies, a worker and an encrypted database connection, and that keeps its promises: the tool has to find no fault in it, also when it is stopped inside the worker.
 

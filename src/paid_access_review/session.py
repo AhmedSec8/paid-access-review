@@ -96,11 +96,11 @@ class Session:
         self._refresh_urls()
 
     # ---------------------------------------------------------- customers
-    def new_customer(self, tag: str) -> Cust:
+    def new_customer(self, tag: str, create: str | None = None) -> Cust:
         email = f"{tag.lower()}-{secrets.token_hex(3)}@customers.example"
         c = self.world.add_customer(email)
         params = {"id": str(uuid.uuid4()), "customer": email, "stripe_customer": c.id}
-        self.env.sql(self.cfg.customers["create"], **params)
+        self.env.sql(create or self.cfg.customers["create"], **params)
         # Values the app expects in checkout/subscription metadata or in client_reference_id, e.g. a
         # signed account reference. Each is an SQL query (first column of the first row) or
         # {exec: <command>} run inside the app container (stdout, stripped).

@@ -95,6 +95,7 @@ policy:
 | `app.ca_env` | variables that make the app trust a local certificate (four common ones by default) |
 | `app.ca_files` | certificate files a Stripe library ships and reads on its own, e.g. in stripe-python |
 | `database.url` | the URL format, if yours differs from `postgresql://{user}:{password}@{host}:{port}/{name}?sslmode=disable` |
+| `customers.create_new` | one SQL statement that adds a customer as they are when they pay for the first time. Leave `:stripe_customer` out if your app does not know it by then; needed by A7, unless `customers.create` has no `:stripe_customer` anyway |
 | `customers.use_credits` | one SQL statement that spends `:amount` credits of `:customer`; needed by G3 and G6 |
 | `customers.metadata` | values your app expects in Stripe metadata, each an SQL query or `{exec: <command in the app container>}` |
 | `customers.client_reference_id` | the value your app hands to Checkout under this name, given in the same two ways |

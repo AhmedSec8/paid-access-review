@@ -26,6 +26,10 @@ customers:
   create: >-
     insert into "User" (id, email, username, "paymentProcessorUserId")
     values (:id, :customer, :customer, :stripe_customer)
+  # The link is there before the first payment, so a new customer looks the same.
+  create_new: >-
+    insert into "User" (id, email, username, "paymentProcessorUserId")
+    values (:id, :customer, :customer, :stripe_customer)
   use_credits: update "User" set credits = credits - :amount where email = :customer
 access:
   query: >-

@@ -301,3 +301,12 @@ the run says when the fault is gone.
 A product with both `credits` and `subscription` is the opposite: it was
 accepted and then judged as a one-time purchase. It is refused now, with the
 way around it, until the rules for renewals and plan changes are worked out.
+
+## D-028 Case A7, the first purchase (0.2)
+
+`customers.create` adds a customer who is linked to Stripe already. So no case
+saw an app that makes this link on its success page: whoever closes the browser
+after the first payment is charged and stays without access, although every
+event arrives and is answered with 200. A7 starts from a customer without the
+link. If the settings do not say how such a customer looks, it is not tested. Open
+SaaS makes the link before it opens Checkout, so there the two are the same.

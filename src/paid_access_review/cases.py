@@ -133,6 +133,21 @@ async def a6(s: Session, r: CaseResult):
     r.checks.append(await s.check(other, "other customer"))
 
 
+@case("A7", "First purchase, and the browser never comes back", "أول عملية شراء، والعميل لم يرجع إلى الموقع بعدها")
+async def a7(s: Session, r: CaseResult):
+    """An app that learns only on its success page which Stripe customer is whose cannot use what the events say."""
+    usual = s.cfg.customers["create"]
+    create = s.cfg.customers.get("create_new") or (None if ":stripe_customer" in usual else usual)
+    if not create:
+        r.checks.append(s.not_tested(None, r.id, say("not_set", key="customers.create_new")))
+        return
+    c = s.new_customer("a7", create)
+    _, evts = s.buy(c)
+    await s.deliver(evts)
+    r.evidence.append(f"a customer the app has not linked to Stripe yet paid; delivered: {ev_summary(evts)}; the success page was not opened")
+    r.checks.append(await s.check(c, "all events arrived, the success page was never opened"))
+
+
 # ------------------------------------------------------------------ group B
 @case("B1", "The same event twice", "الحدث نفسه مرتين")
 async def b1(s: Session, r: CaseResult):

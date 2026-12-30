@@ -58,7 +58,7 @@ def test_the_title_never_calls_an_unfinished_run_clean():
     assert "line" not in re.sub(r"<style>.*?</style>", "", build([stopped], "en", anonymize=True), flags=re.S).split("<pre")[0].split("answer")[0]
     assert headline(stopped, "ar").startswith("لم يُفحص شيء") and "ليس مسار" in headline(stopped, "ar")
     unfinished = first(doc(), verdict="not_tested", could_not_run=True)
-    assert "1 of 31 cases could not run" in headline(unfinished) and "no fault" not in headline(unfinished)
+    assert f"1 of {len(DOC['cases'])} cases could not run" in headline(unfinished) and "no fault" not in headline(unfinished)
     assert headline(doc()) == "We found no fault in what was checked."
 
 

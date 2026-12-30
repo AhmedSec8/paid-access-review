@@ -91,6 +91,17 @@ def test_the_success_page_counts_when_no_event_arrives(shop):
     assert [c["verdict"] for c in doc["cases"][0]["checks"]] == ["ok", "ok"]            # event and page: counted once
 
 
+def test_the_first_purchase_of_a_customer_who_does_not_come_back(shop):
+    """The shop links a customer to Stripe before Checkout. With an app that does not, the money comes in and nobody gets anything."""
+    line = "  create: insert into customers (stripe_id, email) values (:stripe_customer, :customer)\n"
+    change(shop, line, line + "  create_new: insert into customers (stripe_id, email) values (:stripe_customer, :customer)\n")
+    code, doc = par(shop, "run", "--cases", "A7")
+    assert (code, doc["cases"][0]["verdict"]) == (0, "ok")
+    change(shop, "create_new: insert into customers (stripe_id, email) values (:stripe_customer, ", "create_new: insert into customers (stripe_id, email) values (:id, ")
+    code, doc = par(shop, "run", "--cases", "A7")
+    assert (code, doc["cases"][0]["verdict"]) == (1, "bug")
+
+
 def test_a_database_address_in_parts(shop):
     text = (shop / "compose.yaml").read_text()
     (shop / "compose.yaml").write_text(text.replace('DATABASE_URL: "postgresql://shop:local-only@db/shop"', "DB_HOST: db, DB_PORT: 5432"))
