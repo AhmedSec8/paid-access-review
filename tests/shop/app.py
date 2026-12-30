@@ -98,6 +98,7 @@ def handle(c: psycopg.Connection, event: dict):
 
 
 def work():
+    """Takes what is waiting in no particular order, as several workers beside each other would."""
     while True:
         try:
             with psycopg.connect(DB) as c:
@@ -108,7 +109,7 @@ def work():
                             handle(c, row[1])
                             c.execute("update events set done = true where id = %s", (row[0],))
                     if not row:
-                        time.sleep(0.3)
+                        time.sleep(float(os.environ.get("PAUSE") or 0.3))
         except (psycopg.Error, OSError) as e:
             print("worker: trying again after", type(e).__name__, flush=True)
             time.sleep(0.5)

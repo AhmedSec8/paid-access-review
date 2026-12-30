@@ -310,3 +310,17 @@ after the first payment is charged and stays without access, although every
 event arrives and is answered with 200. A7 starts from a customer without the
 link. If the settings do not say how such a customer looks, it is not tested. Open
 SaaS makes the link before it opens Checkout, so there the two are the same.
+
+## D-029 Time passes between a payment and its refund (0.2)
+
+On GitHub the end-to-end test called a correct shop faulty in E1. The refund
+had been sent a moment after the payment, both were in the queue, and the
+worker took the refund first. Days lie between the two in real life. The next
+part of a story now waits until the customer has what the part before it gives,
+within `app.settle_within`.
+
+A check also waited only 1.5 seconds without statements before it believed a
+result. pg-boss looks into its queue every 2 seconds and Laravel every 3, so
+work could still be waiting. It is 3.5 seconds now. `tests/test_end_to_end.py`
+runs a worker that looks every 3 seconds; without these two changes it fails.
+Apps without workers are not affected.

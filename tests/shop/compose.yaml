@@ -15,7 +15,7 @@ services:
   migrate:
     image: par-test-shop
     command: ["migrate"]
-    environment: &env { DATABASE_URL: "postgresql://shop:local-only@db/shop", STRIPE_KEY: unset, STRIPE_SECRET: unset, ASK_FOR_MORE: "${ASK_FOR_MORE:-}" }
+    environment: &env { DATABASE_URL: "postgresql://shop:local-only@db/shop", STRIPE_KEY: unset, STRIPE_SECRET: unset, ASK_FOR_MORE: "${ASK_FOR_MORE:-}", PAUSE: "${PAUSE:-}" }
     depends_on: { db: { condition: service_healthy } }
   web:
     image: par-test-shop

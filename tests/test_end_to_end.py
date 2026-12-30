@@ -79,6 +79,12 @@ def test_a_run_that_is_stopped_from_outside_leaves_nothing_behind(shop, sent, co
     assert seen[-1] == "stopped before the end; the containers have been removed"
 
 
+def test_a_worker_that_looks_into_its_queue_every_three_seconds(shop):
+    """A refund that arrives days later must not overtake its payment here, and no step of the worker may be missed."""
+    code, doc = par(shop, "run", "--env", "PAUSE=3", "--cases", "B1", "E1", "E2", "G2")
+    assert (code, {c["id"]: c["verdict"] for c in doc["cases"]}) == (0, dict.fromkeys(("B1", "E1", "E2", "G2"), "ok"))
+
+
 def test_the_success_page_counts_when_no_event_arrives(shop):
     """B6 names this remedy, so an app that has it must pass. The page gives nothing to who did not pay (A5)."""
     code, doc = par(shop, "run", "--cases", "A5", "B6")

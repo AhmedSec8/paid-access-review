@@ -260,6 +260,8 @@ async def kill_at(s: Session, events: list[dict], index: int, step: Step, when: 
     redeliver everything from events[index]. Returns (proof_ok, proof_note, evidence)."""
     proxy, evidence = s.env.proxy, []
     await s.deliver(events[:index])
+    if index:
+        await s.settle()                                    # so that the step of this event is met, not one that is left over
     arm = proxy.arm_fault(step.sql, step.occurrence, when)
     post = asyncio.create_task(s.sender.post(events[index], timeout=60))
     trig = asyncio.create_task(arm.triggered.wait())
@@ -386,6 +388,7 @@ async def e1(s: Session, r: CaseResult):
     c = s.new_customer("e1")
     p, paid = s.buy_refundable(c)
     await s.deliver(paid)
+    await s.time_passes(c)
     evts = s.world.refund(p)
     await s.deliver(evts)
     r.evidence.append(f"paid, then refunded in full: {ev_summary(evts)}")
@@ -397,6 +400,7 @@ async def e2(s: Session, r: CaseResult):
     c = s.new_customer("e2")
     p, paid = s.buy_refundable(c)
     await s.deliver(paid)
+    await s.time_passes(c)
     evts = s.world.refund(p, p.amount // 2)
     await s.deliver(evts)
     r.evidence.append(f"paid, then refunded half: {ev_summary(evts)}")
@@ -408,6 +412,7 @@ async def e3(s: Session, r: CaseResult):
     c = s.new_customer("e3")
     p, paid = s.buy_refundable(c)
     await s.deliver(paid)
+    await s.time_passes(c)
     opened = s.world.dispute_open(p)
     await s.deliver(opened)
     r.checks.append(await s.check(c, "dispute opened, money withdrawn"))
@@ -433,6 +438,7 @@ async def f1(s: Session, r: CaseResult):
     price, amount = s.subscription_price()
     sub, start = s.world.subscribe(c.stripe_id, price, amount)
     await s.deliver(start)
+    await s.time_passes(c)
     e1 = s.world.cancel_at_period_end(sub)
     await s.deliver(e1)
     r.checks.append(await s.check(c, "canceled, period still running"))
@@ -450,6 +456,7 @@ async def f2(s: Session, r: CaseResult):
     price, amount = s.subscription_price()
     sub, start = s.world.subscribe(c.stripe_id, price, amount)
     await s.deliver(start)
+    await s.time_passes(c)
     evts = s.world.cancel_now(sub)
     await s.deliver(evts)
     r.evidence.append(ev_summary(evts))
@@ -464,6 +471,7 @@ async def f3(s: Session, r: CaseResult):
     price, amount = s.subscription_price()
     sub, start = s.world.subscribe(c.stripe_id, price, amount)
     await s.deliver(start)
+    await s.time_passes(c)
     e1 = s.world.renewal(sub, succeeds=False)
     await s.deliver(e1)
     r.checks.append(await s.check(c, "renewal failed, Stripe still retrying (past_due)"))
@@ -481,7 +489,9 @@ async def f4(s: Session, r: CaseResult):
     price, amount = s.subscription_price()
     sub, start = s.world.subscribe(c.stripe_id, price, amount)
     await s.deliver(start)
+    await s.time_passes(c)
     await s.deliver(s.world.renewal(sub, succeeds=False))
+    await s.settle()
     evts = s.world.retry_failed_invoice(sub, succeeds=True)
     await s.deliver(evts)
     r.evidence.append(f"renewal failed, retry paid: {ev_summary(evts)}")
@@ -501,6 +511,7 @@ async def f5(s: Session, r: CaseResult):
     price, amount = s.subscription_price()
     sub, start = s.world.subscribe(c.stripe_id, price, amount)
     await s.deliver(start)
+    await s.time_passes(c)
     evts = s.world.change_plan(sub, new_price, new_amount)
     await s.deliver(evts)
     r.evidence.append(f"{price} -> {new_price}: {ev_summary(evts)}")
@@ -528,11 +539,15 @@ async def backup_case(s: Session, r: CaseResult, customers: list, before, after)
     Then: restore, check; replay all lost events in order, check (this decides
     the verdict); restore again, replay only payments, check."""
     await before()
+    await s.time_passes(*customers)
+    await s.settle()
     dump = s.env.dir / f"backup-{r.id}.dump"
     await s.env.dump_db(dump)
     mark = len(s.world.events)
     r.evidence.append(f"pg_dump taken ({dump.stat().st_size} bytes)")
     await after()
+    await s.time_passes(*customers)
+    await s.settle()
     lost = s.world.events[mark:]
     r.evidence.append(f"after the backup: {ev_summary(lost) or 'no Stripe events'}")
 

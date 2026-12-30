@@ -167,8 +167,20 @@ class Session:
                 return Check(label, cust.email, j)
             await asyncio.sleep(0.5)
 
-    async def settle(self, end: float | None = None, quiet: float = 1.5):
-        """Wait until no copy and no worker of the app has sent a statement of its own for a moment."""
+    async def time_passes(self, *customers: Cust):
+        """Hours or days lie between a payment and its refund, and an app with a queue has long done its work by then.
+        So what comes next in the story waits until the customer has what they should have, for `app.settle_within` at most."""
+        end = time.monotonic() + float(self.cfg.app["settle_within"])
+        for cust in customers:
+            while time.monotonic() < end:
+                exp = expect(self.world, cust.stripe_id, cust.baseline_credits, self.cfg.products, self.cfg.policy)
+                if judge(exp, self.read(cust.email), check_subscription=self.has_subscription).verdict != Verdict.BUG:
+                    break
+                await asyncio.sleep(0.3)
+
+    async def settle(self, end: float | None = None, quiet: float = 3.5):
+        """Wait until no copy and no worker of the app has sent a statement of its own for a moment. The moment is longer
+        than the pause between two looks into a queue: 2 seconds in pg-boss, 3 in Laravel, unless somebody changes them."""
         within = float(self.cfg.app["settle_within"])
         if not within or not self.env.proxy:
             return
