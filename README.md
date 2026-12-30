@@ -27,17 +27,25 @@ It builds [Open SaaS](https://github.com/wasp-lang/open-saas), a well-known star
 Describe the app in one YAML file: where the webhook is, how a customer is stored, what each price gives. [docs/settings.md](docs/settings.md) explains every key and has an example to copy.
 
 ```sh
-uvx --from git+https://github.com/AhmedSec8/paid-access-review par run paid-access-review.yaml
-uvx --from git+https://github.com/AhmedSec8/paid-access-review par report par-results/results.json --out par-results/report.html
+uv tool install git+https://github.com/AhmedSec8/paid-access-review
+par check paid-access-review.yaml     # do the settings fit the app? one normal purchase
+par run paid-access-review.yaml       # all cases
+par report par-results/results.json --out par-results/report.html
 ```
+
+If a setting does not fit, the tool stops before the first case and names it, for example "the app answers 404 at /webhook". It never turns such a run into a clean report.
+
+It works with the way real apps are built: several copies of the web service, a queue and its worker, a migration that has to finish first, an encrypted database connection. Your own copy of the app can keep running beside it, and the data you have in it is not used.
 
 It also runs as a GitHub Action:
 
 ```yaml
-- uses: AhmedSec8/paid-access-review@v0.1.1
+- uses: AhmedSec8/paid-access-review@v0.2.0
   with:
     config: paid-access-review.yaml
 ```
+
+The job fails when a case finds a fault, when nothing could be checked, and when a case could not run. A fault you have decided to live with goes under `accepted` with your reason: the report still shows it, and the job passes.
 
 [Where to find the values in your code](docs/settings.md#where-to-find-the-values) goes through the settings file step by step.
 
@@ -165,7 +173,9 @@ Fault: 2, Needs decision: 2, Not tested: 14, OK: 13. Source: `results/speedpy/c3
 </details>
 <!-- /par:speedpy -->
 
-So far the tool tests bank debits, refunds and disputes on credit purchases only, so an app without credits shows those cases as not tested.
+Bank debits, partial payments and credit usage are tested on credit purchases only, so an app that sells only subscriptions shows those cases as not tested. In such an app 22 of the 31 cases run.
+
+**More than these two.** A third open-source app, which sells only subscriptions, was reviewed on 30 December 2026 with a settings file alone; 22 cases ran in two minutes. It is not named here, because one of its results is not public yet. And on every push GitHub runs the tool against [a small shop](tests/shop) that is built like a real one, with two copies, a worker and an encrypted database connection, and that keeps its promises: the tool has to find no fault in it, also when it is stopped inside the worker.
 
 ## How it works
 
@@ -187,7 +197,7 @@ Reasons and evidence for each choice: [docs/decisions.md](docs/decisions.md).
 ## What it does not cover
 
 - Payment providers other than Stripe, and databases other than PostgreSQL.
-- Real Stripe traffic. Events follow Stripe's documentation for API version 2025-04-30; they are not recordings.
+- Real Stripe traffic. Events follow Stripe's documentation for API version 2025-04-30; they are not recordings. The local Stripe API knows [what apps usually ask for](docs/settings.md#what-the-stripe-stand-in-knows); a fault in a case that asked for more is reported as not tested.
 - Full tenant isolation: it checks only that one customer's payment gives nothing to another.
 - A wrong history behind a correct total, when the app stores only the total ([D-013](docs/decisions.md)).
 - macOS, Windows and rootless Docker: [not tried](docs/environment.md).

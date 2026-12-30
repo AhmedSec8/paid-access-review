@@ -7,7 +7,7 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /code
 COPY src/pyproject.toml src/uv.lock /code/
 RUN --mount=type=secret,id=ca \
-    SSL_CERT_FILE=/run/secrets/ca PIP_CERT=/run/secrets/ca pip install --no-cache-dir uv==0.11.32 \
+    SSL_CERT_FILE=/run/secrets/ca PIP_CERT=/run/secrets/ca pip install --no-cache-dir uv==0.14.0 \
  && SSL_CERT_FILE=/run/secrets/ca UV_PROJECT_ENVIRONMENT=/usr/local uv sync --frozen --no-dev --no-cache
 COPY src/ /code/
 RUN useradd -ms /bin/bash code && chown -R code /code

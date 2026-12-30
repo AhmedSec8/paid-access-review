@@ -13,10 +13,12 @@ jobs:
     name: Known vulnerabilities in the locked packages
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          version: "0.11.32"
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
       - run: |
           uv export --frozen --no-emit-project --format requirements-txt > locked.txt
           uvx pip-audit==2.10.1 -r locked.txt --disable-pip --require-hashes -s osv
@@ -30,10 +32,12 @@ jobs:
       matrix:
         commit: [88b221e, 7a97e01, 5f5dd77, 1793ce9, 147f868, 3ec9874]
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          version: "0.11.32"
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
       - run: uv sync --frozen
       - name: Build
         run: benchmarks/open-saas/build.sh "$(uv run python benchmarks/open-saas/gate.py pins | grep '^${{ matrix.commit }}')"
@@ -42,7 +46,7 @@ jobs:
           rm -rf results
           uv run python benchmarks/open-saas/gate.py run ${{ matrix.commit }}
           mkdir out && cp -r --parents results/open-saas/${{ matrix.commit }} out/
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: results-${{ matrix.commit }}
           path: out
@@ -53,10 +57,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          version: "0.11.32"
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
       - name: Build
         run: |
           benchmarks/open-saas/build.sh "$(uv run --frozen python benchmarks/open-saas/gate.py pins | grep '^754e3fb')"
@@ -73,7 +79,7 @@ jobs:
           rm -rf results
           uv run --frozen python benchmarks/collect.py par-results open-saas "$PAR_WORK/builds/os-754e3fb"
           mkdir out && cp -r --parents results out/
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: results-open-saas
           path: out
@@ -83,10 +89,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          version: "0.11.32"
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
       - run: benchmarks/speedpy/build.sh
       - uses: ./
         with:
@@ -98,7 +106,7 @@ jobs:
           rm -rf results
           uv run --frozen python benchmarks/collect.py par-results speedpy "$PAR_WORK/builds/speedpy-c3df646"
           mkdir out && cp -r --parents results out/
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: results-speedpy
           path: out
@@ -108,19 +116,21 @@ jobs:
     needs: [packages, before-after, open-saas, speedpy]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          version: "0.11.32"
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
       - run: rm -rf results
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: results-*
           merge-multiple: true
       - name: Does every case tell before from after?
         run: uv run --frozen python benchmarks/open-saas/gate.py summary
       - run: uv run --frozen python scripts/update_readme.py
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: all-results
           path: |

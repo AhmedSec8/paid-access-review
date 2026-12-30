@@ -27,17 +27,25 @@ cd paid-access-review
 صف تطبيقك في ملف YAML واحد: أين يصل الإشعار، وكيف يُحفظ العميل، وماذا يعطي كل سعر. يشرح [docs/settings.md](docs/settings.md) كل خيار، وفيه مثال جاهز للنسخ.
 
 ```sh
-uvx --from git+https://github.com/AhmedSec8/paid-access-review par run paid-access-review.yaml
-uvx --from git+https://github.com/AhmedSec8/paid-access-review par report par-results/results.json --out par-results/report.html
+uv tool install git+https://github.com/AhmedSec8/paid-access-review
+par check paid-access-review.yaml
+par run paid-access-review.yaml
+par report par-results/results.json --out par-results/report.html
 ```
+
+يشغّل الأمر `par check` كل شيء ويجري عملية شراء عادية واحدة، ليتأكد أن الإعدادات تطابق التطبيق. وإذا لم يطابق إعداد منها توقفت الأداة قبل أول حالة وسمّته، مثل: "يجيب التطبيق بالرمز 404 على ‎/webhook". ولا يتحول تشغيل كهذا إلى تقرير نظيف أبدًا.
+
+وتعمل مع التطبيقات كما تُبنى فعلًا: عدة نسخ من خدمة الويب، وطابور مهام له worker، وترحيل قاعدة بيانات يجب أن ينتهي أولًا، واتصال مشفر بقاعدة البيانات. ويمكن أن تبقى نسختك من التطبيق تعمل بجانبها، ولا تستعمل الأداة بياناتك الموجودة فيها.
 
 وتعمل أيضًا داخل GitHub Actions:
 
 ```yaml
-- uses: AhmedSec8/paid-access-review@v0.1.1
+- uses: AhmedSec8/paid-access-review@v0.2.0
   with:
     config: paid-access-review.yaml
 ```
+
+تفشل المهمة إذا وجدت حالة خللًا، أو لم يُفحص شيء، أو تعذّر تشغيل حالة. والخلل الذي قررت قبوله تكتبه مع سببك تحت `accepted`: يبقى ظاهرًا في التقرير، وتنجح المهمة.
 
 وفي [أين تجد القيم في كودك](docs/settings.md#where-to-find-the-values) شرح ملف الإعداد خطوة بخطوة، بالإنجليزية.
 
@@ -165,7 +173,9 @@ uvx --from git+https://github.com/AhmedSec8/paid-access-review par report par-re
 </details>
 <!-- /par:speedpy -->
 
-تفحص الأداة حاليًا الخصم البنكي والاسترجاع واعتراض البنك على شراء الرصيد فقط، لذلك تظهر هذه الحالات "لم يُفحص" في تطبيق لا يبيع رصيدًا.
+تفحص الأداة الخصم البنكي والدفع الجزئي واستعمال الرصيد على شراء الرصيد فقط، لذلك تظهر هذه الحالات "لم يُفحص" في تطبيق يبيع اشتراكات فقط. وفي تطبيق كهذا تعمل 22 حالة من 31.
+
+**وأكثر من هذين.** راجعنا في 30 ديسمبر 2026 تطبيقًا ثالثًا مفتوح المصدر يبيع اشتراكات فقط، بملف إعداد وحده، وعملت 22 حالة في دقيقتين. لا نسمّيه هنا لأن إحدى نتائجه ليست منشورة بعد. ومع كل تعديل يشغّل GitHub الأداة على [متجر صغير](tests/shop) مبني كتطبيق حقيقي، فيه نسختان وworker واتصال مشفر بقاعدة البيانات، وهو يفي بوعوده: يجب ألا تجد الأداة فيه أي خلل، حتى إذا توقف داخل الـ worker.
 
 ## كيف تعمل
 
@@ -187,7 +197,7 @@ uvx --from git+https://github.com/AhmedSec8/paid-access-review par report par-re
 ## ما لا تغطيه
 
 - مزودو دفع غير Stripe، وقواعد بيانات غير PostgreSQL.
-- إشعارات Stripe الحقيقية. الإشعارات مكتوبة حسب توثيق Stripe لنسخة API ‏2025-04-30، وليست تسجيلات.
+- إشعارات Stripe الحقيقية. الإشعارات مكتوبة حسب توثيق Stripe لنسخة API ‏2025-04-30، وليست تسجيلات. ويعرف البديل المحلي لـ Stripe [ما تطلبه التطبيقات عادة](docs/settings.md#what-the-stripe-stand-in-knows)، فإذا طلبت حالة أكثر من ذلك وظهر فيها خلل كُتبت "لم يُفحص".
 - العزل الكامل بين العملاء: تفحص فقط أن دفع عميل لا يعطي غيره شيئًا.
 - سجل خاطئ مجموعه صحيح، إذا كان التطبيق يحفظ المجموع وحده ([D-013](docs/decisions.md)).
 - macOS وWindows وDocker بدون صلاحيات root: [لم تُجرّب](docs/environment.md).

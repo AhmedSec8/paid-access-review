@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import ssl
 import struct
 from dataclasses import dataclass, field
 
@@ -97,7 +98,8 @@ class _Conn:
 
 
 class PgProxy:
-    def __init__(self, listen_host: str, listen_port: int, upstream_host: str, upstream_port: int):
+    def __init__(self, listen_host: str, listen_port: int, upstream_host: str, upstream_port: int, tls: ssl.SSLContext | None = None):
+        self.tls = tls
         self.listen_host, self.listen_port = listen_host, listen_port
         self.upstream_host, self.upstream_port = upstream_host, upstream_port
         self.server: asyncio.base_events.Server | None = None
@@ -111,6 +113,7 @@ class PgProxy:
         self.frozen = asyncio.Event()      # set => everything holds
         self.outage = False
         self.total_statements = 0
+        self.work = 0                      # statements that are not the app's own background
         self.seen: set[str] = set()
 
     # ---------------------------------------------------------------- control
@@ -161,6 +164,8 @@ class PgProxy:
     def _count(self, conn: _Conn, sql: str) -> Step | None:
         self.total_statements += 1
         self.seen.add(sql)
+        if sql not in self.ignore:
+            self.work += 1
         if not self.recording or sql in self.ignore:
             return None
         n = self.counts.get(sql, 0) + 1
@@ -180,7 +185,7 @@ class PgProxy:
             return
         try:
             first = await self._read_startup(cr, cw)
-        except (asyncio.IncompleteReadError, ConnectionError):
+        except (asyncio.IncompleteReadError, ConnectionError, ssl.SSLError):
             cw.close()
             return
         if first is None:
@@ -215,8 +220,14 @@ class PgProxy:
             head = await cr.readexactly(8)
             length, code = struct.unpack("!II", head)
             body = await cr.readexactly(length - 8)
+            if code == SSL_REQUEST and self.tls and cw.get_extra_info("sslcontext") is None:
+                # An app that asks for an encrypted connection gets one, up to this proxy; it has to read the statements.
+                cw.write(b"S")
+                await cw.drain()
+                await cw.start_tls(self.tls)
+                continue
             if code in (SSL_REQUEST, GSS_REQUEST):
-                cw.write(b"N")  # no TLS on the local test network
+                cw.write(b"N")
                 await cw.drain()
                 continue
             return head + body

@@ -8,6 +8,10 @@ and subscriptions) and [speedpy](../benchmarks/speedpy/paid-access-review.yaml)
 Your app and its PostgreSQL database must be services in one Docker Compose
 file, and the app's image must already be built: the tool never builds it.
 
+Start with `par check paid-access-review.yaml`. It starts everything, makes one
+normal purchase, and says which setting does not fit. `par run` does the same
+before the first case.
+
 ```yaml
 name: my-shop
 app:
@@ -57,7 +61,9 @@ policy:
 5. **The products:** each Stripe price id, with its credits or its subscription.
 6. **The policy:** write down only what you have decided. What is missing
    becomes a question in the report.
-7. **Certificates:** some Stripe libraries bring their own certificate file,
+7. **Workers:** if webhooks go into a queue and another service does the work,
+   name that service under `app.workers`.
+8. **Certificates:** some Stripe libraries bring their own certificate file,
    stripe-python for example. List it under `app.ca_files`.
 
 ## Required
@@ -77,6 +83,9 @@ policy:
 | Key | Meaning |
 |---|---|
 | `app.env` | extra variables for the app; `{gateway}` and `{smtp_port}` point to a local mail sink |
+| `app.workers` | services that run the app's code beside it, such as a queue worker; they get the same variables, and are stopped and started together with the app |
+| `app.settle_within` | seconds to wait for work done after the answer; 45 with workers, else 0. The wait ends as soon as the app's database traffic is quiet and the result is right |
+| `app.start_within` | seconds the app has to start; 120 if left out. An app that stops on its own ends the wait at once |
 | `app.success_path` | the page after checkout, e.g. `/success?session_id={session_id}`; without it, case A5 is not tested |
 | `app.ca_env` | variables that make the app trust a local certificate (four common ones by default) |
 | `app.ca_files` | certificate files a Stripe library ships and reads on its own, e.g. in stripe-python |
@@ -85,6 +94,47 @@ policy:
 | `customers.metadata` | values your app expects in Stripe metadata, each an SQL query or `{exec: <command in the app container>}` |
 | `access.subscription` | the column, and the values in it that mean "has access"; needed by B5 and group F |
 | `access.plan` | the column with the plan name; needed to judge a plan change |
+
+## What is started
+
+- The app service with its own number of copies (`deploy.replicas`). Deliveries
+  go to the copies in turn, and case B2 sends one to each at the same moment.
+- The services under `app.workers`.
+- What these and the database depend on, in the order the compose file asks
+  for: started, healthy, or finished, such as a migration. A job that has to
+  finish gets the app's variables too.
+
+Other services are not started; the run names them. All of them are on a
+network without a way out, with no published ports and no fixed container
+names, so your own copy of the app can keep running.
+
+Data you already have is not used: the database starts empty, also when the
+compose file keeps it in a folder such as `./data` or in an external volume.
+Your schema has to come from the image, a start script or a migration job.
+
+An app that wants an encrypted connection to its database gets one. Set
+`database.url` with the `sslmode` it uses; the certificate for `verify-full` is
+`/par/ca.pem` in the container.
+
+## What the Stripe stand-in knows
+
+Reading customers, subscriptions, invoices, payment intents, charges, checkout
+sessions with their line items, prices and products by id, their usual lists,
+`expand`, and writing a customer or the metadata of a subscription. Anything
+else is answered with an error and named in the results. A fault found in a
+case that asked for such a thing is reported as not tested, because it may
+come from the stand-in.
+
+## Accepted faults
+
+Some faults are a decision, not a surprise. Name them with your reason, and
+they no longer fail the run; the report still shows them:
+
+```yaml
+accepted:
+  B6: a job compares with Stripe every night
+  G4: we ask new customers to sign up again after a restore
+```
 
 ## Policy
 
@@ -99,6 +149,7 @@ instead of guessing.
 ## Commands
 
 ```sh
+par check paid-access-review.yaml               # do the settings fit the app?
 par run paid-access-review.yaml                 # all cases, into par-results/
 par run paid-access-review.yaml --cases A B C1  # some cases or groups
 par report par-results/results.json --out par-results/report.html
@@ -106,12 +157,22 @@ par report par-results/results.json --out sample.html --anonymize  # hides the a
 par cases                                       # list the cases
 ```
 
-`par run` exits with 0 when no fault was found and 1 when there was at least
-one. 2 means wrong settings, 3 refused for safety, 4 the test environment did
-not start, 5 an error in the tool. After 2 to 5 there is no verdict.
+| `par run` ends with | Meaning |
+|---|---|
+| 0 | every case ran, and no fault was found that is not accepted |
+| 1 | at least one fault |
+| 2 | the settings are wrong or do not fit the app; nothing was checked |
+| 3 | refused for safety, for example near a live Stripe key |
+| 4 | the app or something it needs did not start |
+| 5 | an error in the tool |
+| 6 | no fault, but a case could not run; the report says why |
 
-`--keep` leaves the containers running, so you can look at the database after a
-case. If a result surprises you, run that case again on its own.
+`--keep` keeps the app running after the cases, until Ctrl+C, so you can look
+at it and at its database. If a result surprises you, run that case again on
+its own.
+
+In GitHub Actions, everything but 0 fails the job. `fail-on-bug: "false"` lets
+1 pass; it never lets a run pass that checked nothing.
 
 If the tool finds a fault in somebody else's app that is not public yet, report
 it to its maintainers privately.

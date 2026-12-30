@@ -3,8 +3,9 @@
 Layout of one run:
 
 * a Docker network made with ``--internal``: no route to the internet;
-* the user's compose services (app and database) moved onto that network
-  only, with no published ports, through a generated override file;
+* the user's compose services that take part (the database, what the app needs,
+  the app and its workers; see services.py) moved onto that network only, with
+  no published ports, through a generated override file;
 * on the host, bound to the network's gateway address only: the PostgreSQL
   proxy, the Stripe stand-in and an SMTP sink;
 * a forwarder container named ``api.stripe.com`` on the network, passing TLS
@@ -19,6 +20,7 @@ import os
 import random
 import secrets
 import shutil
+import ssl
 import tempfile
 import time
 from pathlib import Path
@@ -26,10 +28,11 @@ from typing import Any
 
 import aiohttp
 import psycopg
-import yaml
 
-from .config import Config, sql_params
+from .config import Config, ConfigError, refuse_live, sql_params
 from .pgproxy import PgProxy
+from .reasons import say
+from .services import Plan, dump, make_plan, override
 from .stub import SmtpSink, StripeStub, make_ca_and_cert
 from .world import World
 
@@ -68,7 +71,10 @@ class Env:
         self.network = self.run_id + "_net"
         self.gateway = ""
         self.db_ip = ""
-        self.web_ip = ""
+        self.web_ips: list[str] = []
+        self.compose: dict[str, Any] = {}
+        self.plan: Plan | None = None
+        self.warnings: list[str] = []
         self.proxy: PgProxy | None = None
         self.stub: StripeStub | None = None
         self.smtp: SmtpSink | None = None
@@ -83,10 +89,27 @@ class Env:
     def note(self, msg: str):
         self.log.append(f"{time.strftime('%H:%M:%S')} {msg}")
 
+    async def read_compose(self):
+        """What Docker Compose makes of the owner's file, and which services take part."""
+        _, out, _ = await run("docker", "compose", "-p", self.run_id, "-f", str(self.cfg.compose_file),
+                              "--profile", "*", "config", "--format", "json", env=self.compose_env)
+        refuse_live(out)
+        self.compose = json.loads(out)
+        self.plan = make_plan(self.compose, self.cfg)
+        if self.plan.left_out:
+            self.warn(say("left_out", names=", ".join(self.plan.left_out)))
+
+    def warn(self, msg: str):
+        if msg not in self.warnings:
+            self.warnings.append(msg)
+            self.note(f"warning: {msg}")
+
     async def start(self):
         code, _, err = await run("docker", "version", "--format", "{{.Server.Version}}", check=False)
         if code != 0:
             raise EnvError(f"Docker is not answering; is it running? ({err.strip()[-300:]})")
+        await self.read_compose()
+        assert self.plan
         # 1. internal network with a known gateway
         for _ in range(20):
             octet = random.randint(16, 250)
@@ -104,37 +127,64 @@ class Env:
         self.note(f"network {self.network} internal=true gateway={self.gateway}")
 
         # 2. host services on the gateway address
-        ca, cert, key = make_ca_and_cert(self.dir / "tls")
+        ca, cert, key = make_ca_and_cert(self.dir / "tls", self.gateway)
         self.ca_path = ca
         self.stub = StripeStub(self.world, self.gateway, 0, cert, key, self.api_key)
         await self.stub.start()
         self.smtp = SmtpSink(self.gateway, 0)
         await self.smtp.start()
+        tls = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+        tls.load_cert_chain(cert, key)
 
         # 3. database first, so the proxy knows where to forward
         self._write_override(proxy_port=0)
-        await run(*self._compose("up", "-d", "--no-build", self.cfg.database["service"]),
-                  env=self.compose_env)
-        self.db_ip = await self._ip(self.cfg.database["service"])
+        db = self.plan.database
+        await self._up(db)
+        self.db_ip = (await self._ips(db))[0]
         await self._wait_db()
-        self.proxy = PgProxy(self.gateway, 0, self.db_ip, int(self.cfg.database["port"]))
+        self.proxy = PgProxy(self.gateway, 0, self.db_ip, int(self.cfg.database["port"]), tls)
         await self.proxy.start()
         self._write_override(proxy_port=self.proxy.listen_port)
 
-        # 4. forwarder for api.stripe.com, then the app
+        # 4. forwarder for api.stripe.com, what the app needs, then the app and its workers
         await run("docker", "run", "-d", "--name", f"{self.run_id}_stripe", "--network", self.network,
                   "--network-alias", "api.stripe.com", "--label", "paid-access-review=1",
-                  FORWARDER_IMAGE, f"TCP-LISTEN:443,fork,reuseaddr",
+                  FORWARDER_IMAGE, "TCP-LISTEN:443,fork,reuseaddr",
                   f"TCP:{self.gateway}:{self.stub.port}")
+        for service, how in self.plan.before_app:
+            await self._start_needed(service, how)
         await self._record_background_start()
-        await run(*self._compose("up", "-d", "--no-build", self.cfg.app["service"]), env=self.compose_env)
-        self.web_ip = await self._ip(self.cfg.app["service"])
+        for service in self.plan.app:
+            await self._up(service)
+        await self._refresh_ips()
         await self.wait_ready()
         await self._record_background_finish()
-        self.note(f"app ready at {self.web_ip}:{self.cfg.app['port']}, "
+        self.note(f"app ready at {', '.join(self.web_ips)} port {self.cfg.app['port']}, "
                   f"{len(self.background)} background statements excluded")
 
+    async def _up(self, service: str, *extra: str):
+        await run(*self._compose("up", "-d", "--no-build", "--no-deps", *extra, service), env=self.compose_env)
+
+    async def _start_needed(self, service: str, how: str):
+        """Something the app depends on: started, healthy, or finished, as the owner's file asks."""
+        try:
+            await self._up(service, *(["--wait", "--wait-timeout", str(int(self.cfg.app["start_within"]))] if how == "healthy" else []))
+        except EnvError as e:
+            raise EnvError(f"service `{service}`, which the app depends on, did not become {how}: {e}\n{await self.logs(service)}") from None
+        if how == "completed":
+            for cid in await self.containers(service):
+                _, out, _ = await run("docker", "wait", cid)
+                if out.strip() != "0":
+                    raise EnvError(f"service `{service}`, which has to finish before the app starts, ended with {out.strip()}\n"
+                                   f"{await self.logs(service)}")
+        self.note(f"{service}: {how}")
+
+    async def logs(self, service: str, lines: int = 25) -> str:
+        _, out, err = await run(*self._compose("logs", "--no-color", "--no-log-prefix", "--tail", str(lines), service), env=self.compose_env, check=False)
+        return (out + err).strip()
+
     def _write_override(self, proxy_port: int):
+        assert self.plan
         db = self.cfg.database
         url = db["url"].format(user=db["user"], password=db["password"], host=self.gateway,
                                port=proxy_port or 1, name=db["name"])
@@ -147,40 +197,29 @@ class Env:
             env[name] = "/par/ca.pem"
         volumes = [f"{self.ca_path}:/par/ca.pem:ro"]
         volumes += [f"{self.ca_path}:{p}:ro" for p in self.cfg.app["ca_files"]]
-        override = {
-            "networks": {"par": {"external": True, "name": self.network}},
-            "services": {
-                self.cfg.app["service"]: {
-                    "networks": _Tag("!override", ["par"]),
-                    "ports": _Tag("!reset", []),
-                    "environment": env,
-                    "volumes": volumes,
-                    "depends_on": _Tag("!reset", []),
-                    "restart": "no",
-                },
-                db["service"]: {
-                    "networks": _Tag("!override", ["par"]),
-                    "ports": _Tag("!reset", []),
-                    "restart": "no",
-                },
-            },
-        }
-        (self.dir / "override.yaml").write_text(yaml.dump(override, Dumper=_Dumper, sort_keys=False))
+        (self.dir / "override.yaml").write_text(dump(override(self.compose, self.plan, self.network, env, volumes)))
 
-    async def _ip(self, service: str) -> str:
-        _, cid, _ = await run(*self._compose("ps", "-q", service), env=self.compose_env)
-        cid = cid.strip()
-        if not cid:
-            raise EnvError(f"service {service} is not running")
-        _, out, _ = await run("docker", "inspect", cid)
-        nets = json.loads(out)[0]["NetworkSettings"]["Networks"]
-        if list(nets) != [self.network]:
-            raise EnvError(f"service {service} is on networks {list(nets)}, expected only {self.network}")
-        return nets[self.network]["IPAddress"]
+    async def containers(self, service: str) -> list[str]:
+        _, out, _ = await run(*self._compose("ps", "-a", "-q", service), env=self.compose_env)
+        return out.split()
 
-    async def container(self, service: str) -> str:
-        _, cid, _ = await run(*self._compose("ps", "-a", "-q", service), env=self.compose_env)
-        return cid.strip()
+    async def _ips(self, service: str) -> list[str]:
+        """One address for each running copy of the service."""
+        ips = []
+        for cid in await self.containers(service):
+            _, out, _ = await run("docker", "inspect", cid)
+            info = json.loads(out)[0]
+            nets = info["NetworkSettings"]["Networks"]
+            if list(nets) != [self.network]:
+                raise EnvError(f"service {service} is on networks {list(nets)}, expected only {self.network}")
+            if info["State"]["Running"]:
+                ips.append(nets[self.network]["IPAddress"])
+        if not ips:
+            raise EnvError(f"service {service} is not running; it stopped with:\n{await self.logs(service)}")
+        return ips
+
+    async def _refresh_ips(self):
+        self.web_ips = await self._ips(self.cfg.app["service"])
 
     async def _wait_db(self, attempts: int = 120):
         db = self.cfg.database
@@ -194,20 +233,45 @@ class Env:
                 await asyncio.sleep(0.5)
         raise EnvError("database did not become ready")
 
-    async def wait_ready(self, attempts: int = 240):
-        url = f"http://{self.web_ip}:{self.cfg.app['port']}{self.cfg.app['ready']}"
+    async def wait_ready(self):
+        """Every copy of the app answers. A container that has stopped ends the wait at once."""
+        assert self.plan
+        within = float(self.cfg.app["start_within"])
+        end = time.monotonic() + within
         async with aiohttp.ClientSession() as s:
-            for _ in range(attempts):
-                try:
-                    async with s.get(url, timeout=aiohttp.ClientTimeout(total=2)) as r:
-                        if r.status < 500:
-                            return
-                except (aiohttp.ClientError, asyncio.TimeoutError):
-                    pass
-                await asyncio.sleep(0.5)
-        _, logs, _ = await run(*self._compose("logs", "--tail", "40", self.cfg.app["service"]),
-                               env=self.compose_env, check=False)
-        raise EnvError(f"app did not answer {url}\n{logs}")
+            for ip in self.web_ips:
+                url = f"http://{ip}:{self.cfg.app['port']}{self.cfg.app['ready']}"
+                checked = time.monotonic()
+                while True:
+                    status = None
+                    try:
+                        async with s.get(url, timeout=aiohttp.ClientTimeout(total=5), allow_redirects=False) as r:
+                            status = r.status
+                    except (aiohttp.ClientError, asyncio.TimeoutError):
+                        pass
+                    if status is not None and status < 500:
+                        if status == 404:
+                            self.warn(say("ready_404", path=self.cfg.app["ready"]))
+                        break
+                    if time.monotonic() - checked > 2:
+                        checked = time.monotonic()
+                        await self._stopped()
+                    if time.monotonic() > end:
+                        raise EnvError(f"the app did not answer {self.cfg.app['ready']} on port {self.cfg.app['port']} within {within:.0f} "
+                                       f"seconds (last answer: {status or 'none'}). Its log ends with:\n"
+                                       f"{await self.logs(self.cfg.app['service'])}")
+                    await asyncio.sleep(0.5)
+        await self._stopped()
+
+    async def _stopped(self):
+        """Raise if the app or one of its workers has stopped on its own."""
+        assert self.plan
+        for service in self.plan.app:
+            for cid in await self.containers(service):
+                _, out, _ = await run("docker", "inspect", "--format", "{{.State.Running}} {{.State.ExitCode}}", cid)
+                running, code = out.split()
+                if running != "true":
+                    raise EnvError(f"service `{service}` stopped on its own with exit code {code}. Its log ends with:\n{await self.logs(service)}")
 
     # --------------------------------------------- background statements
     async def _record_background_start(self):
@@ -237,21 +301,26 @@ class Env:
 
     # ----------------------------------------------------- app lifecycle
     async def kill_app(self) -> dict[str, Any]:
-        cid = await self.container(self.cfg.app["service"])
-        await run("docker", "kill", "--signal", "KILL", cid, check=False)
-        _, out, _ = await run("docker", "inspect", cid)
-        state = json.loads(out)[0]["State"]
-        return {"running": state["Running"], "exit_code": state["ExitCode"]}
+        """Stop every copy of the app and its workers at once, as a lost machine would."""
+        assert self.plan
+        cids = [cid for service in self.plan.app for cid in await self.containers(service)]
+        await run("docker", "kill", "--signal", "KILL", *cids, check=False)
+        states = []
+        for cid in cids:
+            _, out, _ = await run("docker", "inspect", cid)
+            states.append(json.loads(out)[0]["State"])
+        return {"running": any(s["Running"] for s in states), "exit_code": states[0]["ExitCode"]}
 
     async def start_app(self):
-        cid = await self.container(self.cfg.app["service"])
-        await run("docker", "start", cid)
-        self.web_ip = await self._ip(self.cfg.app["service"])
+        assert self.plan
+        for service in self.plan.app:
+            await run("docker", "start", *await self.containers(service))
+        await self._refresh_ips()
         await self.wait_ready()
 
     async def stop_app(self):
-        cid = await self.container(self.cfg.app["service"])
-        await run("docker", "stop", "-t", "5", cid, check=False)
+        assert self.plan
+        await run("docker", "stop", "-t", "5", *[cid for service in self.plan.app for cid in await self.containers(service)], check=False)
 
     # --------------------------------------------------------- database
     def db(self) -> psycopg.Connection:
@@ -264,9 +333,14 @@ class Env:
             cur.execute(sql_params(statement), params)
             return cur.fetchall() if cur.description else []
 
+    def columns(self, statement: str, **params) -> list[str]:
+        with self.db() as c, c.cursor() as cur:
+            cur.execute(sql_params(statement), params)
+            return [d.name for d in cur.description or []]
+
     async def dump_db(self, path: Path):
         d = self.cfg.database
-        cid = await self.container(d["service"])
+        cid = (await self.containers(d["service"]))[0]
         proc = await asyncio.create_subprocess_exec(
             "docker", "exec", "-e", f"PGPASSWORD={d['password']}", cid, "pg_dump", "-Fc", "-U", d["user"],
             d["name"], stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
@@ -277,7 +351,7 @@ class Env:
 
     async def restore_db(self, path: Path):
         d = self.cfg.database
-        cid = await self.container(d["service"])
+        cid = (await self.containers(d["service"]))[0]
         pw = ["-e", f"PGPASSWORD={d['password']}"]
         await run("docker", "exec", *pw, cid, "psql", "-U", d["user"], "-d", "postgres", "-v",
                   "ON_ERROR_STOP=1", "-c",
@@ -290,7 +364,7 @@ class Env:
 
     # ------------------------------------------------------------- stop
     async def stop(self, keep: bool = False):
-        if not keep:
+        if not keep and (self.dir / "override.yaml").exists():
             await run(*self._compose("down", "-v", "--remove-orphans", "-t", "3"),
                       env=self.compose_env, check=False)
             await run("docker", "rm", "-f", f"{self.run_id}_stripe", check=False)
@@ -301,20 +375,3 @@ class Env:
             await run("docker", "network", "rm", self.network, check=False)
             shutil.rmtree(self.dir / "tls", ignore_errors=True)
 
-
-class _Tag:
-    def __init__(self, tag: str, value: Any):
-        self.tag, self.value = tag, value
-
-
-class _Dumper(yaml.SafeDumper):
-    pass
-
-
-def _tag_rep(dumper: yaml.SafeDumper, data: _Tag):
-    if isinstance(data.value, list):
-        return dumper.represent_sequence(data.tag, data.value)
-    return dumper.represent_mapping(data.tag, data.value)
-
-
-_Dumper.add_representer(_Tag, _tag_rep)

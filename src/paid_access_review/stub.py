@@ -10,11 +10,16 @@ and friends), so no app code changes. See docs/decisions.md.
 from __future__ import annotations
 
 import asyncio
+import base64
+import copy
 import datetime as dt
+import ipaddress
 import json
+import re
 import ssl
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qsl
 
 from aiohttp import web
 from cryptography import x509
@@ -27,8 +32,9 @@ from .world import World
 STRIPE_HOSTS = ["api.stripe.com", "files.stripe.com", "connect.stripe.com"]
 
 
-def make_ca_and_cert(out_dir: Path) -> tuple[Path, Path, Path]:
-    """Write ca.pem, stub.pem and stub.key. Valid for one day."""
+def make_ca_and_cert(out_dir: Path, address: str) -> tuple[Path, Path, Path]:
+    """Write ca.pem, stub.pem and stub.key. Valid for one day, for Stripe's names and for the address the
+    database proxy listens on."""
     out_dir.mkdir(parents=True, exist_ok=True)
     now = dt.datetime.now(dt.timezone.utc)
     ca_key = ec.generate_private_key(ec.SECP256R1())
@@ -49,7 +55,8 @@ def make_ca_and_cert(out_dir: Path) -> tuple[Path, Path, Path]:
             .issuer_name(ca_name).public_key(key.public_key())
             .serial_number(x509.random_serial_number())
             .not_valid_before(now - dt.timedelta(minutes=5)).not_valid_after(now + dt.timedelta(days=1))
-            .add_extension(x509.SubjectAlternativeName([x509.DNSName(h) for h in STRIPE_HOSTS]),
+            .add_extension(x509.SubjectAlternativeName([*(x509.DNSName(h) for h in STRIPE_HOSTS),
+                                                          x509.IPAddress(ipaddress.ip_address(address))]),
                            critical=False)
             .add_extension(x509.ExtendedKeyUsage([x509.oid.ExtendedKeyUsageOID.SERVER_AUTH]),
                            critical=False)
@@ -73,9 +80,55 @@ def _list(data: list[dict], url: str) -> dict[str, Any]:
     return {"object": "list", "data": data, "has_more": False, "url": url}
 
 
-def _not_found(kind: str, obj_id: str) -> web.Response:
-    return web.json_response({"error": {"type": "invalid_request_error", "code": "resource_missing",
-                                        "message": f"No such {kind}: '{obj_id}'"}}, status=404)
+# Fields that hold the id of another object, and where that object is found.
+EXPANDABLE = {"customer": "customers", "subscription": "subscriptions", "invoice": "invoices", "latest_invoice": "invoices",
+              "payment_intent": "payment_intents", "latest_charge": "charges", "charge": "charges", "default_payment_method": None,
+              "product": "products"}
+
+
+def expand(world: World, obj: Any, path: list[str]) -> bool:
+    """Put the object in the place of its id, as Stripe does for `expand[]`. False if this path is not modelled."""
+    if not path:
+        return True
+    if isinstance(obj, list):
+        return all([expand(world, item, path) for item in obj])
+    if not isinstance(obj, dict):
+        return obj is None
+    name, rest = path[0], path[1:]
+    if name == "line_items" and obj.get("object") == "checkout.session":
+        items = world.line_items(obj["id"])
+        if items is None:
+            return False
+        obj[name] = _list(items, f"/v1/checkout/sessions/{obj['id']}/line_items")
+    if name not in obj:
+        return False
+    if isinstance(obj[name], str):
+        kind = EXPANDABLE.get(name)
+        found = world.find(kind, obj[name]) if kind else None
+        if found is None:
+            return False
+        obj[name] = copy.deepcopy(found)
+    return expand(world, obj[name], rest)
+
+
+def form(text: str) -> dict[str, Any]:
+    """Stripe's form encoding: metadata[a]=b, items[0][price]=c, expand[]=d&expand[]=e."""
+    out: dict[str, Any] = {}
+    for i, (key, value) in enumerate(parse_qsl(text, keep_blank_values=True)):
+        names = [n for n in re.split(r"[\[\]]+", key.replace("[]", f"[{i}]")) if n] or [key]
+        here = out
+        for n in names[:-1]:
+            here = here.setdefault(n, {}) if isinstance(here.get(n, {}), dict) else {}
+        here[names[-1]] = value
+    return out
+
+
+# What can be read by id, with the word Stripe uses for a missing one; and what can be listed, by which filters.
+KINDS = {"subscriptions": "subscription", "invoices": "invoice", "customers": "customer", "payment_intents": "payment_intent",
+         "charges": "charge", "checkout/sessions": "checkout session", "prices": "price", "products": "product"}
+LISTS = {"subscriptions": {"customer", "status", "price"}, "invoices": {"customer", "subscription", "status"},
+         "charges": {"customer", "payment_intent"}, "payment_intents": {"customer"}, "customers": {"email"},
+         "checkout/sessions": {"customer", "payment_intent", "subscription"}}
 
 
 class StripeStub:
@@ -102,37 +155,63 @@ class StripeStub:
 
     async def handle(self, request: web.Request) -> web.Response:
         auth = request.headers.get("Authorization", "")
-        record = {"method": request.method, "path": request.path, "query": dict(request.query)}
+        record: dict[str, Any] = {"method": request.method, "path": request.path, "query": dict(request.query)}
         self.requests.append(record)
-        if auth != f"Bearer {self.api_key}":
+        if auth not in (f"Bearer {self.api_key}", "Basic " + base64.b64encode(f"{self.api_key}:".encode()).decode()):
             record["status"] = 401
-            return web.json_response({"error": {"type": "invalid_request_error",
-                                                "message": "Invalid API Key provided"}}, status=401)
+            return self._error(401, "Invalid API Key provided")
+        body = form(await request.text()) if request.method == "POST" else {}
+        query = form(request.query_string)
         parts = [p for p in request.path.split("/") if p][1:]  # drop "v1"
+        status, answer = self.answer(request.method, parts, query, body, request.path)
+        if status == 200:
+            answer = copy.deepcopy(answer)
+            wanted = {**query, **body}.get("expand") or {}
+            for path in (wanted.values() if isinstance(wanted, dict) else [wanted]):
+                if not expand(self.world, answer, str(path).split(".")):
+                    record["unknown"] = f"expand {path} on {request.method} {request.path}"
+        elif status == 400:
+            record["unknown"] = f"{request.method} {request.path}"
+        record["status"] = status
+        return web.json_response(answer, status=status)
+
+    @staticmethod
+    def _error(status: int, message: str, code: str | None = None) -> web.Response:
+        return web.json_response({"error": {"type": "invalid_request_error", "message": message, **({"code": code} if code else {})}}, status=status)
+
+    def answer(self, method: str, parts: list[str], query: dict, body: dict, path: str) -> tuple[int, dict]:
+        """400 stands for "not modelled": it is recorded, and a fault found meanwhile is not held against the app."""
         w = self.world
-        resp: web.Response
-        if request.method == "GET" and parts == ["subscriptions"]:
-            resp = web.json_response(_list(w.list_subscriptions(request.query.get("customer"),
-                                                                request.query.get("status")),
-                                           "/v1/subscriptions"))
-        elif request.method == "GET" and len(parts) == 4 and parts[:2] == ["checkout", "sessions"] \
-                and parts[3] == "line_items":
-            items = w.line_items(parts[2])
-            resp = (web.json_response(_list(items, request.path)) if items is not None
-                    else _not_found("checkout session", parts[2]))
-        elif request.method == "GET" and len(parts) == 3 and parts[:2] == ["checkout", "sessions"]:
-            obj = w.find("checkout/sessions", parts[2])
-            resp = web.json_response(obj) if obj else _not_found("checkout session", parts[2])
-        elif request.method == "GET" and len(parts) == 2:
-            obj = w.find(parts[0], parts[1])
-            resp = web.json_response(obj) if obj else _not_found(parts[0].rstrip("s"), parts[1])
-        else:
-            resp = web.json_response({"error": {"type": "invalid_request_error",
-                                                "message": f"paid-access-review stub: "
-                                                           f"{request.method} {request.path} is not modelled"}},
-                                     status=400)
-        record["status"] = resp.status
-        return resp
+        if parts[:2] == ["checkout", "sessions"]:
+            parts = ["checkout/sessions", *parts[2:]]
+        kind, rest = (parts[0], parts[1:]) if parts else ("", [])
+        if method == "GET" and kind == "checkout/sessions" and len(rest) == 2 and rest[1] == "line_items":
+            items = w.line_items(rest[0])
+            return (200, _list(items, path)) if items is not None else self._missing("checkout session", rest[0])
+        if method == "GET" and not rest and kind in LISTS:
+            known = LISTS[kind] | {"limit", "expand", "starting_after", "ending_before"}
+            if set(query) <= known and not {"starting_after", "ending_before"} & set(query):
+                return 200, _list(w.listed(kind, query)[:int(query.get("limit", 10))], f"/v1/{kind}")
+        if method == "GET" and len(rest) == 1 and kind in KINDS:
+            obj = w.find(kind, rest[0])
+            return (200, obj) if obj else self._missing(KINDS[kind], rest[0])
+        if method == "POST" and kind == "customers" and set(body) <= {"email", "name", "metadata", "expand", "description"}:
+            if not rest:
+                return 200, w.find("customers", w.add_customer(body.get("email", ""), body.get("metadata")).id)
+            if len(rest) == 1:
+                obj = w.update_customer(rest[0], body)
+                return (200, obj) if obj else self._missing("customer", rest[0])
+        if method == "POST" and kind == "subscriptions" and len(rest) == 1 and set(body) <= {"metadata", "expand"}:
+            obj = w.update_subscription(rest[0], body)
+            return (200, obj) if obj else self._missing("subscription", rest[0])
+        return 400, {"error": {"type": "invalid_request_error", "message": f"paid-access-review: {method} {path} is not modelled"}}
+
+    @staticmethod
+    def _missing(kind: str, obj_id: str) -> tuple[int, dict]:
+        return 404, {"error": {"type": "invalid_request_error", "code": "resource_missing", "message": f"No such {kind}: '{obj_id}'"}}
+
+    def unknown_since(self, start: int) -> list[str]:
+        return list(dict.fromkeys(r["unknown"] for r in self.requests[start:] if r.get("unknown")))
 
 
 class SmtpSink:
@@ -207,6 +286,3 @@ class SmtpSink:
         finally:
             w.close()
 
-
-def dumps(obj: Any) -> str:
-    return json.dumps(obj, separators=(",", ":"), sort_keys=False)

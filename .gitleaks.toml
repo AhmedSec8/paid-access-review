@@ -1,0 +1,7 @@
+# What gitleaks looks for: its own rules, but for the test values named here.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Placeholders for Stripe's test key; the tool puts its own in their place."
+paths = ['''^benchmarks/[a-z-]+/app\.env$''']

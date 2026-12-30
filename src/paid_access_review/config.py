@@ -32,6 +32,7 @@ class Config:
     access: dict[str, Any]
     products: dict[str, dict[str, Any]]
     policy: dict[str, str] = field(default_factory=dict)
+    accepted: dict[str, str] = field(default_factory=dict)
     raw: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -79,6 +80,17 @@ def load(path: str | Path) -> Config:
     app.setdefault("env", {})
     app.setdefault("ca_env", list(DEFAULT_CA_ENV))
     app.setdefault("ca_files", [])
+    app["workers"] = app.get("workers") or []
+    if not isinstance(app["workers"], list) or not all(isinstance(w, str) for w in app["workers"]):
+        raise ConfigError("`app.workers` must be a list of service names")
+    app.setdefault("start_within", 120)
+    app.setdefault("settle_within", 45 if app["workers"] else 0)
+    for k in ("start_within", "settle_within"):
+        if not isinstance(app[k], (int, float)) or isinstance(app[k], bool) or app[k] < 0:
+            raise ConfigError(f"`app.{k}` must be a number of seconds")
+    for k in ("webhook", "ready"):
+        if not str(app[k]).startswith("/"):
+            raise ConfigError(f"`app.{k}` must be a path that starts with /")
     stripe = raw.get("stripe") or {}
     for k in ("api_key_env", "webhook_secret_env"):
         _need(stripe, k, "stripe")
@@ -106,7 +118,13 @@ def load(path: str | Path) -> Config:
             raise ConfigError(f"unknown policy `{k}`; known: {', '.join(POLICY_KEYS)}")
         if v not in POLICY_KEYS[k] + ("ask",):
             raise ConfigError(f"policy `{k}` must be one of {POLICY_KEYS[k] + ('ask',)}")
-    cfg = Config(path=path, name=raw.get("name") or path.stem, app=app, stripe=stripe, database=db,
+    accepted = raw.get("accepted") or {}
+    if not isinstance(accepted, dict) or not all(isinstance(v, str) and v.strip() for v in accepted.values()):
+        raise ConfigError("`accepted` must give a reason in words for each case, e.g. B6: reconciled with Stripe every night")
+    from .cases import CASES
+    if unknown := sorted(set(accepted) - {c.id for c in CASES}):
+        raise ConfigError(f"unknown case in `accepted`: {', '.join(unknown)}; see `par cases`")
+    cfg = Config(path=path, accepted=dict(accepted), name=raw.get("name") or path.stem, app=app, stripe=stripe, database=db,
                  customers=customers, access=access, products=products,
                  policy={k: v for k, v in policy.items() if v != "ask"}, raw=raw)
     if not cfg.compose_file.exists():
@@ -118,7 +136,8 @@ def safety_scan(cfg: Config, extra_files: list[Path] | None = None) -> None:
     """Refuse to run near live Stripe keys.
 
     Scans the settings file, the compose file, the `.env` that compose reads
-    beside it, and every env_file it names.
+    beside it, and every env_file it names. `refuse_live` then scans what
+    Docker Compose makes of all of them, shell variables included.
     """
     files = [cfg.path, cfg.compose_file, cfg.compose_file.parent / ".env"] + list(extra_files or [])
     compose = _read_yaml(cfg.compose_file)
@@ -133,12 +152,12 @@ def safety_scan(cfg: Config, extra_files: list[Path] | None = None) -> None:
         if f.exists() and LIVE_KEY.search(f.read_text(errors="replace")):
             raise SafetyError(f"a live Stripe key (sk_live_/rk_live_) appears in {f}. "
                               "paid-access-review only runs with test data.")
-    services = compose.get("services") or {}
-    if cfg.app["service"] not in services:
-        raise ConfigError(f"service `{cfg.app['service']}` is not in {cfg.compose_file}")
-    if cfg.database["service"] not in services:
-        raise ConfigError(f"database service `{cfg.database['service']}` is not in {cfg.compose_file}; "
-                          "the database must be a local container")
+
+
+def refuse_live(resolved: str) -> None:
+    if LIVE_KEY.search(resolved):
+        raise SafetyError("a live Stripe key (sk_live_/rk_live_) appears in what Docker Compose makes of the file, "
+                          "for example from a variable of this shell. paid-access-review only runs with test data.")
 
 
 def sql_params(sql: str) -> str:

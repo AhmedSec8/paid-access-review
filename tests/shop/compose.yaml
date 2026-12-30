@@ -1,0 +1,35 @@
+# As a developer would have it on their own machine: fixed names and ports, the
+# database in a folder beside this file, two copies of the web service.
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: shop_db
+    environment: { POSTGRES_USER: shop, POSTGRES_PASSWORD: local-only, POSTGRES_DB: shop }
+    volumes: ["./data:/var/lib/postgresql/data"]
+    ports: ["5432:5432"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "shop"], interval: 1s, retries: 60 }
+  cache:
+    image: postgres:17-alpine
+    entrypoint: ["sleep", "infinity"]
+    healthcheck: { test: ["CMD", "true"], interval: 1s, retries: 30 }
+  migrate:
+    image: par-test-shop
+    command: ["migrate"]
+    environment: &env { DATABASE_URL: "postgresql://shop:local-only@db/shop", STRIPE_KEY: unset, STRIPE_SECRET: unset, ASK_FOR_MORE: "${ASK_FOR_MORE:-}" }
+    depends_on: { db: { condition: service_healthy } }
+  web:
+    image: par-test-shop
+    command: ["web"]
+    environment: *env
+    deploy: { replicas: 2 }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      cache: { condition: service_healthy }
+  worker:
+    image: par-test-shop
+    command: ["worker"]
+    environment: *env
+    depends_on: { migrate: { condition: service_completed_successfully } }
+  mailbox:
+    image: postgres:17-alpine
+    entrypoint: ["sleep", "infinity"]

@@ -4,7 +4,7 @@
 |---|---|
 | Linux on x86_64 | Ubuntu 24.04 |
 | Docker with Compose | Engine 29.10, Compose 5.8 |
-| [uv](https://docs.astral.sh/uv/) | 0.11.32; it brings Python 3.12 |
+| [uv](https://docs.astral.sh/uv/) | 0.14.0; it brings Python 3.12 |
 | For the benchmark apps only | git, curl, and about 5 GB of disk for each app version |
 
 The results in this repository come from the `full` workflow on GitHub's own

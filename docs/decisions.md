@@ -212,3 +212,69 @@ reads the same HTML and CSS) showed two faults:
   column says that it is the technical detail as the tool logged it.
 
 Tests: `tests/test_report.py`.
+
+## D-020 A run that checked nothing is not a clean run
+
+In 0.1.1 a wrong webhook path gave 31 cases "not tested", exit code 0 and the
+title "We found no fault in what was checked", so the GitHub Action passed. The
+reason, a 404, was only in results.json.
+
+Now one normal purchase is made before the first case. If it does not work the
+run stops, exit code 2, with the reason in words and the end of the app's log.
+A case that cannot run later, for a reason nobody chose, gives exit code 6. A
+case that is left out because a setting is left out (no `success_path`, no
+credits) still counts as a choice. Tests: `tests/test_outcome.py` and
+`tests/test_end_to_end.py`, which changes one setting at a time.
+
+## D-021 Services as the owner's file has them
+
+0.1.1 started the app and the database and dropped `depends_on`. An app with
+two copies did not start, and an app whose webhooks are handled by a worker
+looked broken. What takes part now comes from `docker compose config`, so
+variables, `extends` and `include` count too (`services.py`).
+
+The worker is told apart from other services by the owner (`app.workers`),
+because nothing in a compose file says it. A worker does its work after the
+answer, so a check waits until the app's own statements at the database proxy
+stop, and a wrong result is looked at again for up to 45 seconds. A wait on a
+signal, with a limit; a fixed pause would be slow or wrong.
+
+If an event was accepted before the app was stopped, it is not sent again,
+because Stripe would not send it again either. An app with a queue has to
+finish the work on its own after the restart.
+
+## D-022 The owner's data is not used
+
+With `./data:/var/lib/postgresql/data` in the compose file, 0.1.1 started a
+second PostgreSQL on the owner's folder. Two servers on one folder can damage
+it. Every mount of the database service but start scripts, single files and
+read-only ones is now replaced by an empty volume, and so are external volumes
+of any service. `tests/test_end_to_end.py` checks after every run that the
+folder still holds only what was in it.
+
+## D-023 Encrypted connections to the database
+
+An app with `sslmode=require` got the answer "no" from the proxy and never
+started. The proxy now offers TLS with the run's own certificate and reads the
+statements behind it. `verify-full` works with `/par/ca.pem`.
+
+## D-024 What the Stripe stand-in does not know
+
+It used to answer 400 to anything it did not model and say nothing. A fault
+found while that happened could be the stand-in's. Each such request is now
+recorded, and a fault in that case becomes "not tested" with the request as
+the reason. Subscription items carry Stripe's older `plan` object as well: the
+third app reads it, and without it the app failed for our reason, not its own.
+
+## D-025 Refunds and disputes of subscriptions
+
+Giving the money back does not end a subscription at Stripe, so what happens to
+access is the owner's decision, and the same policy keys as for credits apply.
+A2 for a subscription is a first payment that fails until Stripe gives up.
+
+## D-026 Accepted faults
+
+B6, G3, G4 and G6 are true for most apps, so 0.1.1 failed nearly every GitHub
+job or, with `fail-on-bug: false`, none. The owner can now name a case under
+`accepted` with a reason. It needs the reason, it is shown in the report, and
+the run says when the fault is gone.

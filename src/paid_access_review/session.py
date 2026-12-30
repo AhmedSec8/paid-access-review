@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import asyncio
 import secrets
+import time
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
+import psycopg
+
 from .config import Config
 from .env import Env
 from .judge import Actual, Judgement, Verdict, expect, judge
+from .reasons import say
 from .sender import Attempt, Sender
 
 
@@ -48,6 +52,7 @@ class CaseResult:
     control: Check | None = None
     points_total: int = 0
     points_bug: int = 0
+    could_not_run: bool = False  # for a reason nobody chose, unlike a setting that is left out
 
     def finish(self) -> "CaseResult":
         vs = [c.judgement.verdict for c in self.checks if not c.info]
@@ -66,7 +71,7 @@ class CaseResult:
     def to_json(self) -> dict[str, Any]:
         return {"id": self.id, "group": self.group, "title_en": self.title_en, "title_ar": self.title_ar,
                 "verdict": self.verdict.value, "points_total": self.points_total,
-                "points_bug": self.points_bug,
+                "points_bug": self.points_bug, "could_not_run": self.could_not_run,
                 "control": self.control.to_json() if self.control else None,
                 "checks": [c.to_json() for c in self.checks], "evidence": self.evidence,
                 "notes": self.notes}
@@ -75,15 +80,14 @@ class CaseResult:
 class Session:
     def __init__(self, env: Env):
         self.env, self.cfg, self.world = env, env.cfg, env.world
-        port = self.cfg.app["port"]
-        self.sender = Sender(url="", secret=env.webhook_secret, ready_url="")
+        self.sender = Sender(urls=[], secret=env.webhook_secret, ready_urls=[])
         self._refresh_urls()
         self.has_subscription = bool(self.cfg.access.get("subscription"))
 
     def _refresh_urls(self):
-        base = f"http://{self.env.web_ip}:{self.cfg.app['port']}"
-        self.sender.url = base + self.cfg.app["webhook"]
-        self.sender.ready_url = base + self.cfg.app["ready"]
+        bases = [f"http://{ip}:{self.cfg.app['port']}" for ip in self.env.web_ips]
+        self.sender.urls = [b + self.cfg.app["webhook"] for b in bases]
+        self.sender.ready_urls = [b + self.cfg.app["ready"] for b in bases]
 
     async def restart_app(self):
         await self.env.start_app()
@@ -102,7 +106,7 @@ class Session:
             c.metadata[key] = self._metadata_value(key, spec, params)
         actual = self.read(email)
         if actual is None or actual.credits is None:
-            raise RuntimeError(f"customers.create ran but access.query finds no row for {email}")
+            raise RuntimeError(say("no_row"))
         return Cust(email=email, stripe_id=c.id, baseline_credits=actual.credits)
 
     def _metadata_value(self, key: str, spec, params: dict) -> str:
@@ -111,7 +115,7 @@ class Session:
             import subprocess
             cmd = spec["exec"].format(**{k: shlex.quote(v) for k, v in params.items()})
             cid = subprocess.run(self.env._compose("ps", "-q", self.cfg.app["service"]), check=True,
-                                 capture_output=True, text=True, env=self.env.compose_env).stdout.strip()
+                                 capture_output=True, text=True, env=self.env.compose_env).stdout.split()[0]
             out = subprocess.run(["docker", "exec", cid, "sh", "-c", cmd], capture_output=True, text=True,
                                  timeout=120)
             if out.returncode != 0 or not out.stdout.strip():
@@ -140,15 +144,35 @@ class Session:
     def use_credits(self, cust: Cust, purchase, amount: int) -> None:
         stmt = self.cfg.customers.get("use_credits")
         if not stmt:
-            raise NotConfigured("customers.use_credits is not set")
+            raise NotConfigured(say("not_set", key="customers.use_credits"))
         self.env.sql(stmt, customer=cust.email, amount=amount)
         purchase.used_credits += amount
 
-    def check(self, cust: Cust, label: str, **kw) -> Check:
-        exp = expect(self.world, cust.stripe_id, cust.baseline_credits, self.cfg.products, self.cfg.policy)
-        act = self.read(cust.email)
-        j = judge(exp, act, check_subscription=self.has_subscription, **kw)
-        return Check(label, cust.email, j)
+    async def check(self, cust: Cust, label: str, **kw) -> Check:
+        """Compare what the customer has with what they should have, once the app has done its work.
+
+        An app that answers first and works later, in a worker, is given time: until its database traffic is quiet,
+        and while the result is wrong, up to `app.settle_within` seconds."""
+        end = time.monotonic() + float(self.cfg.app["settle_within"])
+        while True:
+            await self.settle(end)
+            exp = expect(self.world, cust.stripe_id, cust.baseline_credits, self.cfg.products, self.cfg.policy)
+            j = judge(exp, self.read(cust.email), check_subscription=self.has_subscription, **kw)
+            if j.verdict != Verdict.BUG or time.monotonic() >= end:
+                return Check(label, cust.email, j)
+            await asyncio.sleep(0.5)
+
+    async def settle(self, end: float | None = None, quiet: float = 1.5):
+        """Wait until no copy and no worker of the app has sent a statement of its own for a moment."""
+        within = float(self.cfg.app["settle_within"])
+        if not within or not self.env.proxy:
+            return
+        end = time.monotonic() + within if end is None else end
+        seen, since = self.env.proxy.work, time.monotonic()
+        while time.monotonic() < end and time.monotonic() - since < quiet:
+            await asyncio.sleep(0.1)
+            if self.env.proxy.work != seen:
+                seen, since = self.env.proxy.work, time.monotonic()
 
     def not_tested(self, cust: Cust | None, label: str, why: str) -> Check:
         exp = (expect(self.world, cust.stripe_id, cust.baseline_credits, self.cfg.products, self.cfg.policy)
@@ -185,20 +209,25 @@ class Session:
         price, amount = self.subscription_price()
         return self.world.subscribe(cust.stripe_id, price, amount)
 
+    def buy_refundable(self, cust: Cust):
+        """The same, returning the payment itself, which can be refunded or disputed later."""
+        got, events = self.buy(cust)
+        return (got if self.cfg.credit_price() else self.world.first_payment(got)), events
+
     def credits_price(self) -> tuple[str, int]:
         price = self.cfg.credit_price()
         if not price:
-            raise NotConfigured("no product with `credits` in products")
+            raise NotConfigured(say("no_credits"))
         return price, int(self.cfg.products[price]["amount"])
 
     def subscription_price(self, n: int = 0) -> tuple[str, int]:
         prices = self.cfg.subscription_prices()
         if len(prices) <= n:
-            raise NotConfigured("not enough products with `subscription` in products")
+            raise NotConfigured(say("no_subscriptions"))
         return prices[n], int(self.cfg.products[prices[n]]["amount"])
 
-    async def control(self, result: CaseResult) -> bool:
-        """A normal paid purchase before the case, to show the environment works."""
+    async def control(self, result: CaseResult) -> str | None:
+        """A normal paid purchase before the case, to show the environment works. Returns why it did not."""
         c = self.new_customer("control")
         _, events = self.buy(c)
         label = "control: normal purchase"
@@ -206,9 +235,60 @@ class Session:
             await self.deliver(events)
         except DeliveryFailed as e:
             result.control = self.not_tested(c, label, str(e))
-            return False
-        result.control = self.check(c, label)
-        return result.control.judgement.verdict == Verdict.OK
+            return str(e)
+        result.control = await self.check(c, label)
+        j = result.control.judgement
+        return None if j.verdict == Verdict.OK else "; ".join(j.reasons)
+
+    async def preflight(self) -> None:
+        """Before any case: do the settings fit the app? Raises NothingChecked with the reason and the app's own words."""
+        access = self.cfg.access
+        try:
+            have = self.env.columns(access["query"], customer="nobody@customers.example")
+        except psycopg.Error as e:
+            raise NothingChecked(say("query", error=_first_line(e))) from None
+        wanted = [access["credits"], (access.get("subscription") or {}).get("column"), access.get("plan")]
+        missing = [c for c in wanted if c and c not in have]
+        if missing:
+            raise NothingChecked(say("columns", missing=", ".join(missing), have=", ".join(have) or "-"))
+        try:
+            c = self.new_customer("check")
+        except (psycopg.Error, RuntimeError) as e:
+            text = _first_line(e)
+            raise NothingChecked(text if text == say("no_row") else say("create", error=text)) from None
+        except (TypeError, ValueError):
+            raise NothingChecked(say("not_a_number", column=access["credits"], value="text")) from None
+        for event in self.buy(c)[1]:
+            got = await self.sender.deliver(event, max_attempts=3)
+            if Sender.ok(got):
+                continue
+            code = got[-1].status
+            path = self.cfg.app["webhook"]
+            if code in (301, 302, 303, 307, 308, 404, 405, 410):
+                why = say("path", code=code, path=path)
+            elif code in (400, 401, 403, 422):
+                why = say("signature", code=code)
+            elif code is not None:
+                why = say("fails", code=code, type=event["type"])
+            else:
+                why = say("no_answer", type=event["type"], code=got[-1].error)
+            raise NothingChecked(why, await self.env.logs(self.cfg.app["service"]))
+        j = (await self.check(c, "check")).judgement
+        if j.verdict != Verdict.OK:
+            words = "\n".join([await self.env.logs(s) for s in self.env.plan.app])
+            raise NothingChecked(say("nothing_given", why="; ".join(j.reasons)), words)
+
+
+def _first_line(e: Exception) -> str:
+    return (str(e).strip().splitlines() or [type(e).__name__])[0]
+
+
+class NothingChecked(Exception):
+    """The settings and the app do not fit, so no case can say anything."""
+
+    def __init__(self, reason: str, log: str = ""):
+        super().__init__(reason)
+        self.reason, self.log = reason, log
 
 
 class NotConfigured(Exception):
@@ -219,4 +299,4 @@ class DeliveryFailed(Exception):
     def __init__(self, event: dict, attempts: list[Attempt]):
         self.event, self.attempts = event, attempts
         codes = [a.status or a.error for a in attempts]
-        super().__init__(f"{event['type']} {event['id']} never got a 2xx: {codes}")
+        super().__init__(say("no_2xx", type=event["type"], codes=", ".join(str(c) for c in codes)))

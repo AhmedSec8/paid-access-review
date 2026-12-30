@@ -1,0 +1,107 @@
+"""The whole tool against a small shop in Docker (tests/shop): two copies of the app, a queue and its worker, a job that
+has to finish first, an encrypted database connection and a database folder that must not be touched.
+
+Needs Docker, and PAR_END_TO_END=1, because it takes several minutes."""
+
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from paid_access_review import cli
+
+if os.environ.get("PAR_END_TO_END") != "1":
+    pytest.skip("set PAR_END_TO_END=1 to run the tests that need Docker", allow_module_level=True)
+
+SHOP = Path(__file__).parent / "shop"
+
+
+@pytest.fixture(scope="module")
+def image(tmp_path_factory):
+    build = tmp_path_factory.mktemp("image")
+    shutil.copytree(SHOP, build, dirs_exist_ok=True)
+    subprocess.run(["uv", "pip", "install", "--quiet", "--target", str(build / "site"), "--python-version", "3.12", "--python-platform",
+                    "x86_64-manylinux_2_28", "--only-binary", ":all:", "psycopg[binary]==3.2.13"], check=True)
+    subprocess.run(["docker", "build", "--quiet", "--tag", "par-test-shop", str(build)], check=True)
+
+
+@pytest.fixture
+def shop(image, tmp_path):
+    for f in ("compose.yaml", "paid-access-review.yaml"):
+        shutil.copy(SHOP / f, tmp_path)
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "mine.txt").write_text("the developer's own data")
+    yield tmp_path
+    assert [p.name for p in (tmp_path / "data").iterdir()] == ["mine.txt"]                  # not touched, whatever happened
+    left = subprocess.run(["docker", "ps", "-aq", "--filter", "ancestor=par-test-shop"], capture_output=True, text=True).stdout
+    assert not left                                                                         # and nothing left behind
+
+
+def change(shop: Path, old: str, new: str):
+    f = shop / "paid-access-review.yaml"
+    assert old in f.read_text()
+    f.write_text(f.read_text().replace(old, new))
+
+
+def par(shop: Path, *args: str) -> tuple[int, dict]:
+    code = cli.main([args[0], str(shop / "paid-access-review.yaml"), *args[1:], "--out", str(shop / "out")])
+    return code, json.loads((shop / "out" / "results.json").read_text())
+
+
+def test_no_fault_in_a_correct_app_with_copies_and_a_worker(shop, capsys):
+    code, doc = par(shop, "run", "--cases", "A1", "A2", "A4", "A6", "B1", "B2", "B3", "B4", "C1", "C2", "D2", "D3", "E1", "E2", "G1", "G2")
+    shown = capsys.readouterr()
+    assert {c["id"]: c["verdict"] for c in doc["cases"] if c["verdict"] != "ok"} == {}, shown.out
+    assert code == 0
+    assert doc["services"] == ["db", "cache", "migrate", "web", "worker"]
+    assert "not started: mailbox" in shown.err
+    pairs = next(c for c in doc["cases"] if c["id"] == "B2")["evidence"][0]
+    assert "to 2 running copies of the app" in pairs
+    stops = next(c for c in doc["cases"] if c["id"] == "C1")
+    assert stops["points_total"] >= 20
+    assert any("done = true" in e["label"] for e in stops["checks"])                        # also stopped in the worker's own steps
+
+
+def test_what_the_owner_accepts_does_not_fail_the_run(shop):
+    assert par(shop, "run", "--cases", "B6")[0] == 1
+    change(shop, "name: test-shop", "name: test-shop\naccepted: { B6: compared with Stripe every night }")
+    code, doc = par(shop, "run", "--cases", "B6")
+    assert (code, doc["cases"][0]["verdict"]) == (0, "bug")
+
+
+@pytest.mark.parametrize(("old", "new", "says"), [
+    ("webhook: /stripe", "webhook: /stripes", "the app answers 404 at /stripes"),
+    ("webhook_secret_env: STRIPE_SECRET", "webhook_secret_env: STRIPE_SECRETS", "refuses a correctly signed event with 400"),
+    ("  credits: credits\n", "  credits: balance\n", "does not return the column balance; it returns: credits"),
+    ("select credits from customers", "select credit from customers", "access.query does not work: column \"credit\" does not exist"),
+    ("price_ten: { credits: 10", "price_ten: { credits: 20", "credits: expected [20], found 10"),
+    ("  workers: [worker]\n", "", "the customer does not have what it buys"),
+])
+def test_settings_that_do_not_fit_are_told_before_any_case(shop, capsys, old, new, says):
+    change(shop, old, new)
+    code, doc = par(shop, "run")
+    assert code == 2
+    assert doc["cases"] == [] and says in doc["stopped"]["reason"]
+    err = capsys.readouterr().err
+    assert says in err and "nothing was checked" in err
+    assert cli.main(["report", str(shop / "out" / "results.json"), "--out", str(shop / "out" / "r.html")]) == 0
+    assert "Nothing was checked" in (shop / "out" / "r.en.html").read_text()
+    assert "لم يُفحص شيء" in (shop / "out" / "r.ar.html").read_text()
+    assert "no fault" not in (shop / "out" / "r.en.html").read_text()
+
+
+def test_an_app_that_stops_at_the_start_is_told_at_once(shop, capsys):
+    text = (shop / "compose.yaml").read_text()
+    (shop / "compose.yaml").write_text(text.replace('command: ["migrate"]', 'command: ["migrate", "extra"]\n    entrypoint: ["false"]'))
+    assert cli.main(["run", str(shop / "paid-access-review.yaml"), "--out", str(shop / "out")]) == 4
+    assert "service `migrate`, which has to finish before the app starts, ended with 1" in capsys.readouterr().err
+
+
+def test_check_and_a_question_the_stand_in_does_not_know(shop, capsys):
+    code, doc = par(shop, "check", "--env", "ASK_FOR_MORE=1")
+    assert code == 0
+    assert "ready: db, cache, migrate, web, worker started" in capsys.readouterr().out
+    assert doc["stripe_api_unknown"] == ["GET /v1/balance"]

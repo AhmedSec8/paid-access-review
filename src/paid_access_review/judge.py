@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+from .reasons import say
 from .world import World
 
 
@@ -73,7 +74,7 @@ def expect(world: World, customer_id: str, baseline_credits: int,
     credit_sets: list[set[int]] = [{baseline_credits}]
     used = 0
     for p in world.purchases.values():
-        if p.customer != customer_id:
+        if p.customer != customer_id or p.subscription:
             continue
         used += p.used_credits
         n = int(products.get(p.price, {}).get("credits", 0))
@@ -105,8 +106,19 @@ def expect(world: World, customer_id: str, baseline_credits: int,
     for s in world.subscriptions.values():
         if s.customer != customer_id:
             continue
+        paid = next((p for p in world.purchases.values() if p.subscription == s.id), None)
         if s.status in ("active", "trialing"):
-            this = {True}
+            # Giving the money back does not end a subscription at Stripe; whether access ends is the owner's call.
+            if paid and paid.dispute == "lost":
+                this = _options(policy, "dispute_lost", True, False, "dispute_lost", questions)
+            elif paid and paid.dispute == "needs_response":
+                this = _options(policy, "dispute_open", True, False, "dispute_open", questions)
+            elif paid and paid.amount_refunded >= paid.amount:
+                this = _options(policy, "refund_full", True, False, "refund_full", questions)
+            elif paid and paid.amount_refunded:
+                this = _options(policy, "refund_partial", True, False, "refund_partial", questions)
+            else:
+                this = {True}
         elif s.status == "past_due":
             this = _options(policy, "subscription_past_due", True, False,
                             "subscription_past_due", questions)
@@ -152,15 +164,15 @@ def judge(exp: Expectation, act: Actual | None, *, ran: bool = True,
                          expected, actual)
     reasons: list[str] = []
     if act.credits not in exp.credits:
-        reasons.append(f"credits: expected {sorted(exp.credits)}, found {act.credits}")
+        reasons.append(say("credits", e=sorted(exp.credits), f=act.credits))
     if check_subscription and act.subscribed not in exp.subscribed:
-        reasons.append(f"subscription access: expected {sorted(exp.subscribed)}, found {act.subscribed}")
+        reasons.append(say("subscription", e=sorted(exp.subscribed), f=act.subscribed))
     if (check_subscription and check_plan and exp.plan is not None and act.subscribed
             and act.plan is not None and act.plan != exp.plan):
-        reasons.append(f"plan: expected {exp.plan}, found {act.plan}")
+        reasons.append(say("plan", e=exp.plan, f=act.plan))
     if reasons:
         return Judgement(Verdict.BUG, reasons, expected, actual, list(exp.questions))
     if exp.questions:
-        return Judgement(Verdict.NEEDS_DECISION, [f"policy not written: {q}" for q in exp.questions],
+        return Judgement(Verdict.NEEDS_DECISION, [say("policy", q=q) for q in exp.questions],
                          expected, actual, list(exp.questions))
     return Judgement(Verdict.OK, [], expected, actual)

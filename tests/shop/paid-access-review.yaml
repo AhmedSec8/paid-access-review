@@ -1,0 +1,25 @@
+name: test-shop
+app:
+  compose: compose.yaml
+  service: web
+  workers: [worker]
+  port: 8000
+  webhook: /stripe
+  ready: /health
+stripe: { api_key_env: STRIPE_KEY, webhook_secret_env: STRIPE_SECRET }
+database:
+  service: db
+  user: shop
+  password: local-only
+  name: shop
+  url_env: DATABASE_URL
+  url: "postgresql://{user}:{password}@{host}:{port}/{name}?sslmode=verify-full&sslrootcert=/par/ca.pem"
+customers:
+  create: insert into customers (stripe_id, email) values (:stripe_customer, :customer)
+  use_credits: update customers set credits = credits - :amount where email = :customer
+access:
+  query: select credits from customers where email = :customer
+  credits: credits
+products:
+  price_ten: { credits: 10, amount: 900 }
+policy: { bank_debit_pending: no_access, refund_full: remove, refund_partial: keep }

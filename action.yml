@@ -23,16 +23,24 @@ inputs:
     required: false
     default: paid-access-review
   fail-on-bug:
-    description: Fail the job when a case reports a fault
+    description: >-
+      Fail the job when a case reports a fault that the settings file does not
+      list under `accepted`. A run that checked nothing, or not everything it
+      should, always fails the job.
     required: false
     default: "true"
+outputs:
+  exit-code:
+    description: "The exit code of `par run`: 0 no fault, 1 fault, 2 to 5 nothing was checked, 6 a case could not run"
+    value: ${{ steps.cases.outputs.code }}
 runs:
   using: composite
   steps:
-    - uses: astral-sh/setup-uv@v7
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
-        version: "0.11.32"
+        version: "0.14.0"
     - name: Run cases
+      id: cases
       shell: bash
       env:
         PAR_CONFIG: ${{ inputs.config }}
@@ -40,17 +48,20 @@ runs:
         PAR_LABEL: ${{ inputs.label }}
         PAR_OUT: ${{ inputs.out }}
       run: |
-        set +e
+        read -r -a cases <<< "$PAR_CASES"
+        code=0
         uv run --frozen --project "$GITHUB_ACTION_PATH" par run "$PAR_CONFIG" --out "$PAR_OUT" \
-          --label "$PAR_LABEL" \
-          ${PAR_CASES:+--cases $PAR_CASES}
-        echo "PAR_EXIT=$?" >> "$GITHUB_ENV"
+          --label "$PAR_LABEL" ${cases[@]:+--cases "${cases[@]}"} || code=$?
+        echo "code=$code" >> "$GITHUB_OUTPUT"
     - name: Write report
       shell: bash
       env:
         PAR_OUT: ${{ inputs.out }}
-      run: uv run --frozen --project "$GITHUB_ACTION_PATH" par report "$PAR_OUT/results.json" --out "$PAR_OUT/report.html"
-    - uses: actions/upload-artifact@v5
+      run: |
+        if [ -f "$PAR_OUT/results.json" ]; then
+          uv run --frozen --project "$GITHUB_ACTION_PATH" par report "$PAR_OUT/results.json" --out "$PAR_OUT/report.html" || true
+        fi
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ inputs.artifact-name }}
         path: |
@@ -59,9 +70,16 @@ runs:
     - name: Result
       shell: bash
       env:
+        CODE: ${{ steps.cases.outputs.code }}
         FAIL_ON_BUG: ${{ inputs.fail-on-bug }}
       run: |
-        if [ "$PAR_EXIT" = "1" ] && [ "$FAIL_ON_BUG" = "true" ]; then
-          echo "::error::paid-access-review found at least one fault; see the report artifact"; exit 1
-        fi
-        [ "$PAR_EXIT" = "0" ] || [ "$PAR_EXIT" = "1" ] || exit "$PAR_EXIT"
+        case "$CODE" in
+          0) echo "Every case ran and found no fault that is not accepted." ;;
+          1) if [ "$FAIL_ON_BUG" = "true" ]; then
+               echo "::error::At least one case found a fault; see the report in the artifact."; exit 1
+             fi
+             echo "::warning::At least one case found a fault; see the report in the artifact." ;;
+          2) echo "::error::Nothing was checked: the settings do not fit the app. The reason is in the log of the step above."; exit 2 ;;
+          6) echo "::error::Incomplete: a case could not run. The reason is in the report."; exit 6 ;;
+          *) echo "::error::Nothing was checked (exit code $CODE). The reason is in the log of the step above."; exit "${CODE:-5}" ;;
+        esac

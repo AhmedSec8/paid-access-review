@@ -36,9 +36,11 @@ class Attempt:
 
 @dataclass
 class Sender:
-    url: str
+    """One URL for each running copy of the app. Every delivery goes to the next copy, as behind a load balancer."""
+    urls: list[str]
     secret: str
-    ready_url: str
+    ready_urls: list[str]
+    _next: int = 0
     attempts: list[Attempt] = field(default_factory=list)
 
     async def post(self, event: dict[str, Any], *, secret: str | None = None, signature: str | None = None,
@@ -49,9 +51,11 @@ class Sender:
                    "User-Agent": "Stripe/1.0 (+https://stripe.com/docs/webhooks)"}
         if start is not None:
             await start.wait()
+        url = self.urls[self._next % len(self.urls)]
+        self._next += 1
         try:
             async with aiohttp.ClientSession() as s:
-                async with s.post(self.url, data=payload, headers=headers,
+                async with s.post(url, data=payload, headers=headers,
                                   timeout=aiohttp.ClientTimeout(total=timeout)) as r:
                     await r.read()
                     a = Attempt(event["id"], event["type"], r.status)
@@ -61,16 +65,20 @@ class Sender:
         return a
 
     async def ready(self, attempts: int = 240) -> bool:
+        """Every copy answers below 500 again."""
         async with aiohttp.ClientSession() as s:
-            for _ in range(attempts):
-                try:
-                    async with s.get(self.ready_url, timeout=aiohttp.ClientTimeout(total=2)) as r:
-                        if r.status < 500:
-                            return True
-                except (aiohttp.ClientError, asyncio.TimeoutError):
-                    pass
-                await asyncio.sleep(0.5)
-        return False
+            for url in self.ready_urls:
+                for _ in range(attempts):
+                    try:
+                        async with s.get(url, timeout=aiohttp.ClientTimeout(total=2), allow_redirects=False) as r:
+                            if r.status < 500:
+                                break
+                    except (aiohttp.ClientError, asyncio.TimeoutError):
+                        pass
+                    await asyncio.sleep(0.5)
+                else:
+                    return False
+        return True
 
     async def deliver(self, event: dict[str, Any], max_attempts: int = 8) -> list[Attempt]:
         """Send until 2xx, like Stripe. Returns every attempt."""

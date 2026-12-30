@@ -13,6 +13,8 @@ from pathlib import Path
 
 from jinja2 import Environment
 
+from .reasons import in_arabic, say
+
 T = {
     "ar": {
         "dir": "rtl", "title": "مراجعة الوصول المدفوع", "generated": "تاريخ التشغيل",
@@ -21,12 +23,18 @@ T = {
         "answer_general": "منها {n} مشكلات عامة تحدث لأي تطبيق يعمل بالطريقة نفسها، وليست عيبًا خاصًا بهذا التطبيق.",
         "answer_only_general": "وكلها مشكلات عامة تحدث لأي تطبيق يعمل بالطريقة نفسها، وليست عيبًا خاصًا بهذا التطبيق.",
         "answer_ok": "لم نجد خللًا في ما فُحص.",
+        "answer_nothing": "لم يُفحص شيء، فهذا التقرير لا يقول شيئًا عن التطبيق.",
+        "answer_incomplete": "النتيجة غير مكتملة: تعذّر تشغيل {n} من {total} حالة.",
+        "answer_accepted": "منها {n} قبلها صاحب المشروع، وسببه مكتوب عند كل حالة.",
+        "answer_only_accepted": "وكلها قبلها صاحب المشروع، وسببه مكتوب عند كل حالة.",
+        "accepted": "مقبول من صاحب المشروع", "log": "آخر ما كتبه التطبيق في سجله", "warnings": "ملاحظات عن هذا التشغيل",
+        "could_not": "تعذّر تشغيلها", "left_out": "لم تُضبط في ملف الإعداد",
         "stops": "عميل دفع ولم يأخذ شيئًا عند {bug} من أصل {total} نقطة توقف.",
         "summary": "الملخص", "findings": "خلل في هذا التطبيق", "general": "مشكلات عامة",
         "of": "{a} من {b}", "or": " أو ", "depends": "يعتمد على قرارك", "customers": "عدد العملاء",
         "credits": "الرصيد: المفروض {e}، الموجود {f}", "sub": "الاشتراك: المفروض {e}، الموجود {f}",
         "plan": "الخطة: المفروض {e}، الموجودة {f}", "has": {True: "يعمل", False: "متوقف", None: "لا يوجد حساب"},
-        "no_account": "لا يوجد حساب", "comma": "، ", "backup": "بعد رجوع نسخة احتياطية",
+        "no_account": "لا يوجد حساب", "comma": "، ", "semicolon": "؛ ", "backup": "بعد رجوع نسخة احتياطية",
         "not_tested": "ما لم يُفحص", "questions": "أسئلة تحتاج قرارك", "all": "كل الحالات",
         "what": "ماذا حدث للعميل", "times": "كم مرة", "repro": "كيف يعيده المطور",
         "fix": "الإصلاح المقترح", "case": "الحالة", "verdict": "النتيجة", "detail": "التفصيل التقني",
@@ -54,12 +62,18 @@ T = {
         "answer_general": "{n} of them are general problems of any app that works this way, not defects of this app.",
         "answer_only_general": "All of them are general problems of any app that works this way, not defects of this app.",
         "answer_ok": "We found no fault in what was checked.",
+        "answer_nothing": "Nothing was checked, so this report says nothing about the app.",
+        "answer_incomplete": "The result is incomplete: {n} of {total} cases could not run.",
+        "answer_accepted": "{n} of them are accepted by the owner; the reason is with each case.",
+        "answer_only_accepted": "All of them are accepted by the owner; the reason is with each case.",
+        "accepted": "Accepted by the owner", "log": "The end of the app's log", "warnings": "Notes on this run",
+        "could_not": "Could not run", "left_out": "Left out in the settings file",
         "stops": "A customer paid and got nothing at {bug} of {total} stop points.",
         "summary": "Summary", "findings": "Faults in this app", "general": "General problems",
         "of": "{a} of {b}", "or": " or ", "depends": "depends on your decision", "customers": "customers",
         "credits": "Credits: expected {e}, found {f}", "sub": "Subscription access: expected {e}, found {f}",
         "plan": "Plan: expected {e}, found {f}", "has": {True: "on", False: "off", None: "no account"},
-        "no_account": "no account", "comma": ", ", "backup": "After a backup is restored",
+        "no_account": "no account", "comma": ", ", "semicolon": "; ", "backup": "After a backup is restored",
         "not_tested": "Not tested", "questions": "Questions for you", "all": "All cases",
         "what": "What happened to the customer", "times": "How often", "repro": "How a developer reproduces it",
         "fix": "Suggested fix", "case": "Case", "verdict": "Result", "detail": "Detail",
@@ -251,6 +265,8 @@ table { width: 100%; border-collapse: collapse; margin: 2mm 0; font-size: 9.5pt;
 th, td { border: 1px solid #c8c8c8; padding: 1.2mm 2mm; vertical-align: top; text-align: start; }
 th { background: #f0f0f0; }
 tr { page-break-inside: avoid; }
+pre { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 8.5pt; white-space: pre-wrap; overflow-wrap: anywhere;
+      border: 1px solid #c8c8c8; padding: 2mm 3mm; text-align: left; }
 code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 8.5pt; direction: ltr; unicode-bidi: embed; }
 .v-bug { font-weight: bold; } .v-not_tested { color: #555; }
 h2, h3 { page-break-after: avoid; }
@@ -273,9 +289,11 @@ TEMPLATE = """<!DOCTYPE html>
 <h1>{{ t.title }}</h1>
 <div class="meta">{{ t.app }}: <bdi>{{ app }}</bdi> · {{ t.generated }}: <bdi dir="ltr">{{ date }}</bdi> · {{ t.tool }}: <bdi dir="ltr">paid-access-review {{ version }}</bdi>{% if runs > 1 %} · {{ t.runs }}: {{ runs }}{% endif %}</div>
 <div class="answer">{% for a in answer %}{% if loop.first %}<b>{{ a }}</b>{% else %}{{ a }} {% endif %}{% endfor %}</div>
+{% if log %}<h2>{{ t.log }}</h2><pre dir="ltr">{{ log }}</pre>{% endif %}
 <p class="small">{{ t.how_read }} {{ t.control }}</p>
+{% if warnings %}<h2>{{ t.warnings }}</h2><ul>{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
 
-<h2>{{ t.summary }}</h2>
+{% if cases %}<h2>{{ t.summary }}</h2>
 <table><tr>{% for v in ["bug","needs_decision","not_tested","ok"] %}<th>{{ t.verdicts[v] }}</th>{% endfor %}</tr>
 <tr>{% for v in ["bug","needs_decision","not_tested","ok"] %}<td>{{ counts[v] }}</td>{% endfor %}</tr></table>
 
@@ -286,6 +304,7 @@ TEMPLATE = """<!DOCTYPE html>
 <tr><th>{{ t.times }}</th><td>{{ f.times }}</td></tr>
 <tr><th>{{ t.repro }}</th><td><code dir="ltr">par run {{ config_file }} --cases {{ f.ids | join(' ') }}</code></td></tr>
 <tr><th>{{ t.fix }}</th><td>{{ f.fix }}</td></tr>
+{% if f.accepted %}<tr><th>{{ t.accepted }}</th><td>{% for a in f.accepted %}<bdi>{{ a }}</bdi>{% if not loop.last %}<br>{% endif %}{% endfor %}</td></tr>{% endif %}
 <tr><th>{{ t.detail }}</th><td><ul>{% for d in f.details %}<li>{% if d.label %}<bdi dir="ltr">{{ d.label }}</bdi><br>{% endif %}{{ d.text }}</li>{% endfor %}</ul></td></tr>
 </table>{% endfor %}{% endif %}{% endfor %}
 
@@ -294,8 +313,9 @@ TEMPLATE = """<!DOCTYPE html>
 {% for b in backup %}<tr><td>{{ b.id }}. {{ b.title }}</td><td>{{ b.lost }}</td><td>{{ b.gained }}</td><td>{{ b.repair }}</td></tr>{% endfor %}
 </table>{% endif %}
 
-{% if not_tested %}<h2>{{ t.not_tested }}</h2><ul>
-{% for n in not_tested %}<li>{{ n.head }}: <bdi dir="{{ n.dir }}">{{ n.why }}</bdi></li>{% endfor %}</ul>{% endif %}
+{% if not_tested %}<h2>{{ t.not_tested }}</h2>
+{% for heading, bad in [(t.could_not, true), (t.left_out, false)] %}{% set some = not_tested | selectattr("bad", "equalto", bad) | list %}{% if some %}<h3>{{ heading }}</h3><ul>
+{% for n in some %}<li>{{ n.head }}: <bdi dir="{{ n.dir }}">{{ n.why }}</bdi></li>{% endfor %}</ul>{% endif %}{% endfor %}{% endif %}
 
 {% if questions %}<h2>{{ t.questions }}</h2><ul>
 {% for q in questions %}<li>{{ q }}</li>{% endfor %}</ul><p class="small">{{ t.q_hint }}</p>{% endif %}
@@ -303,7 +323,7 @@ TEMPLATE = """<!DOCTYPE html>
 <h2>{{ t.all }}</h2>
 <table class="all"><tr><th>{{ t.case }}</th><th>{{ t.verdict }}</th><th>{{ t.detail }}</th></tr>
 {% for c in cases %}<tr><td>{{ c.id }}. {{ c.title }}</td><td class="v-{{ c.verdict }}">{{ t.verdicts[c.verdict] }}</td><td class="small" dir="{{ c.dir }}">{{ c.detail }}</td></tr>{% endfor %}
-</table>
+</table>{% endif %}
 </body></html>
 """
 
@@ -383,15 +403,19 @@ def _merge(docs: list[dict]) -> list[dict]:
         verdicts = {r["verdict"] for r in runs}
         c["runs"] = len(runs)
         if len(verdicts) > 1:
-            c["verdict"] = "not_tested"
-            c["notes"] = c.get("notes", []) + [f"runs disagreed: {sorted(verdicts)}"]
+            c["verdict"], c["could_not_run"], c["points_total"] = "not_tested", True, 0
+            c["checks"] = [{"label": "", "reasons": [say("disagreed", verdicts=", ".join(sorted(verdicts)))], "questions": [], "verdict": "not_tested"}]
+        c["could_not_run"] = any(r.get("could_not_run") for r in runs) or c.get("could_not_run", False)
         merged.append(c)
     return merged
 
 
 def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
     t = T[lang]
+    words = in_arabic if lang == "ar" else str
     cases = _merge(docs)
+    accepted = docs[0].get("accepted") or {}
+    stopped = next((d["stopped"] for d in docs if d.get("stopped")), None)
     counts = _verdict_counts(cases)
     app = "—" if anonymize else docs[0].get("label") or docs[0]["config"]
     title = (lambda c: c["title_ar"] if lang == "ar" else c["title_en"])
@@ -415,12 +439,14 @@ def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
             same = next((f for f in general if key == "G" and f["key"] == "G"), None)
             if same:  # one restore problem, one piece of advice, however many cases show it
                 same["ids"].append(c["id"])
+                same["accepted"] += [f"{c['id']}: {accepted[c['id']]}"] if c["id"] in accepted else []
                 same["bad"], same["checked"] = same["bad"] + len(bad), same["checked"] + len(checks)
                 same["times"] = t["of"].format(a=same["bad"], b=same["checked"])
                 same["details"] += [dict(d, label=f"{c['id']}, {d['label']}") for d in details]
             else:
                 one = {"key": key, "ids": [c["id"]], "title": t["backup"] if key == "G" else title(c),
                        "what": what, "fix": fix, "times": times, "details": details,
+                       "accepted": [f"{c['id']}: {accepted[c['id']]}"] if c["id"] in accepted else [],
                        "bad": len(bad), "checked": len(checks)}
                 if key == "G":
                     one["details"] = [dict(d, label=f"{c['id']}, {d['label']}") for d in details]
@@ -428,8 +454,8 @@ def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
         if c["group"] == "G" and c["verdict"] != "not_tested":
             backup.append(_backup_row(c, title(c), t, lang))
         if c["verdict"] == "not_tested":
-            why = "; ".join(r for k in checks for r in k.get("reasons", [])) or "; ".join(c.get("notes", []))
-            not_tested.append({"head": f"{c['id']}. {title(c)}", "why": why, "dir": _dir(why)})
+            why = t["semicolon"].join(words(r) for r in dict.fromkeys(r for k in checks for r in k.get("reasons", []))) or "; ".join(c.get("notes", []))
+            not_tested.append({"head": f"{c['id']}. {title(c)}", "why": why, "dir": _dir(why), "bad": bool(c.get("could_not_run"))})
         for k in checks:
             for q in k.get("questions", []):
                 text = t["q"].get(q, q)
@@ -443,7 +469,15 @@ def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
         if general:
             answer.append(t["answer_general"].format(n=sum(len(f["ids"]) for f in general))
                           if findings else t["answer_only_general"])
-    else:
+        n_accepted = sum(c["verdict"] == "bug" and c["id"] in accepted for c in cases)
+        if n_accepted:
+            answer.append(t["answer_only_accepted"] if n_accepted == n_bug else t["answer_accepted"].format(n=n_accepted))
+    n_missing = sum(bool(c.get("could_not_run")) for c in cases)
+    if stopped or not any(counts[v] for v in ("ok", "bug", "needs_decision")):
+        answer = [t["answer_nothing"], words(stopped["reason"]) if stopped else ""]
+    elif n_missing:
+        answer.append(t["answer_incomplete"].format(n=n_missing, total=len(cases)))
+    elif not n_bug:
         answer = [t["answer_ok"]]
 
     rows = []
@@ -454,7 +488,7 @@ def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
         elif c["verdict"] == "bug":
             detail = "; ".join(dict.fromkeys(_difference(k, t) for k in checks if k["verdict"] == "bug"))
         elif c["verdict"] == "not_tested":
-            detail = "; ".join(r for k in checks for r in k["reasons"])[:300]
+            detail = t["semicolon"].join(words(r) for r in dict.fromkeys(r for k in checks for r in k["reasons"]))[:300]
         elif c["evidence"]:
             detail = c["evidence"][0][:300]
         else:
@@ -464,7 +498,8 @@ def build(docs: list[dict], lang: str, anonymize: bool = False) -> str:
     out = Environment(autoescape=True).from_string(TEMPLATE).render(
         lang=lang, t=t, css=_fonts() + CSS, app=app, date=docs[0]["started"][:10], version=docs[0]["version"],
         runs=len(docs), answer=answer, counts=counts, findings=findings, general=general, backup=backup,
-        not_tested=not_tested, questions=questions, cases=rows,
+        not_tested=not_tested, questions=questions, cases=rows, log="" if anonymize or not stopped else stopped["log"],
+        warnings=[words(w) for w in dict.fromkeys(w for d in docs for w in d.get("warnings", []))],
         config_file="paid-access-review.yaml")
     if anonymize:
         out = _anon(out, {})

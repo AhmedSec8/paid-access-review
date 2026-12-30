@@ -1,5 +1,6 @@
-# Quick check on every push: unit tests, the judge, and the proxy against a
-# real PostgreSQL container.
+# Quick check on every push: unit tests, the judge, the proxy against a real
+# PostgreSQL container, and the whole tool against a small shop with two copies,
+# a worker and an encrypted database connection (tests/shop).
 name: quick
 on: [push, pull_request]
 permissions:
@@ -8,9 +9,26 @@ jobs:
   tests:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          version: "0.11.32"
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
       - run: uv sync --frozen
       - run: uv run pytest -q
+
+  end-to-end:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+      - run: uv sync --frozen
+      - run: uv run pytest -q tests/test_end_to_end.py
+        env:
+          PAR_END_TO_END: "1"

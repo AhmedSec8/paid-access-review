@@ -50,6 +50,7 @@ class Purchase:
     dispute: str | None = None  # None | needs_response | lost | won
     paid_at: int | None = None
     used_credits: int = 0
+    subscription: str | None = None  # set for the first payment of a subscription
 
 
 @dataclass
@@ -83,6 +84,7 @@ class World:
     subscriptions: dict[str, Subscription] = field(default_factory=dict)
     invoices: dict[str, dict[str, Any]] = field(default_factory=dict)
     prices: dict[str, int] = field(default_factory=dict)
+    sessions: dict[str, dict[str, Any]] = field(default_factory=dict)  # checkout sessions of subscriptions
     events: list[dict[str, Any]] = field(default_factory=list)
     _seq: itertools.count = field(default_factory=itertools.count)
 
@@ -109,8 +111,8 @@ class World:
         self.events.append(evt)
         return evt
 
-    def add_customer(self, email: str) -> Customer:
-        cus = Customer(id=_id("cus"), email=email)
+    def add_customer(self, email: str, metadata: dict[str, str] | None = None) -> Customer:
+        cus = Customer(id=_id("cus"), email=email, metadata=dict(metadata or {}))
         self.customers[cus.id] = cus
         return cus
 
@@ -226,6 +228,8 @@ class World:
             "canceled_at": self.clock if s.status == "canceled" else None,
             "created": s.created,
             "metadata": dict(s.metadata),
+            "latest_invoice": next((i for i, x in reversed(self.invoices.items())
+                                    if ((x.get("parent") or {}).get("subscription_details") or {}).get("subscription") == s.id), None),
             "items": {"object": "list", "has_more": False, "total_count": 1,
                       "url": f"/v1/subscription_items?subscription={s.id}",
                       "data": [{
@@ -234,6 +238,9 @@ class World:
                           "price": {"id": s.price, "object": "price", "product": f"prod_{s.price}",
                                     "unit_amount": self.prices.get(s.price, 0),
                                     "recurring": {"interval": "month", "interval_count": 1}},
+                          "plan": {"id": s.price, "object": "plan", "active": True, "product": f"prod_{s.price}",
+                                   "amount": self.prices.get(s.price, 0), "currency": "eur",
+                                   "interval": "month", "interval_count": 1},
                           "quantity": 1,
                           "current_period_start": s.current_period_start,
                           "current_period_end": s.current_period_end,
@@ -376,6 +383,11 @@ class World:
               "payment_status": "paid", "status": "complete", "amount_total": amount,
               "currency": currency, "metadata": dict(self.customers[customer].metadata),
               "livemode": False, "created": now}
+        self.sessions[cs["id"]] = cs
+        pay = Purchase(id=_id("pur"), customer=customer, price=price, amount=amount, currency=currency, invoice=inv["id"],
+                       payment_intent=_id("pi"), charge=_id("ch"), checkout_session=cs["id"], state="paid", amount_paid=amount,
+                       paid_at=now, subscription=s.id)
+        self.purchases[pay.id] = pay
         created = self.subscription_obj(s)
         created["status"] = "incomplete"
         return s, [
@@ -386,6 +398,22 @@ class World:
             self._event("customer.subscription.updated", self.subscription_obj(s),
                         previous={"status": "incomplete"}),
         ]
+
+    def first_payment(self, s: Subscription) -> Purchase:
+        return next(p for p in self.purchases.values() if p.subscription == s.id)
+
+    def never_paid(self, customer: str, price: str, amount: int, currency: str = "eur") -> list[dict]:
+        """The first payment of a subscription fails, and Stripe gives up on it."""
+        self.prices[price] = amount
+        real = self.real_now()
+        s = Subscription(id=_id("sub"), customer=customer, price=price, status="incomplete", current_period_start=real,
+                         current_period_end=real + 30 * DAY, created=self.tick(), metadata=dict(self.customers[customer].metadata))
+        self.subscriptions[s.id] = s
+        inv = self._new_invoice(customer, price, amount, currency, subscription=s.id, billing_reason="subscription_create")
+        out = [self._event("customer.subscription.created", self.subscription_obj(s)),
+               self._event("invoice.payment_failed", dict(inv))]
+        s.status, inv["status"] = "incomplete_expired", "void"
+        return out + [self._event("customer.subscription.updated", self.subscription_obj(s), previous={"status": "incomplete"})]
 
     def cancel_at_period_end(self, s: Subscription) -> list[dict]:
         s.cancel_at_period_end = True
@@ -463,7 +491,44 @@ class World:
         return [self._event("customer.subscription.updated", self.subscription_obj(s),
                             previous={"items": {"data": [{"price": {"id": old}}]}})]
 
+    # ------------------------------------------------- what the app may write
+    def update_customer(self, obj_id: str, change: dict[str, Any]) -> dict | None:
+        c = self.customers.get(obj_id)
+        if c is None:
+            return None
+        c.email = change.get("email", c.email)
+        _merge_metadata(c.metadata, change.get("metadata"))
+        return self.find("customers", obj_id)
+
+    def update_subscription(self, obj_id: str, change: dict[str, Any]) -> dict | None:
+        """Metadata only. A change of money or time by the app itself is not modelled."""
+        s = self.subscriptions.get(obj_id)
+        if s is None:
+            return None
+        _merge_metadata(s.metadata, change.get("metadata"))
+        return self.subscription_obj(s)
+
     # ------------------------------------------------------------------ reads
+    def listed(self, kind: str, by: dict[str, Any]) -> list[dict]:
+        """GET /v1/<kind> with the filters of stub.LISTS, the newest first."""
+        if kind == "subscriptions":
+            subs = self.list_subscriptions(by.get("customer"), by.get("status"))
+            return [s for s in subs if by.get("price") in (None, s["items"]["data"][0]["price"]["id"])]
+        if kind == "invoices":
+            out = [i for i in self.invoices.values() if by.get("subscription") in (
+                None, ((i.get("parent") or {}).get("subscription_details") or {}).get("subscription"))]
+        elif kind == "customers":
+            out = [self.find("customers", c) for c, x in self.customers.items() if by.get("email") in (None, x.email)]
+        else:
+            make = {"charges": self.charge_obj, "payment_intents": self.payment_intent_obj, "checkout/sessions": self.checkout_obj}[kind]
+            out = [make(p) for p in self.purchases.values() if (p.subscription is None if kind == "checkout/sessions" else p.state != "open")]
+            if kind == "checkout/sessions":
+                out += list(self.sessions.values())
+        for key in ("customer", "payment_intent", "status", "subscription"):
+            if key in by and not (kind == "invoices" and key == "subscription"):
+                out = [o for o in out if o.get(key) == by[key]]
+        return list(reversed(out))
+
     def list_subscriptions(self, customer: str | None, status: str | None) -> list[dict]:
         subs = [s for s in self.subscriptions.values() if customer is None or s.customer == customer]
         if status not in (None, "all"):
@@ -480,7 +545,15 @@ class World:
             return self.invoices[obj_id]
         if kind == "customers" and obj_id in self.customers:
             c = self.customers[obj_id]
-            return {"id": c.id, "object": "customer", "email": c.email, "livemode": False}
+            return {"id": c.id, "object": "customer", "email": c.email, "metadata": dict(c.metadata), "livemode": False}
+        if kind == "checkout/sessions" and obj_id in self.sessions:
+            return self.sessions[obj_id]
+        if kind == "prices" and obj_id in self.prices:
+            return {"id": obj_id, "object": "price", "active": True, "currency": "eur", "product": f"prod_{obj_id}",
+                    "unit_amount": self.prices[obj_id], "metadata": {}, "livemode": False}
+        if kind == "products" and obj_id.removeprefix("prod_") in self.prices:
+            return {"id": obj_id, "object": "product", "active": True, "name": obj_id.removeprefix("prod_"), "metadata": {},
+                    "default_price": obj_id.removeprefix("prod_"), "livemode": False}
         for p in self.purchases.values():
             if kind == "payment_intents" and p.payment_intent == obj_id:
                 return self.payment_intent_obj(p)
@@ -492,8 +565,22 @@ class World:
 
     def line_items(self, session_id: str) -> list[dict] | None:
         for p in self.purchases.values():
-            if p.checkout_session == session_id:
+            if p.checkout_session == session_id and p.subscription is None:
                 return [{"id": _id("li"), "object": "item", "amount_total": p.amount,
                          "currency": p.currency, "quantity": 1,
-                         "price": {"id": p.price, "object": "price", "unit_amount": p.amount}}]
+                         "price": {"id": p.price, "object": "price", "product": f"prod_{p.price}", "unit_amount": p.amount}}]
+        if session_id in self.sessions:
+            s = self.sessions[session_id]
+            price = self.subscriptions[s["subscription"]].price
+            return [{"id": _id("li"), "object": "item", "amount_total": s["amount_total"], "currency": s["currency"], "quantity": 1,
+                     "price": {"id": price, "object": "price", "product": f"prod_{price}", "unit_amount": s["amount_total"],
+                               "recurring": {"interval": "month", "interval_count": 1}}}]
         return None
+
+
+def _merge_metadata(have: dict[str, str], change: dict[str, str] | None) -> None:
+    for k, v in (change or {}).items():
+        if v == "":
+            have.pop(k, None)
+        else:
+            have[k] = v
