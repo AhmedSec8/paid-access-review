@@ -144,7 +144,8 @@ async def a7(s: Session, r: CaseResult):
     c = s.new_customer("a7", create)
     _, evts = s.buy(c)
     await s.deliver(evts)
-    r.evidence.append(f"a customer the app has not linked to Stripe yet paid; delivered: {ev_summary(evts)}; the success page was not opened")
+    linked = "already linked to Stripe" if ":stripe_customer" in create else "not linked to Stripe yet"
+    r.evidence.append(f"first payment of a customer who is {linked}; delivered: {ev_summary(evts)}; the success page was not opened")
     r.checks.append(await s.check(c, "all events arrived, the success page was never opened"))
 
 

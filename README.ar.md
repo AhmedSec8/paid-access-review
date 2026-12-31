@@ -20,7 +20,7 @@ cd paid-access-review
 ./scripts/demo.sh
 ```
 
-يبني الأمر [Open SaaS](https://github.com/wasp-lang/open-saas)، وهو قالب معروف لم نكتبه، ويشغّل الحالات الـ31 كلها، ويكتب `demo-results/report.ar.html` و`report.en.html`. تحتاج أول مرة نحو عشر دقائق و5 غيغابايت من المساحة.
+يبني الأمر [Open SaaS](https://github.com/wasp-lang/open-saas)، وهو قالب معروف لم نكتبه، ويشغّل الحالات الـ32 كلها، ويكتب `demo-results/report.ar.html` و`report.en.html`. تحتاج أول مرة نحو عشر دقائق و5 غيغابايت من المساحة.
 
 ## على تطبيقك
 
