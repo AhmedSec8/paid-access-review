@@ -1,11 +1,12 @@
 {
   "tool": "paid-access-review",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "config": "open-saas",
   "label": "open-saas 7a97e01 run 2",
-  "started": "2026-12-29T05:38:56+00:00",
+  "started": "2026-12-31T00:04:10+00:00",
   "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
   "policy": {},
+  "accepted": {},
   "cases": [
     {
       "id": "B1",
@@ -15,9 +16,10 @@
       "verdict": "ok",
       "points_total": 0,
       "points_bug": 0,
+      "could_not_run": false,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-3c466e@customers.example",
+        "customer": "control-5d8f5c@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -40,7 +42,7 @@
       "checks": [
         {
           "label": "after duplicates",
-          "customer": "b1-14c1a4@customers.example",
+          "customer": "b1-994476@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -62,7 +64,7 @@
         },
         {
           "label": "subscription, after duplicates",
-          "customer": "b1sub-754ff2@customers.example",
+          "customer": "b1sub-c6e6a4@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -96,9 +98,10 @@
       "verdict": "ok",
       "points_total": 0,
       "points_bug": 0,
+      "could_not_run": false,
       "control": {
         "label": "control: normal purchase",
-        "customer": "control-0d7c42@customers.example",
+        "customer": "control-2fe7ef@customers.example",
         "verdict": "ok",
         "reasons": [],
         "expected": {
@@ -121,7 +124,7 @@
       "checks": [
         {
           "label": "after simultaneous copies",
-          "customer": "b2-d9f479@customers.example",
+          "customer": "b2-57fa7e@customers.example",
           "verdict": "ok",
           "reasons": [],
           "expected": {
@@ -143,14 +146,14 @@
         }
       ],
       "evidence": [
-        "pairs sent together: [('checkout.session.completed', [204, 204]), ('charge.succeeded', [204, 204]), ('payment_intent.succeeded', [204, 204]), ('invoice.paid', [204, 204]), ('invoice.payment_succeeded', [204, 204])]"
+        "2 copies of each event sent together, to 1 running copy of the app: [('checkout.session.completed', [204, 204]), ('charge.succeeded', [204, 204]), ('payment_intent.succeeded', [204, 204]), ('invoice.paid', [204, 204]), ('invoice.payment_succeeded', [204, 204])]"
       ],
       "notes": []
     }
   ],
   "environment": [
-    "05:38:56 network parcacc2997_net internal=true gateway=10.231.190.1",
-    "05:39:44 app ready at 10.231.190.4:3001, 14 background statements excluded"
+    "00:04:11 network parcba76239_net internal=true gateway=10.231.228.1",
+    "00:04:59 app ready at 10.231.228.4 port 3001, 14 background statements excluded"
   ],
   "background_statements": [
     "BEGIN; SET LOCAL statement_timeout = '?'; SELECT pg_advisory_xact_lock( ('?' || md5(current_database() || '?'))::bit(?)::bigint ); CREATE SCHEMA IF NOT EXISTS pgboss ; CREATE TABLE pgboss.version ( version int primary key, maintained_on timestamp with time zone, cron_on timestamp with time zone ) ; CREATE TYPE pgboss.job_state AS ENUM ( '?', '?', '?', '?', '?', '?', '?' ) ; CREATE TABLE pgboss.job ( id uuid primary key not null default gen_random_uuid(), name text not null, priority integer not null default(?), data jsonb, state pgboss.job_state not null default('?'), retryLimit integer not null default(?), retryCount integer not null default(?), retryDelay integer not null default(?), retryBackoff boolean not null default false, startAfter timestamp with time zone not null default now(), startedOn timestamp with time zone, singletonKey text, singletonOn timestamp without time zone, expireIn interval not null default interval '?', createdOn timestamp with time zone not null default now(), completedOn timestamp with time zone, keepUntil timestamp with time zone NOT NULL default now() + interval '?', on_complete boolean not null default false, output jsonb ) ; CREATE TABLE pgboss.archive (LIKE pgboss.job); CREATE TABLE pgboss.schedule ( name text primary key, cron text not null, timezone text, data jsonb, options jsonb, created_on timestamp with time zone not null default now(), updated_on timestamp with time zone not null default now() ) ; CREATE TABLE pgboss.subscription ( event text not null, name text not null, created_on timestamp with time zone not null default now(), updated_on timestamp with time zone not null default now(), PRIMARY KEY(event, name) ) ; CREATE INDEX archive_id_idx ON pgboss.archive(id); ALTER TABLE pgboss.archive ADD archivedOn timestamptz NOT NULL DEFAULT now(); CREATE INDEX archive_archivedon_idx ON pgboss.archive(archivedon); CREATE INDEX job_name ON pgboss.job (name text_pattern_ops) ; CREATE INDEX job_fetch ON pgboss.job (name text_pattern_ops, startAfter) WHERE state < '?' ; CREATE UNIQUE INDEX job_singletonOn ON pgboss.job (name, singletonOn) WHERE state < '?' AND singletonKey IS NULL ; CREATE UNIQUE INDEX job_singletonKeyOn ON pgboss.job (name, singletonOn, singletonKey) WHERE state < '?' ; CREATE UNIQUE INDEX job_singletonKey ON pgboss.job (name, singletonKey) WHERE state < '?' AND singletonOn IS NULL AND NOT singletonKey LIKE '?' ; CREATE UNIQUE INDEX job_singleton_queue ON pgboss.job (name, singletonKey) WHERE state < '?' AND singletonOn IS NULL AND singletonKey LIKE '?' ; INSERT INTO pgboss.version(version) VALUES ('?'); COMMIT;",
@@ -168,9 +171,15 @@
     "WITH nextJob as ( SELECT id FROM pgboss.job WHERE state < '?' AND name LIKE $1 AND startAfter < now() ORDER BY priority desc, createdOn, id LIMIT $2 FOR UPDATE SKIP LOCKED ) UPDATE pgboss.job j SET state = '?', startedOn = now(), retryCount = CASE WHEN state = '?' THEN retryCount + ? ELSE retryCount END FROM nextJob WHERE j.id = nextJob.id RETURNING j.id, name, data, EXTRACT(epoch FROM expireIn) as expire_in_seconds",
     "WITH results AS ( UPDATE pgboss.job SET completedOn = now(), state = '?', output = $2::jsonb WHERE id IN (SELECT UNNEST($1::uuid[])) AND state = '?' RETURNING * ), completion_jobs as ( INSERT INTO pgboss.job (name, data, keepUntil) SELECT '?' || name, jsonb_build_object( '?', jsonb_build_object('?', id, '?', name, '?', data), '?', $2::jsonb, '?', state, '?', retryCount, '?', createdOn, '?', startedOn, '?', completedOn, '?', CASE WHEN state = '?' THEN false ELSE true END ), keepUntil + (keepUntil - startAfter) FROM results WHERE NOT name LIKE '?' AND on_complete ) SELECT COUNT(*) FROM results"
   ],
+  "warnings": [],
+  "services": [
+    "db",
+    "web"
+  ],
   "stripe_api_requests": 0,
+  "stripe_api_unknown": [],
   "emails_sent": 0,
-  "finished": "2026-12-29T05:39:44+00:00",
+  "finished": "2026-12-31T00:04:59+00:00",
   "commit": "7a97e012e4aefeef74cc26fe572b30ebc04a019d",
   "build_changes": [
     "no changes"

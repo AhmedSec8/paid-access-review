@@ -65,7 +65,7 @@ Every case ends in one of four results: **OK**, **Fault**, **Needs decision** (y
 
 ## Does it tell a broken app from a fixed one?
 
-Three public bug reports in Open SaaS, written by other people. The tool ran on the commit before each fix and the commit after it, three times each ([run on GitHub](https://github.com/AhmedSec8/paid-access-review/actions/runs/52457373067), files in [results](results)):
+Three public bug reports in Open SaaS, written by other people. The tool ran on the commit before each fix and the commit after it, three times each ([run on GitHub](https://github.com/AhmedSec8/paid-access-review/actions/runs/52866618508), files in [results](results)):
 
 <!-- par:gate -->
 | Issue | Before | Result (3 runs) | After | Result (3 runs) | Tells apart |
@@ -82,10 +82,10 @@ For #796 the "after" commit is open pull request #802, a proposed fix. Four olde
 **Open SaaS** (TypeScript, Prisma):
 
 <!-- par:opensaas -->
-Fault: 5, Needs decision: 10, Not tested: 1, OK: 15. Source: `results/open-saas/754e3fb/full.json`, commit `754e3fb`.
+Fault: 5, Needs decision: 10, Not tested: 1, OK: 16. Source: `results/open-saas/754e3fb/full.json`, commit `754e3fb`.
 
 <details>
-<summary>All 31 cases</summary>
+<summary>All 32 cases</summary>
 
 | Case | Result |
 |---|---|
@@ -95,6 +95,7 @@ Fault: 5, Needs decision: 10, Not tested: 1, OK: 15. Source: `results/open-saas/
 | A4 Event without a valid signature | OK |
 | A5 Visiting the success page without paying | Not tested |
 | A6 One customer's payment does not give another customer anything | OK |
+| A7 First purchase, and the browser never comes back | OK |
 | B1 The same event twice | OK |
 | B2 Two copies at the same instant | OK |
 | B3 Two different events for the same payment | OK |
@@ -131,19 +132,20 @@ Fault: 5, Needs decision: 10, Not tested: 1, OK: 15. Source: `results/open-saas/
 **speedpy** (Python, Django, subscriptions only), with a settings file and no change to the tool:
 
 <!-- par:speedpy -->
-Fault: 2, Needs decision: 2, Not tested: 14, OK: 13. Source: `results/speedpy/c3df646/full.json`, commit `c3df646`.
+Fault: 2, Needs decision: 6, Not tested: 9, OK: 15. Source: `results/speedpy/c3df646/full.json`, commit `c3df646`.
 
 <details>
-<summary>All 31 cases</summary>
+<summary>All 32 cases</summary>
 
 | Case | Result |
 |---|---|
 | A1 Paid, got it | OK |
-| A2 Did not pay, got nothing | Not tested |
+| A2 Did not pay, got nothing | OK |
 | A3 Paid only part | Not tested |
 | A4 Event without a valid signature | OK |
 | A5 Visiting the success page without paying | Not tested |
 | A6 One customer's payment does not give another customer anything | OK |
+| A7 First purchase, and the browser never comes back | OK |
 | B1 The same event twice | OK |
 | B2 Two copies at the same instant | OK |
 | B3 Two different events for the same payment | OK |
@@ -155,16 +157,16 @@ Fault: 2, Needs decision: 2, Not tested: 14, OK: 13. Source: `results/speedpy/c3
 | D1 Bank debit pending | Not tested |
 | D2 Bank debit succeeds days later | Not tested |
 | D3 Bank debit fails days later | Not tested |
-| E1 Full refund | Not tested |
-| E2 Partial refund | Not tested |
-| E3 Bank dispute (chargeback) | Not tested |
+| E1 Full refund | Needs decision |
+| E2 Partial refund | Needs decision |
+| E3 Bank dispute (chargeback) | Needs decision |
 | F1 Cancel at the end of the period | OK |
 | F2 Immediate cancellation | Needs decision |
 | F3 Renewal fails | Needs decision |
 | F4 Payment succeeds after failing, access returns | OK |
 | F5 Plan change | OK |
 | G1 Backup restored after a new payment | OK |
-| G2 Backup restored after refunding an older payment | Not tested |
+| G2 Backup restored after refunding an older payment | Needs decision |
 | G3 Backup restored after credits were used | Not tested |
 | G4 Backup restored after a new customer signed up and paid | Fault |
 | G5 Same customer: old refund and new payment of the same amount | Not tested |
